@@ -1,0 +1,27 @@
+# Farm and campaign
+
+Gerald's empty boots are still by the barn door when every sheep turns toward the cellar at once. A moment later the flock turns back toward the barn. Daisy takes Gerald's fence tester off its hook. The Bovine Electrical Cooperative's old relay posts still reach all the way to the cellar, if she can get them working again.
+
+## Reading the battlefield
+
+The farm anchors the west edge. At the east edge, the cellar doors and server stacks mark the OCD base. Parallel roads run between them. Sheep travel west along their assigned roads. Daisy walks freely across lanes and along the frontier. The camera follows her across one continuous map. An overview strip always shows the barn, every lane's frontier, incoming flocks and the cellar in their west-to-east order.
+
+| Ground moving east | What Daisy sees |
+|---|---|
+| Green pasture | White fence rails cast shadows into long grass. Friendly cables hang between timber posts. |
+| Dry fields and desert | Grass thins between wheel ruts, ditches run dry and exposed irrigation pipe crosses ochre soil. |
+| Dominion | The same pipe runs under black cable bundles. Fence posts give way to server fins. Near the cellar, the flock's shadows sweep in unison under scanning lights. |
+
+Blend these landmarks over distance. A captured desert site stays desert. Its relay lamp changes shape from a barred socket to a lit plug, and the fence opens onto its new build pads. Players should be able to distinguish ownership even in grayscale.
+
+## How far to push
+
+Proposed difficulties are **Easy (2 lanes), Standard (3) and Hard (4)**. Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it powers the land up to that post, opens its pads and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
+
+The eastbound decision is whether to concentrate Scrap and Daisy's time on one lane or improve the fallback defenses protecting every approach. For example, Daisy can build a Seed Spitter on the upper road, hold off a runner below with her own shot, then walk to the upper frontier while the silo sentry defends the barn. Entering the relay freezes that moment. Winning gives her a place to build farther east just as the incoming flock resumes.
+
+## The cellar
+
+In the proposed endgame, capturing the easternmost relay on **any one lane** powers a disconnect lever outside the OCD base. The player deliberately throws it to start the shutdown, after a prompt names the lanes under threat. A server-driven Bellwether advances on that lane, stopping to batter exposed towers, while ordinary runners still threaten the other lanes. Its vanes open between swings to expose a weak point to towers and Daisy's shot. Destroying it while the farm has HP cuts the server's link to the flock. One sheep breaks formation to graze, then the rest follow.
+
+If farm HP reaches zero, the run ends. Resolve farm damage before checking victory on a shared simulation tick. The result screen offers a new run or a return to the yard.
