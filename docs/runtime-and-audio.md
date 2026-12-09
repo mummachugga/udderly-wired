@@ -25,6 +25,14 @@ Returning to the yard from an unfinished arena discards that attempt and keeps t
 
 Create the Web Audio context on the first user keypress. Generate each effect from a short oscillator or filtered noise burst with a gain envelope. Give the firing bolt a dry electrical snap, the cable lock a relay click, the rejecting socket a descending buzz and the broken wall a splintering crack. Limit simultaneous repeated shots so the player can still hear a breach or a third hit. Route these voices through one effects gain control.
 
-Music is supplied by the creator. The initial file can ship with its music slot empty and play all effects normally. To add a chosen recording, embed its bytes in the HTML and play it through a separate music gain control. Keep music silent when the slot is empty. The release has no external audio-file dependency.
+The release embeds five creator-supplied recordings from `loop-troop/audio/music/`. Music has its own volume control. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
 
-Candidate recordings already present under `loop-troop/audio/music/` include `main_theme_with_moo.mp3`, `main_theme_without_intro.mp3` and `homebase_theme_jazz.mp3`. Track selection and placement are left to the creator.
+| Game state | Recording |
+|---|---|
+| Opening yard | `main_theme_with_moo.mp3` |
+| Yard after returning from a level | `main_theme_without_intro.mp3` |
+| New Game selection and pre-level briefing, including Load Game | `homebase_theme_jazz.mp3` |
+| Battlefield and relay enclosures | `level_tracks/tutorial_0.mp3` |
+| Victory | `level_tracks/level_complete.mp3`, played once |
+
+All effects are generated. Removing a recording from the embedded music bank leaves its state silent and the game playable.

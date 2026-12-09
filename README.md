@@ -2,7 +2,18 @@
 
 After Farmer Gerald dies, his cellar computer takes control of the sheep at RiggLi Field Farm. Daisy, the cow who knows where the cables are buried, has to keep the barn standing long enough to reconnect the farm and shut down the Ovine Computational Dominion (OCD).
 
-This is the design phase. The planned game runs offline from a single `index.html`. Daisy moves with WASD, aims with the mouse and fires with left-click on the battlefield and inside relays. Players can also finish the entire game using only the keyboard.
+Open [index.html](index.html) in a desktop browser to play. You can copy that file anywhere and play offline. It contains the complete campaign, original Canvas artwork, generated effects and all five music tracks.
+
+Walk to **New Game** with WASD and press **E**, or click the gate sign. Choose a difficulty, then enter the field. You start with 60 Scrap. Build at the marked pads near the barn or follow a road east to its first relay. The battlefield freezes while Daisy wires the sockets. A third hit sends her back to the field with a five-second stun.
+
+| Action | Controls |
+|---|---|
+| Move Daisy | WASD. The yard also accepts arrow keys. |
+| Aim and shoot | Mouse and left-click, or arrow keys and Space. Hold fire to repeat. |
+| Build, use a gate or handle a plug | E near the object. Q reels in a carried plug. |
+| Pause or navigate panels | Esc to pause or go back. Arrows to choose. Enter to confirm. |
+
+Load Game resumes the latest battlefield checkpoint. Checkpoints are written at run start, on relay entry and return, and when leaving the field for the yard. Leaving an unfinished relay restores its entry checkpoint. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
 
 ## Design documents
 
@@ -15,4 +26,4 @@ This is the design phase. The planned game runs offline from a single `index.htm
 | [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
 | [Single-file runtime and audio](docs/runtime-and-audio.md) | How does the game fit in one file, freeze the battlefield and handle sound? |
 
-The boss unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Weapon names, costs, impact damage, the strength of each guard's contribution to a cable contest and the boss's attacks are first-playtest proposals.
+The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Approach it at the east end of a completed lane to call the Bellwether. The release uses the first-playtest economy and impact values from the design docs.
