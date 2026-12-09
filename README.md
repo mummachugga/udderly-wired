@@ -15,4 +15,4 @@ This is the design phase. The planned game runs offline from a single `index.htm
 | [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
 | [Single-file runtime and audio](docs/runtime-and-audio.md) | How does the game fit in one file, freeze the battlefield and handle sound? |
 
-The requested rules are the design baseline. Lane counts per difficulty, weapon names, costs, timing values beyond the five-second stun, and the final encounter are first-playtest proposals.
+The boss unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Weapon names, costs, impact damage, the strength of each guard's contribution to a cable contest and the boss's attacks are first-playtest proposals.

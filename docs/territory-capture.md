@@ -8,10 +8,12 @@ The reel is a fixed source. The 3–7 counted nodes are **target sockets in addi
 
 1. Walk to the reel or any already powered socket and press **E** to take a plug. Reachable neighbors display socket brackets. Carrying the plug leaves Daisy's firing hand free.
 2. Walk the plug to a bracketed target. The cable pays out behind Daisy. Its maximum reach is shown around the source. At the limit the line draws taut and Daisy can backtrack or press **Q** to drop it. A dropped cable reels in and can be taken again.
-3. At an undefended target, press **E** to seat the plug. The cable lights, the socket becomes a new source and the counter advances once. Completed links stay powered for this attempt.
-4. At a guarded target, a shutter opens and an OCD lead snakes toward Daisy's approaching cable. On contact it pushes the loose plug out of reach and back to its source. A ring of guard sheep appears around the target, facing inward like a congregation. The counter stays put. Daisy must shoot every guard at that socket. When the last guard falls, the hostile lead retracts and the socket opens. Then she returns with a plug and seats it herself.
+3. At a bracketed target, press **E** to release the cable. Daisy can immediately walk away or shoot. The cable guides its own tip toward the socket. At an undefended target it latches by itself, the link lights up and the target becomes a powered source.
+4. A defended target extends an OCD cable to intercept. The two tips lock together midway between the nodes. A ring of sheep gathers around the hostile socket, facing inward. The point where the cables meet starts creeping toward the friendly source. Daisy can see which side is gaining ground while she dodges the pursuer.
 
-A defended socket triggers its ring once per attempt. Leaving and returning does not replenish defeated guards. A barred socket rejects a connection even if Daisy approaches from behind. Nearby sockets can be wired in another order if they are reachable. Draw loose, hostile and completed cables with distinct ends and line patterns so the player can read a contested junction at a glance.
+**Proposed way to help.** Shoot the sheep supporting the hostile socket. Each guard defeated pushes the meeting point a visible step back toward the target. While any guard stands, the OCD lead keeps pushing toward the source and the socket stays barred. When the last guard falls, the friendly cable steadily drives the enemy lead back and seats itself. Count the socket only when the tip latches. Daisy can spend those last moments lining up her next move.
+
+**If Daisy leaves the guards alone**, the OCD cable eventually pushes the meeting point all the way to the source. The friendly lead retracts. Daisy can fetch it and retry that link. Other completed links hold. Each guarded socket summons its ring once per arena attempt, so surviving guards remain on retry and defeated guards stay down. A third hit on Daisy resets the whole arena, including the rings.
 
 ## Pressure by distance
 
@@ -28,8 +30,8 @@ Depth sets the table independently for each lane. The guard count is per trigger
 ## Return to the lane
 
 - **Success.** The final connection closes the enclosure. Commit ownership, new pads, the next frontier and the capture reward together once. Return Daisy to the post and resume the TD clock.
-- **First and second hits.** Lose one of three hit pips. A brief visible grace period lets Daisy separate from overlapping sheep. Existing links hold. A loose plug stays in hand unless an OCD lead ejects it.
+- **First and second hits.** Lose one of three hit pips. A brief visible grace period lets Daisy separate from overlapping sheep. Existing links hold, a carried plug stays in hand and released cables keep working.
 - **Third hit.** Discard the entire attempt and put Daisy back at the same post. The TD simulation resumes immediately. For exactly **five seconds of live battlefield time**, Daisy cannot move, shoot, build or interact. Towers, sheep and the farm continue normally. Show a stun countdown. If the farm survives, the next E starts the same layout with full hit pips, zero wired targets and fresh enemies.
 - **Pause.** Esc suspends the current encounter and resumes it in place. Pausing or losing window focus advances neither clock. Use a fresh press to interact after any return so a held E cannot reopen the relay.
 
-Within a capture tick, resolve damage before accepting a connection. A lethal third hit ejects Daisy even if she pressed E at the final socket in that tick. Exactly one outcome is applied.
+Within a capture tick, resolve damage before committing a completed link. A lethal third hit ejects Daisy even if the last cable reaches its socket on the same tick. Exactly one outcome is applied.

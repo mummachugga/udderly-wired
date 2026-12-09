@@ -16,12 +16,20 @@ Blend these landmarks over distance. A captured desert site stays desert. Its re
 
 ## How far to push
 
-Proposed difficulties are **Easy (2 lanes), Standard (3) and Hard (4)**. Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it powers the land up to that post, opens its pads and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
+Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it powers the land up to that post, opens its pads and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
 
 The eastbound decision is whether to concentrate Scrap and Daisy's time on one lane or improve the fallback defenses protecting every approach. For example, Daisy can build a Seed Spitter on the upper road, hold off a runner below with her own shot, then walk to the upper frontier while the silo sentry defends the barn. Entering the relay freezes that moment. Winning gives her a place to build farther east just as the incoming flock resumes.
 
 ## The cellar
 
-In the proposed endgame, capturing the easternmost relay on **any one lane** powers a disconnect lever outside the OCD base. The player deliberately throws it to start the shutdown, after a prompt names the lanes under threat. A server-driven Bellwether advances on that lane, stopping to batter exposed towers, while ordinary runners still threaten the other lanes. Its vanes open between swings to expose a weak point to towers and Daisy's shot. Destroying it while the farm has HP cuts the server's link to the flock. One sheep breaks formation to graze, then the rest follow.
+A lane counts as captured when Daisy powers its easternmost relay. Show the number of completed lanes beside the cellar icon. The disconnect lever unlocks at the threshold for the selected difficulty.
+
+| Difficulty | Lanes on the map | Fully captured lanes needed |
+|---|---:|---:|
+| Easy | 2 | 1 |
+| Medium | 3 | 2 |
+| Hard | 4 | 3 |
+
+In the proposed boss encounter, Daisy can throw the lever from the cellar end of any completed lane. A prompt identifies the approach before she commits. A server-driven Bellwether advances down her chosen lane, stopping to batter exposed towers, while ordinary runners still threaten the other lanes. Its vanes open between swings to expose a weak point to towers and Daisy's shot. Destroying it while the farm has HP cuts the server's link to the flock. One sheep breaks formation to graze, then the rest follow.
 
 If farm HP reaches zero, the run ends. Resolve farm damage before checking victory on a shared simulation tick. The result screen offers a new run or a return to the yard.

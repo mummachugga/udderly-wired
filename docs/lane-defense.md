@@ -20,9 +20,9 @@ Each field tower has HP. A wreck leaves its pad free for a replacement at normal
 
 | Sheep | Target and tell | On reaching the farm |
 |---|---|---|
-| Runner | Lowers its head and sprints down the lane, passing towers. | Deals 10 damage once, then leaves play. |
-| Flockling | Travels in a tight bunch. Each small sheep follows the road independently. | Deals 4 once per survivor. |
-| Breaker Ram | Its antenna turns toward a destructible tower within melee reach. It stops, winds up, then hits until the tower falls. It resumes its march when the target disappears. | Deals 20 once. |
+| Runner | Lowers its head and sprints down the lane, passing towers. | Rams, staggers back, then charges the same spot again. Each impact damages the structure and costs the runner HP. The OCD keeps issuing the order until the runner dies. |
+| Flockling | Travels in a tight bunch. Each small sheep follows the road independently. | For the first playtest, use the runner attack with a lighter impact per sheep. |
+| Breaker Ram | Its antenna turns toward a destructible tower within melee reach. It stops, winds up, then hits until the tower falls. It resumes its march when the target disappears. | Repeatedly batters the wall and then the barn. Its reinforced head takes zero impact damage. Daisy and the defenses can still kill it. |
 
 Start with a warned runner wave on one lane. Later waves mix flocklings with breakers so a ram can occupy roadside fire while runners slip past. Show a lane arrow, enemy silhouettes and a countdown before spawns. Waves use battlefield time. Early on, stagger lanes so a player can learn to build before simultaneous threats arrive.
 
@@ -33,4 +33,6 @@ Start at **100 farm HP**, shared across lanes. The barn has a modest, indestruct
 - **Barn wall, 45 Scrap.** Adds a shared pool of 40 wall HP across the lane entrances. A leak spends wall HP first and any overflow on farm HP. When depleted, the wall can be rebuilt at the barn for the same price.
 - **Second silo head, 60 Scrap.** Adds an independently firing barrel to the permanent sentry. Both heads prefer distinct targets when possible. Their mount has no damageable HP and keeps firing through a broken wall or a field full of wrecks.
 
-For example, a runner striking a wall with 6 HP consumes the remaining 6 and costs the farm 4 HP. The runner is removed, the next sheep keeps moving, and the player retains every captured relay. The farm falls only when its own HP reaches zero.
+Apply damage once per visible impact. Standing against the wall between charges costs neither side HP. For a first playtest, give a runner 12 HP and make each impact deal 4 structural damage and 4 recoil damage. Against an intact 40 HP wall, an unopposed runner gets three hits, dies on the third and leaves 28 wall HP. A runner wounded on the road gets fewer hits. Breakers can keep striking for as long as they survive.
+
+When the wall is missing or breaks, surviving sheep ram the barn on their next charge. For the first pass, runners take the same recoil against the barn. A breach leaves captured relays intact. The farm falls when its own HP reaches zero.
