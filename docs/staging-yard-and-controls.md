@@ -4,8 +4,8 @@ Start with Daisy standing below three gate signs in a small fenced yard. From le
 
 | Destination | Keyboard flow |
 |---|---|
-| New Game | Walk up, press E, select the difficulty and confirm. Show the number of lanes beside each choice. If a saved run exists, confirm replacement before starting. |
-| Load Game | Approach to see the saved difficulty and progress. Press E to resume at the saved battlefield checkpoint. With no usable save the gate stays shut and displays the reason. |
+| New Game | Press E to enter the home barn. Walk to a difficulty sign and press E, or click it. Easy starts open. Each victory unlocks the next difficulty. If a saved run exists, confirm replacement before starting. Use the barn doorway or Esc to return to the yard. |
+| Load Game | Enter the home barn. With a checkpoint, Daisy arrives at the Resume sign. Press E to continue the saved run, or choose an unlocked difficulty. Without a checkpoint, the difficulty signs are still available. |
 | Settings | Press E to enter. Arrows choose or adjust effects volume, supplied music volume and mute. Enter confirms and Esc returns Daisy to the gate. |
 | West exit | Walk west along the exit path. Fade to a resting title screen with “Press Enter to return to the yard.” This gives the browser version a usable exit gate. |
 
