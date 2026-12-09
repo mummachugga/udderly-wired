@@ -29,8 +29,8 @@ The release embeds five creator-supplied recordings from `loop-troop/audio/music
 
 | Game state | Recording |
 |---|---|
-| Opening yard | `main_theme_with_moo.mp3` |
-| Yard after returning from a level | `main_theme_without_intro.mp3` |
+| Initial game load | `main_theme_with_moo.mp3`, played once |
+| Yard after the opening recording ends, after closing New Game or Load Game, or after returning from a level | `main_theme_without_intro.mp3`, looped |
 | New Game selection and pre-level briefing, including Load Game | `homebase_theme_jazz.mp3` |
 | Battlefield and relay enclosures | `level_tracks/tutorial_0.mp3` |
 | Victory | `level_tracks/level_complete.mp3`, played once |
