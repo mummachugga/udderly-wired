@@ -13,12 +13,13 @@ Start with Daisy standing below three gate signs in a small fenced yard. From le
 
 | Input | Yard | Battlefield | Capture enclosure |
 |---|---|---|---|
-| WASD | Walk in eight directions | Walk between roads, pads, barn and relay posts | Walk, including while carrying cable |
+| WASD | Walk in eight directions | Walk between roads, barn and relay posts | Walk, including while carrying cable |
 | Mouse | — | Aim freely at the pointer | Aim freely inside the enclosure, including while carrying cable |
 | Left-click, hold to repeat | — | Fire the Fence Zapper toward the pointer | Fire toward the pointer while walking or wiring |
 | Arrow keys | Alternate walking keys | Aim in eight directions, including while standing still | Aim independently while walking or carrying cable |
 | Space, hold to repeat | — | Fire the Fence Zapper | Fire the same weapon |
-| E | Use nearest prompted gate | Use prompted pad, barn panel or frontier post | Take a cable at a powered socket or release it toward the highlighted target |
+| E | Use nearest prompted gate | Use the barn workshop, frontier post or cellar lever | Take a cable at a powered socket or release it toward the highlighted target |
+| B | — | Preview a turret at Daisy's feet on powered ground | — |
 | Q | — | — | Cancel a carried plug and reel it back to its source |
 | Esc | Back from a panel | Pause or return from panel | Pause the enclosure |
 
@@ -32,6 +33,6 @@ When a panel is open, arrows navigate choices, Enter confirms and Esc backs out.
 
 ## What must be legible during play
 
-The battlefield HUD shows farm HP, wall HP when installed, Scrap, current lane and next wave. The overview strip keeps distant threats in view. Above the nearest usable object, show one E prompt naming the action and lane. Separate pads and posts far enough that the intended object is unambiguous.
+The battlefield HUD shows farm HP, wall HP when installed, Scrap, current lane and next wave. The overview strip keeps distant threats in view. Above the nearest usable object, show one E prompt naming the action and lane. Use B for construction even when Daisy is within reach of an interaction.
 
 Inside a relay, replace build information with three hit pips, connected/total targets and cable status. Mark the moving point where two cables meet and show how many guards still support the hostile socket. On a lost contest, show the plug reeling back to the friendly source. Mirror damage, node activation, purchase failure and low farm HP with visual cues so muted play remains readable.

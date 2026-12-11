@@ -4,7 +4,7 @@ Gerald's empty boots are still by the barn door when every sheep turns toward th
 
 ## Reading the battlefield
 
-The farm anchors the west edge. At the east edge, the cellar doors and server stacks mark the OCD base. Parallel roads run between them. Sheep travel west along their assigned roads. Daisy walks freely across lanes and along the frontier. The camera follows her across one continuous map. An overview strip always shows the barn, every lane's frontier, incoming flocks and the cellar in their west-to-east order.
+The farm anchors the west edge. At the east edge, the cellar doors and server stacks mark the OCD base. Each run generates roads that meet at one barn gate. Easy has two approaches. Medium has three roads that cross. On Hard, four incoming lanes merge in midfield, split into four branches and funnel back to the gate. Sheep travel west along their assigned roads. Daisy walks freely across lanes and along the frontier. The camera follows her across one continuous map. An overview strip always shows the barn, every lane's frontier, incoming flocks and the cellar in their west-to-east order.
 
 | Ground moving east | What Daisy sees |
 |---|---|
@@ -12,11 +12,11 @@ The farm anchors the west edge. At the east edge, the cellar doors and server st
 | Dry fields and desert | Grass thins between wheel ruts, ditches run dry and exposed irrigation pipe crosses ochre soil. |
 | Dominion | The same pipe runs under black cable bundles. Fence posts give way to server fins. Near the cellar, the flock's shadows sweep in unison under scanning lights. |
 
-Blend these landmarks over distance. A captured desert site stays desert. Its relay lamp changes shape from a barred socket to a lit plug, and the fence opens onto its new build pads. Players should be able to distinguish ownership even in grayscale.
+Blend these landmarks over distance. A captured desert site stays desert. Its relay lamp changes shape from a barred socket to a lit plug, and Daisy can build along the newly powered road. Players should be able to distinguish ownership even in grayscale.
 
 ## How far to push
 
-Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it powers the land up to that post, opens its pads and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
+Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it extends the build area around that road and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
 
 The eastbound decision is whether to concentrate Scrap and Daisy's time on one lane or improve the fallback defenses protecting every approach. For example, Daisy can build a Seed Spitter on the upper road, hold off a runner below with her own shot, then walk to the upper frontier while the silo sentry defends the barn. Entering the relay freezes that moment. Winning gives her a place to build farther east just as the incoming flock resumes.
 

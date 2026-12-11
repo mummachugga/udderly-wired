@@ -6,14 +6,25 @@ Open [index.html](index.html) in a desktop browser to play. You can copy that fi
 
 Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to a difficulty sign and press **E**, or click the sign. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 
-Enter the field with 60 Scrap. Build at the marked pads near the barn or follow a road east to its first relay. The battlefield freezes while Daisy wires the sockets. A third hit sends her back to the field with a five-second stun.
+Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets. A third hit sends her back to the field with a five-second stun.
+
+The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
+
+The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range preview shows whether it can hit sheep on both.
+
+Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
+
+Every fifth regular wave brings a Breaker and an extra pack of runners. Each five-wave milestone also adds one runner to subsequent waves. Easy sends reinforcements down the main attack lane. Medium sends them down a second road. On Hard, the flank times its departure to reach the barn with the Breaker. The wave preview lists enemies by lane. Victory records your fastest battlefield time for each difficulty, excluding menus and wiring.
 
 | Action | Controls |
 |---|---|
 | Move Daisy | WASD. The yard also accepts arrow keys. |
 | Aim and shoot | Mouse and left-click, or arrow keys and Space. Hold fire to repeat. |
-| Build, use a gate or handle a plug | E near the object. Q reels in a carried plug. |
+| Build a turret | B at the chosen spot. Use the arrows to preview range, Enter to buy or Esc to cancel. |
+| Use a gate, relay or plug | E near the object. Q reels in a carried plug. |
 | Pause or navigate panels | Esc to pause or go back. Arrows to choose. Enter to confirm. |
+
+Every new run rolls a road layout. On Easy, two roads join at the barn gate. On Medium, three roads cross on the way home. On Hard, four roads share a stretch in midfield, split into four branches and rejoin at the same gate. Resuming a checkpoint restores its roads and turret positions.
 
 **Load Game** opens the home barn. If you have a checkpoint, Daisy arrives at the **Resume** sign. Press **E** or click it to continue. You can also walk to an unlocked difficulty sign to start a new run. Your checkpoint is replaced when you confirm **Enter the field**.
 

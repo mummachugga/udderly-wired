@@ -17,7 +17,7 @@ Opening a relay allocates temporary arena state and keeps the live battlefield i
 
 ## Checkpoints
 
-Use one versioned local save when browser storage permits it. Record a battlefield checkpoint at run start, before entering a relay, on each resolved relay outcome and when returning to the yard from the field. Store lane ownership, towers and HP, economy, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers, Daisy and any remaining stun. Save after capture ownership and reward have both been applied. Mark defeat or victory as a finished run.
+Use one versioned local save when browser storage permits it. Record a battlefield checkpoint at run start, before entering a relay, on each resolved relay outcome and when returning to the yard from the field. Store lane ownership, towers and HP, economy, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers, Daisy and any remaining stun. Save after lane ownership and the Scrap charge have both been applied. Mark defeat or victory as a finished run.
 
 Returning to the yard from an unfinished arena discards that attempt and keeps the pre-entry checkpoint. Explicitly label this choice. Load Game opens the home barn. Validate the checkpoint before showing its Resume sign. Closing the tab can lose play since the last checkpoint. If local storage is unavailable for a file opened from disk, keep the checkpoint in memory and show “Progress lasts for this session.” The game loop must still work.
 

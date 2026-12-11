@@ -1,6 +1,6 @@
 # Territory capture
 
-At the first unclaimed relay on a lane, Daisy sees a prompt such as **E · Rewire upper pasture · 3 sockets**. Pressing E freezes the entire battlefield and opens a small, top-down enclosure over the dimmed map. The barn, sheep and incoming-wave countdown stay visible behind it. Daisy enters beside a powered supply reel. The enclosure fits on one screen and uses the Staging Yard's walking and turning.
+At the first unclaimed relay on a lane, Daisy sees a prompt such as **E · Rewire North 1 · 25 Scrap**. With the price on hand, pressing E freezes the battlefield and opens a small, top-down enclosure over the dimmed map. Otherwise, the field stays live and the prompt reports the shortfall. The barn, sheep and incoming-wave countdown stay visible behind the enclosure. Daisy enters beside a powered supply reel. The enclosure fits on one screen and uses the Staging Yard's walking and turning.
 
 ## Make one connected network
 
@@ -29,7 +29,7 @@ Depth sets the table independently for each lane. The guard count is per trigger
 
 ## Return to the lane
 
-- **Success.** The final connection closes the enclosure. Commit ownership, new pads, the next frontier and the capture reward together once. Return Daisy to the post and resume the TD clock.
+- **Success.** The final connection closes the enclosure. Deduct the displayed Scrap price and commit ownership, newly powered ground and the next frontier together. Return Daisy to the post and resume the TD clock.
 - **First and second hits.** Lose one of three hit pips. A brief visible grace period lets Daisy separate from overlapping sheep. Existing links hold, a carried plug stays in hand and released cables keep working.
 - **Third hit.** Discard the entire attempt and put Daisy back at the same post. The TD simulation resumes immediately. For exactly **five seconds of live battlefield time**, Daisy cannot move, shoot, build or interact. Towers, sheep and the farm continue normally. Show a stun countdown. If the farm survives, the next E starts the same layout with full hit pips, zero wired targets and fresh enemies.
 - **Pause.** Esc suspends the current encounter and resumes it in place. Pausing or losing window focus advances neither clock. Use a fresh press to interact after any return so a held E cannot reopen the relay.
