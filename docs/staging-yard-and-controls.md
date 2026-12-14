@@ -19,11 +19,11 @@ Start with Daisy standing below three gate signs in a small fenced yard. From le
 | Arrow keys | Alternate walking keys | Aim in eight directions, including while standing still | Aim independently while walking or carrying cable |
 | Space, hold to repeat | — | Fire the Fence Zapper | Fire the same weapon |
 | E | Use nearest prompted gate | Use the barn workshop, frontier post or cellar lever | Take a cable at a powered socket or release it toward the highlighted target |
-| B | — | Preview a turret at Daisy's feet on powered ground | — |
+| B | — | Preview a turret on powered ground or inspect and upgrade a nearby tower | — |
 | Q | — | — | Cancel a carried plug and reel it back to its source |
 | Esc | Back from a panel | Pause or return from panel | Pause the enclosure |
 
-In both combat views, mouse movement or a left-click aims from Daisy toward the pointer. Update that direction as Daisy or the camera moves, even while the mouse sits still. A click shoots immediately when the weapon is ready. Holding the button repeats at the same rate as holding Space.
+Relay shooting is available immediately. Buy the Field adapter at the home barn’s Upgrade Table to enable battlefield shooting on new runs. In both combat views, mouse movement or a left-click aims from Daisy toward the pointer. Update that direction as Daisy or the camera moves, even while the mouse sits still. A click shoots immediately when the weapon is ready. Holding the button repeats at the same rate as holding Space.
 
 Pressing an arrow takes over aim until the mouse moves or clicks again. Two adjacent arrows aim diagonally. A small sight ahead of Daisy shows the current direction. Space fires along that sight. On keyboard, the initial sight points east on the battlefield and toward the first socket in a relay.
 

@@ -10,6 +10,10 @@ Enter the field with 60 Scrap. Stand on powered ground and press **B** to previe
 
 The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
 
+**Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. A fallen farm banks half, rounded up. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
+
+Visit the **Upgrade Table** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
+
 The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range preview shows whether it can hit sheep on both.
 
 Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
@@ -20,7 +24,7 @@ Every fifth regular wave brings a Breaker and an extra pack of runners. Each fiv
 |---|---|
 | Move Daisy | WASD. The yard also accepts arrow keys. |
 | Aim and shoot | Mouse and left-click, or arrow keys and Space. Hold fire to repeat. |
-| Build a turret | B at the chosen spot. Use the arrows to preview range, Enter to buy or Esc to cancel. |
+| Build or upgrade | B on powered ground to build, or near a tower to inspect it and spend Scrap on a researched tier. Choose Build nearby for a separate tower. |
 | Use a gate, relay or plug | E near the object. Q reels in a carried plug. |
 | Pause or navigate panels | Esc to pause or go back. Arrows to choose. Enter to confirm. |
 
@@ -37,6 +41,7 @@ Checkpoints are written at run start, on relay entry and return, and when leavin
 | [Implementation plan](docs/plan.md) | What do we build first, and how do we know it plays correctly? |
 | [Farm and campaign](docs/farm-and-campaign.md) | How do the lanes, landscape and final assault fit together? |
 | [Lane defense](docs/lane-defense.md) | What does Daisy build, what do sheep attack, and what survives a breach? |
+| [Upgrade Table and run progression](docs/upgrade-table-and-run-progression.md) | How do Parts, weapon upgrades, and tower tiers work across runs? |
 | [Territory capture](docs/territory-capture.md) | How does Daisy wire a relay under pressure, and what happens on her third hit? |
 | [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
 | [Single-file runtime and audio](docs/runtime-and-audio.md) | How does the game fit in one file, freeze the battlefield and handle sound? |

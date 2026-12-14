@@ -11,6 +11,22 @@
 header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display:flex;align-items:center}.brand{gap:13px}header{justify-content:space-between;padding-bottom:17px;border-bottom:1px solid var(--line)}h1{margin:0;font:bold clamp(24px,2.2vw,35px)/1 Georgia,serif;letter-spacing:-1.5px}.brand small,.mono,.topbar,.tag,.binding kbd,.modal h3,.eyebrow{font-family:Consolas,'Courier New',monospace}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:6px;text-transform:uppercase}.emblem{background:var(--gold);width:41px;height:41px;display:grid;place-items:center;border-radius:8px;color:#263022}.emblem svg{width:31px}.tools{gap:8px}button{font:inherit;color:inherit;cursor:pointer}.tool{display:flex;align-items:center;justify-content:center;gap:7px;background:#202922;border:1px solid #404b3f;border-radius:6px;font:12px Consolas,monospace;height:34px;padding:0 10px}.tool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.tool:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .frame{margin-top:16px;border:1px solid #495444;border-radius:9px;background:#19211c;overflow:hidden;box-shadow:0 12px 40px #080d0950}.topbar{padding:0 17px;height:35px;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}.place{gap:10px;color:var(--cream);font-weight:700}.lamp{width:7px;height:7px;border-radius:2px;background:#acd78b;box-shadow:0 0 6px #91bf6660}.screen{position:relative;isolation:isolate}canvas{display:block;width:100%;aspect-ratio:2.2;background:#637634;image-rendering:pixelated;touch-action:none}.caption{gap:12px;min-height:44px;padding:8px 17px;border-top:1px solid var(--line);font-size:13px;color:#e5e6d7}.tag,.eyebrow{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}.tag{white-space:nowrap;border-right:1px solid #505548;padding-right:12px}.controls{padding:14px 2px 0;gap:20px;flex-wrap:wrap}.binding{gap:7px;font-size:12px;color:var(--muted)}kbd{display:inline-block;padding:3px 6px;border:1px solid #485043;border-bottom-width:2px;border-radius:4px;background:#252e26;color:#e8e6d6;font-size:11px;white-space:nowrap}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0c150fd6;overflow:auto;padding:12px}.overlay[hidden]{display:none}.modal{background:#202b22;border:1px solid #7e876a;box-shadow:5px 5px 0 #0c160ee6;width:min(420px,95%);padding:18px 22px;max-height:100%;overflow:auto;border-radius:5px}.modal h2{font: bold 27px Georgia,serif;letter-spacing:-.8px;margin:5px 0 8px}.modal p{font-size:13px;line-height:1.45;color:#c3cbb9;margin:0 0 12px}.choices{display:grid;gap:5px}.choice{padding:9px 11px;border:1px solid #495747;background:#29362b;border-radius:3px;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;font-weight:600}.choice span{font:11px Consolas,monospace;color:#c4ceb6}.choice.sel{background:#3b422c;border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.choice.dim{color:#a9b1a4}.modal footer{margin-top:12px;color:var(--muted);font:11px Consolas,monospace}.overlay.build{background:#11191044;place-items:center end}.overlay.build .modal{width:min(340px,46%)}body:fullscreen main{width:min(96vw,calc((100svh - 200px)*2.2))}@media(max-width:680px){main{width:96vw;padding:8px 0}.brand small{letter-spacing:1px}.controls{gap:8px 12px}.topbar,.caption{padding-left:9px;padding-right:9px}.modal{padding:10px}.modal h2{font-size:19px}.choice{padding:5px}.modal footer{display:none}.tool{padding:0 7px}}
+.modal p{white-space:pre-line}
+.research .modal{width:min(684px,98%);padding:16px 20px}
+.research .modal h2{font-size:24px}
+.research .choices{grid-column:1}
+.research .choice{padding:8px 10px}
+.research .choice span{white-space:nowrap}
+.research .panelBody{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#sample{background:#172319;border:1px solid #526346;border-radius:4px;overflow:hidden}
+#sample canvas{aspect-ratio:auto}
+#sample p{padding:10px 12px 0;color:#f5e8c7}
+#sample[hidden],#sample canvas[hidden]{display:none}
+.modal footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.modal footer button{font:inherit;background:none;border:1px solid #65735b;border-radius:3px;padding:4px 8px;color:#f5d883}
+.overlay.build.left{place-items:center start}
+.build #sample{margin-top:8px}
+.build #detail{display:none}
 .opening{position:fixed;inset:0;display:grid;place-items:center;background:#21152c}
 .opening[hidden]{display:none}
 .opening-stage{position:relative;width:min(100vw,calc(100svh * 1672 / 941))}
@@ -2261,7 +2277,11 @@ AADxzR+lGc9KPwoAD9KXpSdKOtAAaOtIaKADoaXrSZo5xQIMc0p4pM8elH40CCijNJQMcelIDikpcZoA
 <header><div class="brand"><div class="emblem" aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M3 3h4v5h5V6h9v2h4V3h4v7l-4 4h-3l2 6-5 7h-7l-4-7 2-6H7l-4-4z"/><path d="M18 9h-5l-2 7h4l-2 6 8-10h-5z" fill="#f5c766"/></svg></div><div><h1>Udderly Wired</h1><small>RiggLi Field Farm</small></div></div>
 <div class="tools"><button class="tool" id="sound" aria-label="Toggle sound"><svg viewBox="0 0 20 20"><path d="M3 8h3l4-4v12l-4-4H3zM13 7q3 3 0 6m2-9q6 6 0 12"/></svg><span>Sound on</span></button><button class="tool" id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button></div></header>
 <section class="frame" aria-label="Game"><div class="topbar"><div class="place"><i class="lamp"></i><span id="location">Staging yard</span></div><span id="status"></span></div><div class="screen"><canvas id="game" width="990" height="450" aria-label="Udderly Wired game field. Walk with WASD. Press E near a gate to interact."></canvas>
-<div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><div class="eyebrow" id="panelType"></div><h2 id="panelTitle"></h2><p id="panelText"></p><div class="choices" id="choices"></div><footer>↑ ↓ Select &nbsp; · &nbsp; Enter Confirm &nbsp; · &nbsp; Esc Back</footer></section></div></div>
+<div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+<div class="eyebrow" id="panelType"></div><h2 id="panelTitle"></h2><p id="panelText"></p>
+<div class="panelBody"><div class="choices" id="choices"></div>
+<div id="sample" hidden><canvas id="demo" width="280" height="100"></canvas><p id="detail"></p></div></div>
+<footer>↑ ↓ Select &nbsp; · &nbsp; Enter Confirm <button id="back">Esc Back</button></footer></section></div></div>
 <div class="caption"><b class="tag" id="guideTitle">Yard guide</b><span id="guide" role="status"></span></div></section><div class="controls" id="controls"></div>
 </main>
 <script>
@@ -2348,6 +2368,7 @@ const levels = ['Easy', 'Medium', 'Hard'],
   depths = ['Pasture', 'Dry pasture', 'Desert', 'Dominion fringe', 'Cellar perimeter'];
 let barnStations = [];
 const resumeSign = {name: 'Resume', x: 207, y: 268};
+const upgradeTable = {name: 'Upgrade Table', x: 718, y: 368};
 const barnDoor = {x: W / 2, y: 154};
 const barnStop = () => dist(yard, barnDoor) <= 48 ? barnDoor : closest(yard, barnStations, 48);
 const towers = [{
@@ -2369,6 +2390,58 @@ const towers = [{
   period: 1.15,
   hp: 28
 }];
+const partsPerRelay = 2, bonusInterval = 3, defeatRetention = .5;
+const defeatPercent = Math.round(defeatRetention * 100) + '%';
+const relayReward = depth => partsPerRelay + Number(depth % bonusInterval === 0);
+const tierNames = ['I', 'II', 'III'];
+const towerPlans = [
+  {costs: [25, 40], attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'A spinning flywheel accelerates sustained bursts.']},
+  {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales hit adjacent patches along the road.']},
+  {costs: [35, 50], attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
+];
+const researchPages = [
+  [
+    {key: 'adapter', name: 'Field adapter', cost: 4, detail: 'Unlock lane shots · 3 damage every 0.90s · range 100.'},
+    {key: 'lead', name: 'Long lead', cost: 6, requires: 'adapter', detail: 'Lane shot range increases from 100 to 115.'},
+    {key: 'rewind', name: 'Rewound coil', cost: 8, requires: 'lead', detail: 'Lane shots deal 4 damage instead of 3.'},
+    {key: 'steady', name: 'Steadier coil', cost: 4, detail: 'Relay shots travel 10% farther.'},
+    {key: 'reset', name: 'Fast reset', cost: 8, requires: 'steady', detail: 'Relay firing interval drops from 0.24s to 0.21s.'}
+  ],
+  ...towerPlans.map((plan, model) => {
+    const blueprint = 'blueprint' + model;
+    return [
+      {key: blueprint, name: 'Blueprint', cost: model ? 6 : 0, tier: 1, detail: plan.attacks[0] + ' Build for ' + towers[model].cost + ' Scrap.'},
+      ...plan.costs.map((cost, i) => ({
+        key: 'tier' + (i + 2) + '-' + model, name: 'Tier ' + tierNames[i + 1], tier: i + 2,
+        requires: i ? 'tier2-' + model : blueprint, cost: i ? 10 : model ? 6 : 4,
+        detail: plan.attacks[i + 1] + ' Upgrade for ' + cost + ' Scrap.'
+      })),
+      {key: 'range' + model, name: 'Longer reach', requires: blueprint, cost: 4, detail: '+5 targeting range at every tier.'},
+      {key: 'damage' + model, name: 'Extra damage', requires: blueprint, cost: 7, detail: '+1 damage per ' + ['kernel', 'impact', 'sheep struck'][model] + ' at every tier.'}
+    ];
+  })
+];
+const researchByKey = new Map(researchPages.flat().map(item => [item.key, item]));
+let profile = {parts: 0, learned: ['blueprint0']};
+function towerSpec(learned, model, tier) {
+  const base = towers[model];
+  return {
+    ...base,
+    range: base.range + (learned.includes('range' + model) ? 5 : 0),
+    damage: [3, tier === 3 ? 8 : 11, 4][model] + Number(learned.includes('damage' + model)),
+    radius: tier === 2 ? 55 : 40,
+    attack: towerPlans[model].attacks[tier - 1]
+  };
+}
+function zapper(f, relay) {
+  const learned = f.learned;
+  if (relay || f.legacy) return {
+    damage: 4, period: learned.includes('reset') ? .21 : .24,
+    life: .51 * (learned.includes('steady') ? 1.1 : 1)
+  };
+  if (!learned.includes('adapter')) return null;
+  return {damage: learned.includes('rewind') ? 4 : 3, period: .9, life: (learned.includes('lead') ? 115 : 100) / 480};
+}
 const worldWidth = 1950,
   roadY = i => 122 + i * 145,
   postX = d => 205 + d * 305,
@@ -2505,14 +2578,20 @@ function aim(p) {
 function fire(state) {
   const p = state.player;
   if (p.cd > 0 || state === field && field.stun > 0) return;
+  const weapon = zapper(field, state === arena);
+  if (!weapon) {
+    if (!field.fireHint) say('Lane fire needs the Field adapter at the home barn. Press B to build.');
+    field.fireHint = true;
+    return;
+  }
   aim(p);
-  p.cd = .24;
+  p.cd = weapon.period;
   state.shots.push({
     x: p.x,
     y: p.y,
     vx: p.ax * 480,
     vy: p.ay * 480,
-    life: .51
+    life: weapon.life
   });
   sfx('zap');
 }
@@ -2523,8 +2602,9 @@ function aimAndFire(state, dt) {
 }
 function bolts(state, targets, dt, onHit) {
   state.shots = state.shots.filter(s => {
-    const dx = s.vx * dt,
-      dy = s.vy * dt;
+    const travel = Math.min(s.life, dt);
+    const dx = s.vx * travel,
+      dy = s.vy * travel;
     let first = null,
       near = 2;
     for (const t of targets) {
@@ -2736,6 +2816,8 @@ function nextHorde(f, afterLane = -1) {
 function newField(diff) {
   const f = {
     diff,
+    parts: 0,
+    learned: [...profile.learned],
     seed: Math.floor(Math.random() * 0x100000000),
     player: freshPlayer(145, gateY({diff}) + 38),
     held: Array(diff + 2).fill(0),
@@ -2873,42 +2955,60 @@ function defenses(f, dt) {
       }
     }
   }
+  fieldTowers(f, dt);
+}
+function fieldTowers(f, dt) {
   for (const t of f.towers) {
     t.cd = Math.max(0, t.cd - dt);
+    t.flash = Math.max(0, (t.flash || 0) - dt);
+    const flywheel = t.model === 0 && t.tier === 3;
+    if (t.cd && !flywheel) continue;
+    const spec = towerSpec(f.learned, t.model, t.tier);
+    let target = null;
+    for (const e of f.enemies) {
+      if (e.hp > 0 && (!target || e.x < target.x) && dist(t, e) <= spec.range) target = e;
+    }
+    if (flywheel) {
+      t.spin = clamp((t.spin || 0) + dt * (target ? .4 : -.8), 0, 1);
+      t.angle = ((t.angle || 0) + t.spin * dt * 11) % (Math.PI * 2);
+    }
     if (t.cd) continue;
-    const spec = towers[t.model],
-      targets = f.enemies.filter(e => e.hp > 0 && dist(t, e) <= spec.range).sort((a, b) => a.x - b.x);
-    if (!targets.length) continue;
-    const e = targets[0];
+    if (!target) {
+      t.second = false;
+      continue;
+    }
     t.cd = spec.period;
-    if (t.model === 1) {
-      f.bales.push({
-        x: e.x,
-        y: e.y,
-        wait: .7
-      });
-      effect(f, 'bale', t.x, t.y, e.x, e.y);
-    } else if (t.model === 2) {
-      let prev = t;
-      const hit = new Set();
-      let next = e;
-      while (next && hit.size < 3) {
-        hit.add(next);
-        wound(f, next, 4);
-        next.slow = 1.1;
-        effect(f, 'coil', prev.x, prev.y, next.x, next.y);
-        prev = next;
-        next = f.enemies.find(o => o.hp > 0 && !hit.has(o) && dist(prev, o) < 67);
+    t.flash = .15;
+    if (t.model === 0) {
+      if (t.tier >= 2) {
+        t.second = !t.second;
+        t.cd = t.second ? .16 : .64 - (t.spin || 0) * .2;
+      }
+      wound(f, target, spec.damage);
+      effect(f, 'seed', t.x + 13, t.y - (t.second ? 15 : 7), target.x, target.y);
+    } else if (t.model === 1) {
+      for (const offset of t.tier === 3 ? [-24, 24] : [0]) {
+        const x = clamp(target.x + offset, gateX, worldWidth);
+        const y = offset ? routeY(f, target.lane, x) : target.y;
+        f.bales.push({x, y, wait: .7, damage: spec.damage, radius: spec.radius, split: t.tier === 3});
       }
     } else {
-      wound(f, e, 3);
-      effect(f, 'seed', t.x, t.y, e.x, e.y);
+      let prev = t;
+      const hit = new Set();
+      while (target && hit.size < (t.tier === 1 ? 3 : 4)) {
+        hit.add(target);
+        wound(f, target, spec.damage);
+        target.slow = Math.max(target.slow, t.tier === 3 ? 1.7 : 1.1);
+        effect(f, 'coil', prev.x, prev.y, target.x, target.y);
+        prev = target;
+        target = f.enemies.find(o => o.hp > 0 && !hit.has(o) && dist(prev, o) < 67);
+      }
     }
   }
   f.bales = f.bales.filter(b => {
     b.wait -= dt;
     if (b.wait > 0) return true;
-    for (const e of f.enemies) if (dist(b, e) < 40) wound(f, e, 11);
+    for (const e of f.enemies) if (dist(b, e) < (b.radius ?? 40)) wound(f, e, b.damage ?? 11);
     effect(f, 'impact', b.x, b.y);
     return false;
   });
@@ -3014,7 +3114,7 @@ function fieldTick(dt) {
     }
     return false;
   });
-  bolts(f, f.enemies, dt, e => wound(f, e, 4));
+  bolts(f, f.enemies, dt, e => wound(f, e, zapper(f, false).damage));
   defenses(f, dt);
   for (const e of f.enemies) march(f, e, dt);
   f.towers = f.towers.filter(t => t.hp > 0);
@@ -3038,7 +3138,7 @@ function startBoss(lane) {
     lane: i,
     at: 2 + i
   });
-  say('Bellwether approaching ' + roadName(lane) + '. Fire when its vanes open.');
+  say('Bellwether approaching ' + roadName(lane) + '. Its open vanes take extra damage.');
 }
 const relayLayouts = [{
   points: [[70, 168], [215, 168], [365, 105], [464, 222]],
@@ -3210,6 +3310,7 @@ function resolveRelay(success) {
     field.pending = field.pending.filter(s => s.lane !== lane || s.relay !== depth);
     if (stoppedHorde) field.horde = nextHorde(field, lane);
     field.scrap -= relayPrice(depth);
+    field.parts += relayReward(depth);
     sfx('lock');
   } else {
     field.stun = 5;
@@ -3223,7 +3324,7 @@ function resolveRelay(success) {
   aimInput = 'keys';
   checkpoint();
   switchMode('field');
-  say(success ? roadName(lane) + ' relay online. ' + (stoppedHorde ? 'Horde prevented. ' : '') + relayPrice(depth) + ' Scrap spent.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
+  say(success ? roadName(lane) + ' relay online. ' + (stoppedHorde ? 'Horde prevented. ' : '') + relayPrice(depth) + ' Scrap spent · +' + relayReward(depth) + ' Parts.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
 }
 function stepTo(p, x, y, speed, dt) {
   const dx = x - p.x,
@@ -3332,10 +3433,11 @@ function arenaTick(dt) {
   });
   if (a.nodes.every(n => n.powered)) resolveRelay(true);
 }
-function checkpoint() {
+function checkpoint(run = field) {
   memorySave = JSON.stringify({
-    version: 3,
-    field
+    version: 4,
+    profile,
+    field: run
   });
   if (!sessionOnly) {
     try {
@@ -3349,8 +3451,17 @@ const number = n => typeof n === 'number' && Number.isFinite(n),
   integer = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 const point = p => p && number(p.x) && number(p.y),
   allNum = (o, keys) => o && keys.every(k => number(o[k]));
+function validResearch(keys) {
+  if (!Array.isArray(keys) || !keys.includes('blueprint0') || new Set(keys).size !== keys.length) return false;
+  return keys.every(key => {
+    const item = researchByKey.get(key);
+    return item && (!item.requires || keys.includes(item.requires));
+  });
+}
 function validField(f) {
   if (!f || !integer(f.diff, 0, 2) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
+  if (!integer(f.parts, 0, 1e9) || !validResearch(f.learned)) return false;
+  if (f.shots?.length && !zapper(f, false)) return false;
   const lane = l => integer(l, 0, f.diff + 1),
     list = (k, fn) => Array.isArray(f[k]) && f[k].every(o => o && fn(o));
   if (!point(f.player) || !allNum(f.player, ['ax', 'ay', 'cd']) || !allNum(f, ['farm', 'wall', 'scrap', 'stun', 'nextWave', 'time', 'income']) || f.farm < 0 || f.farm > 100 || f.wall < 0 || f.wall > 40 || f.scrap < 0 || f.stun < 0 || f.stun > 5 || !integer(f.heads, 1, 2) || !integer(f.wave, 1, 1e9) || !integer(f.serial, 0, 1e12) || !integer(f.bossLane, -1, f.diff + 1) || !['', 'defeat', 'victory'].includes(f.finished)) return false;
@@ -3364,7 +3475,8 @@ function validField(f) {
     if (!point(t) || t.x < 0 || t.x > worldWidth || t.y < 0 || t.y > fieldHeight(f) ||
         !lane(t.lane) || typeof t.id !== 'string' || !t.id || ids.has(t.id)) return false;
     ids.add(t.id);
-    return integer(t.model, 0, 2) && allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= towers[t.model].hp;
+    return integer(t.model, 0, 2) && integer(t.tier, 1, 3) && f.learned.includes(researchPages[t.model + 1][t.tier - 1].key) &&
+      allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= towers[t.model].hp;
   }) && list('enemies', e => point(e) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
     (s.count === undefined || integer(s.count, 1, 1e9)) &&
     (s.relay === undefined || (integer(s.relay, 1, 5) && s.relay === f.held[s.lane] + 1 && s.kind === 'flockling'))) && list('shots', s => point(s) && allNum(s, ['vx', 'vy', 'life'])) && list('bales', b => point(b) && number(b.wait)) && list('effects', e => point(e) && allNum(e, ['life', 'tx', 'ty']) && typeof e.kind === 'string');
@@ -3386,6 +3498,16 @@ function readSave() {
   try {
     const data = JSON.parse(raw);
     const f = data.field;
+    if (data.version === 4) {
+      if (!integer(data.profile?.parts, 0, 1e9) || !validResearch(data.profile.learned)) throw Error();
+      profile = data.profile;
+      if (f === null) return;
+    } else if (integer(data.version, 1, 3)) {
+      f.legacy = true;
+      f.parts = 0;
+      f.learned = ['blueprint0', 'blueprint1', 'blueprint2'];
+      for (const t of f.towers) t.tier = 1;
+    } else throw Error();
     if (data.version === 1 || data.version === 2) f.horde = nextHorde(f);
     if (data.version === 1) {
       // Give old checkpoints repeatable roads and keep their progress and equipment.
@@ -3397,7 +3519,7 @@ function readSave() {
       }
       const lane = clamp(Math.round((f.player.y - roadY(0)) / 145), 0, f.diff + 1);
       f.player.y = clamp(f.player.y + routeY(f, lane, f.player.x) - roadY(lane), 28, fieldHeight(f) - 20);
-    } else if (data.version !== 2 && data.version !== 3) throw Error();
+    }
     if (!validField(f)) throw Error();
     if (data.field.finished) {
       if (f.finished === 'victory') recordVictory(f.diff, f.time);
@@ -3425,11 +3547,14 @@ function showPanel(type, title, body, rows, back = null, opts = {}) {
   syncMusic();
   updateChrome();
 }
+$('back').onclick = backPanel;
 function paintPanel() {
   const p = panel;
   $('overlay').hidden = !p;
   if (!p) return;
-  $('overlay').classList.toggle('build', p.type === 'Build turret');
+  $('overlay').classList.toggle('build', !!p.site);
+  $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > W * .55);
+  $('overlay').classList.toggle('research', p.page !== undefined);
   $('panelType').textContent = p.type;
   $('panelTitle').textContent = p.title;
   $('panelText').textContent = p.body;
@@ -3442,8 +3567,10 @@ function paintPanel() {
     const side = document.createElement('span');
     side.textContent = r.note || '';
     b.append(side);
-    b.onpointerenter = () => {
+    b.onpointermove = e => {
+      if (panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
       p.sel = i;
+      describeResearch();
       for (const [idx, el] of [...$('choices').children].entries()) el.classList.toggle('sel', idx === i);
     };
     b.onclick = e => {
@@ -3455,12 +3582,16 @@ function paintPanel() {
     };
     $('choices').append(b);
   });
+  describeResearch();
+  const selected = $('choices').children[p.sel];
+  if (selected) selected.scrollIntoView({block: 'nearest'});
 }
 function choose() {
   const r = panel.rows[panel.sel];
   if (r.reason) {
-    panel.body = r.reason;
     sfx('reject');
+    if (panel.page !== undefined || panel.tower) return;
+    panel.body = r.reason;
     paintPanel();
   } else r.run();
 }
@@ -3499,7 +3630,8 @@ function resumeCheckpoint() {
   enterBattlefield(structuredClone(saved));
 }
 function briefing(diff) {
-  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + ' Press B on powered ground to build. Relays start at 25 Scrap, paid on capture. Capture the marked relay before its timer runs out to stop a horde. Rewire all five relays on ' + needed({
+  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire at the home barn’s Upgrade Table.';
+  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + ' Press B on powered ground to build a Seed Spitter. ' + hint + ' Relays start at 25 Scrap and earn Parts. Capture the marked relay to stop a horde. Rewire all five relays on ' + needed({
     diff
   }) + ' ' + (diff === 0 ? 'lane' : 'lanes') + ' to unlock the cellar lever.', [{
     label: 'Enter the field',
@@ -3513,6 +3645,7 @@ function enterHomeBase(fromLoadGate = false) {
     name, diff, x: saved ? resumeSign.x + (diff + 1) * 192 : 265 + diff * 230, y: resumeSign.y
   }));
   if (saved) barnStations.unshift(resumeSign);
+  barnStations.push(upgradeTable);
   yard = fromLoadGate && saved ? {x: resumeSign.x, y: resumeSign.y + 39} : {x: W / 2, y: 356};
   yardWalkDistance = 0;
   switchMode('barn');
@@ -3529,7 +3662,7 @@ function selectStation(diff) {
     briefing(diff);
     return;
   }
-  showPanel('Pre-level', 'Resume or start over?', saveReason + '. Starting a new run replaces your checkpoint when you enter the field.', [{
+  showPanel('Pre-level', 'Resume or start over?', saveReason + '. Starting a new run replaces your checkpoint and forfeits ' + saved.parts + ' carried Parts when you enter the field.', [{
     label: 'Resume checkpoint',
     note: levels[saved.diff],
     run: resumeCheckpoint
@@ -3538,6 +3671,56 @@ function selectStation(diff) {
     note: levels[diff],
     run: () => briefing(diff)
   }], closePanel);
+}
+function tableMenu(sel = 0) {
+  const names = ['Daisy', ...towers.map(t => t.name)];
+  const message = saved ? 'New research applies to your next run. Resume keeps your departure equipment.' :
+    'Capture relays for Parts. Every third post on a lane pays a bonus. Bring home all on victory or ' + defeatPercent + ' on defeat.';
+  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', 'Farm research', message, names.map((name, page) => {
+    const items = researchPages[page];
+    const count = items.filter(item => profile.learned.includes(item.key)).length;
+    return {label: name, note: count || !page ? count + '/' + items.length + ' learned' : 'Blueprint · ' + items[0].cost + ' Parts',
+      run: () => researchPanel(page)};
+  }), closePanel, {sel});
+}
+function researchPanel(page, sel = 0) {
+  const rows = researchPages[page].map((item, index) => {
+    const known = profile.learned.includes(item.key);
+    const missing = item.requires && !profile.learned.includes(item.requires);
+    const reason = known ? 'Already learned.' : missing ? 'Requires ' + researchByKey.get(item.requires).name + '.' :
+      profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
+    return {
+      label: item.name, note: known ? 'Learned' : item.cost + ' Parts', reason,
+      run: () => {
+        profile.parts -= item.cost;
+        profile.learned.push(item.key);
+        checkpoint(saved);
+        sfx('buy');
+        researchPanel(page, index);
+      }
+    };
+  });
+  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : 'Daisy’s Fence Zapper',
+    page ? 'Learn tiers here. Spend Scrap on each placed tower.' : 'The relay zapper works from the start. The Field adapter enables lane fire.',
+    rows, () => tableMenu(page), {page, sel});
+}
+function describeResearch() {
+  const {page, sel, rows} = panel;
+  $('sample').hidden = page === undefined && !panel.tower;
+  if (panel.tower) $('demo').hidden = false;
+  if (page === undefined) return;
+  const item = researchPages[page][sel];
+  const model = page - 1;
+  $('demo').hidden = !page;
+  let detail = item.detail;
+  if (page) {
+    const tier = item.tier || 1;
+    const learned = [...profile.learned, item.key];
+    const spec = towerSpec(learned, model, tier);
+    detail += '\nRange ' + spec.range + ' · ' + spec.damage + ' damage';
+    panel.demo = makeDemo(model, tier, learned);
+  }
+  $('detail').textContent = detail + '\n' + (rows[sel].reason || 'Buy for ' + item.cost + ' Parts.');
 }
 function settingsPanel(sel = 0) {
   const adjust = (key, step) => {
@@ -3609,33 +3792,71 @@ function placementIssue(f, p) {
   if (f.towers.some(t => dist(t, p) < turretSpacing)) return 'Move a few steps away from the other turret.';
   return '';
 }
-function buildPanel() {
+const nearbyTower = f => closest(f.player, f.towers, 46);
+function upgradePanel(tower) {
+  const f = field, {model, tier} = tower;
+  const plan = towerPlans[model];
+  const target = Math.min(3, tier + 1);
+  const spec = towerSpec(f.learned, model, target);
+  const cost = plan.costs[tier - 1];
+  const research = researchPages[model + 1][tier];
+  const reason = tier === 3 ? 'Maximum tier reached.' : !f.learned.includes(research.key) ?
+    'Learn ' + spec.name + ' ' + research.name + ' at the Upgrade Table.' :
+    f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
+  showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
+    spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
+      label: tier === 3 ? 'Fully upgraded' : 'Upgrade to Tier ' + tierNames[tier],
+      note: cost ? cost + ' Scrap' : '', reason,
+      run: () => {
+        f.scrap -= cost;
+        tower.tier = target;
+        closePanel();
+        sfx('buy');
+        say(spec.name + ' ' + tierNames[target - 1] + ' ready.');
+      }
+    }, {
+      label: 'Build nearby', note: 'At Daisy’s feet',
+      run: () => {
+        closePanel();
+        buildPanel(true);
+      }
+    }], closePanel, {site: tower, tower, target, demo: makeDemo(model, target, f.learned)});
+}
+function buildPanel(placeOnly = false) {
   const f = field, p = {x: f.player.x, y: f.player.y};
+  const tower = nearbyTower(f);
+  if (tower && !placeOnly) return upgradePanel(tower);
   const issue = placementIssue(f, p);
   if (issue) {
     say(issue);
     return;
   }
-  showPanel('Build turret', 'Build here', 'Highlighted roads are in range, including unpowered lanes. Balance ' + f.scrap + ' Scrap.', towers.map((spec, model) => ({
-    label: spec.name,
-    note: spec.cost + ' Scrap',
-    reason: f.scrap < spec.cost ? 'Need ' + (spec.cost - f.scrap) + ' more Scrap for the ' + spec.name + '.' : '',
-    run: () => {
-      if (placementIssue(f, p) || f.scrap < spec.cost) return;
-      f.scrap -= spec.cost;
-      f.towers.push({
-        ...p,
-        id: 'turret-' + ++f.serial,
-        lane: laneAt(f, p),
-        model,
-        cd: 0,
-        hp: spec.hp
-      });
-      closePanel();
-      sfx('buy');
-      say(spec.name + ' ready.');
-    }
-  })), closePanel, {
+  const models = towers.map((_, i) => i).filter(i => f.learned.includes('blueprint' + i));
+  showPanel('Build turret', 'Build here', 'Highlighted roads are in range. Balance ' + f.scrap + ' Scrap.', models.map(model => {
+    const spec = towerSpec(f.learned, model, 1);
+    return {
+      model,
+      label: spec.name,
+      note: spec.cost + ' Scrap',
+      reason: f.scrap < spec.cost ? 'Need ' + (spec.cost - f.scrap) + ' more Scrap for the ' + spec.name + '.' : '',
+      run: () => {
+        if (placementIssue(f, p) || f.scrap < spec.cost) return;
+        f.scrap -= spec.cost;
+        f.towers.push({
+          ...p,
+          id: 'turret-' + ++f.serial,
+          lane: laneAt(f, p),
+          model,
+          tier: 1,
+          cd: 0,
+          hp: spec.hp
+        });
+        closePanel();
+        sfx('buy');
+        say(spec.name + ' ready.');
+      }
+    };
+  }), closePanel, {
     site: p
   });
 }
@@ -3682,8 +3903,17 @@ function resultMenu() {
   const report = won ? 'The Bellwether goes quiet. One sheep breaks formation to graze. Then the rest follow. ' +
     (next ? next + ' is open in the home barn.' : 'Hard cleared.') + ' Field time ' + clockTime(field.time) +
     ' · ' + levels[field.diff] + ' personal best ' + clockTime(bestTimes.get(field.diff)) + '.' : '';
-  showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', won ? report : 'Gerald’s cellar keeps humming. Try a different defense on the next run.', [{
-    label: 'Choose a level',
+  const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
+  const defeat = 'Gerald’s cellar keeps humming. You keep ' + defeatPercent + ' of carried Parts, rounded up.';
+  showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
+    label: 'Visit Upgrade Table',
+    run: () => {
+      enterHomeBase();
+      yard = {x: upgradeTable.x - 40, y: upgradeTable.y};
+      tableMenu();
+    }
+  }, {
+    label: 'Home barn',
     run: enterHomeBase
   }, {
     label: 'Return to Yard',
@@ -3691,7 +3921,10 @@ function resultMenu() {
   }], returnYard);
 }
 function finish(result) {
+  if (field.finished) return;
   field.finished = result;
+  field.deposit = result === 'victory' ? field.parts : Math.ceil(field.parts * defeatRetention);
+  profile.parts += field.deposit;
   if (result === 'victory') recordVictory(field.diff, field.time);
   checkpoint();
   saved = null;
@@ -3705,7 +3938,8 @@ function promptFor(o) {
   const lane = roadName(o.lane);
   if (o.type === 'post') {
     const depth = field.held[o.lane] + 1;
-    return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap';
+    const reward = depth % bonusInterval ? partsPerRelay : partsPerRelay + ' + 1 bonus';
+    return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts';
   }
   return field.bossLane >= 0 ? 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
 }
@@ -3719,6 +3953,7 @@ function use() {
     const stop = barnStop();
     if (stop === barnDoor) returnYard();
     else if (stop === resumeSign) resumeCheckpoint();
+    else if (stop === upgradeTable) tableMenu();
     else if (stop) selectStation(stop.diff);
   } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
     const o = fieldObject();
@@ -4270,6 +4505,22 @@ function drawYard() {
 }
 function drawStation(station) {
   const {x, y, diff, name} = station;
+  if (station === upgradeTable) {
+    oval(x, y, 83, 8, '#321f16aa');
+    for (const dx of [-70, 58]) rect(x + dx, y - 30, 12, 33, '#55331f');
+    rect(x - 80, y - 51, 160, 38, '#3c2a1b');
+    rect(x - 77, y - 48, 154, 32, '#a06433');
+    rect(x - 74, y - 45, 148, 26, '#263e3d');
+    label(name, x, y - 32, 18, '#ffe7a7', 'center', 'Georgia');
+    rect(x - 82, y - 56, 164, 6, '#db9952');
+    for (const dx of [-55, -30, 51]) {
+      rect(x + dx - 5, y - 69, 10, 13, '#43544c');
+      for (let i = 0; i < 3; i++) rect(x + dx - 7, y - 67 + i * 4, 14, 2, honey);
+    }
+    rect(x - 8, y - 64, 38, 8, '#7ba4a5');
+    rect(x - 4, y - 62, 21, 2, ivory);
+    return;
+  }
   const resume = station === resumeSign;
   const open = resume || unlocked(diff), cleared = victories.has(diff);
   const top = y - 84, left = x - 86;
@@ -4313,6 +4564,7 @@ function drawHomeBase() {
     let prompt;
     if (stop === barnDoor) prompt = 'E · Return to yard';
     else if (stop === resumeSign) prompt = 'E · Resume checkpoint';
+    else if (stop === upgradeTable) prompt = 'E · Upgrade Table · ' + profile.parts + ' Parts';
     else prompt = unlocked(stop.diff) ? 'E · Play ' + stop.name : 'Locked · Beat ' + levels[stop.diff - 1];
     plaque(prompt, yard.x, yard.y + 22);
   }
@@ -4430,20 +4682,62 @@ function post(x, y, held, front, d) {
 function towerDraw(t) {
   const x = t.x,
     y = t.y;
+  const advanced = t.tier >= 2, maxed = t.tier === 3;
+  const kick = (t.flash || 0) / .15;
+  oval(x, y + 3, 17, 5, '#22332066');
   rect(x - 12, y - 2, 24, 8, '#646754');
   rect(x - 14, y - 5, 27, 7, '#8b8d73');
   rect(x - 10, y - 16, 19, 14, t.model === 1 ? '#9e7945' : '#586b60');
   if (t.model === 0) {
     oval(x, y - 15, 10, 7, '#7a9274');
-    rect(x - 2, y - 18, 18, 5, '#4c6059');
-    rect(x + 10, y - 19, 8, 7, '#a8b4a0');
+    if (advanced) {
+      poly('#4a3528', [[x - 12,y - 33],[x + 4,y - 33],[x,y - 20],[x - 8,y - 20]]);
+      rect(x - 10, y - 31, 12, 5, '#ffcc61');
+    }
+    for (const upper of advanced ? [true, false] : [false]) {
+      const recoil = !!t.second === upper ? kick : 0;
+      const dx = x - Math.round(recoil * 5), dy = y - (upper ? 24 : 15);
+      rect(dx - 2, dy - 3, 20, 6, '#34463f');
+      rect(dx + 1, dy - 2, 14, 2, '#9cae92');
+      rect(dx + 12, dy - 4, 6, 8, recoil ? '#fff5a4' : advanced ? '#db9842' : '#a8b4a0');
+    }
+    if (maxed) {
+      oval(x - 9, y - 12, 10, 10, '#374438');
+      ring(x - 9, y - 12, 9, '#f9bc5a', 3);
+      for (let spoke = 0; spoke < 5; spoke++) {
+        const a = (t.angle || 0) + spoke * Math.PI * 2 / 5;
+        line(x - 9, y - 12, x - 9 + Math.cos(a) * 8, y - 12 + Math.sin(a) * 8, '#db8540', 2);
+      }
+      rect(x - 11, y - 14, 4, 4, ivory);
+    }
   } else if (t.model === 1) {
-    line(x - 7, y - 11, x + 12, y - 28, '#5e4d38', 6);
-    bale(x + 10, y - 24, .48);
+    if (advanced) {
+      rect(x - 16, y - 20, 12, 15, '#39413a');
+      rect(x - 14, y - 18, 8, 9, '#94a191');
+      line(x - 11, y - 18, x, y - 27, '#cc9048', 4);
+    }
+    for (const dx of maxed ? [-7, 11] : [10]) {
+      const end = x + dx + kick * 6;
+      line(x - 3, y - 11, end, y - 25 - kick * 8, '#5e4d38', 6);
+      line(x - 3, y - 12, end, y - 26 - kick * 8, '#e0ab5a', 2);
+      if (t.cd < 1.45) bale(end, y - 25, maxed ? .42 : advanced ? .68 : .48);
+      if (advanced) rect(end - 9, y - 25 - kick * 8, 18, 4, '#42554a');
+    }
   } else {
-    rect(x - 2, y - 27, 4, 21, '#736950');
-    for (let i = 0; i < 4; i++) rect(x - 7, y - 25 + i * 5, 14, 3, '#9dc4b5');
-    rect(x - 3, y - 31, 6, 5, '#e7c979');
+    for (const dx of advanced ? [-9, 9] : [0]) {
+      rect(x + dx - 2, y - 28, 4, 22, '#37473c');
+      for (let i = 0; i < 4; i++) rect(x + dx - 7, y - 25 + i * 5, 14, 3, kick ? '#e5ffff' : '#9dc4b5');
+      rect(x + dx - 3, y - 32, 6, 6, '#e7c979');
+      if (kick) ring(x + dx, y - 29, 8, '#aefbff', 2);
+    }
+    if (maxed) {
+      for (let j = 0; j < 3; j++) {
+        rect(x - 16, y - 19 + 5 * j, 32, 4, '#713b2c');
+        rect(x - 15, y - 19 + 5 * j, 30, 2, '#ffab59');
+      }
+      line(x - 9, y - 30, x, y - 36, '#afffff', 2);
+      line(x, y - 36, x + 9, y - 30, '#afffff', 2);
+    }
   }
   health(x, y + 9, t.hp / towers[t.model].hp, 24);
 }
@@ -4514,6 +4808,44 @@ function buildOverlay(f, next) {
   territoryOverlay = {field: f, key, canvas};
   return canvas;
 }
+function makeDemo(model, tier, learned) {
+  const f = {learned, time: 0, effects: [], bales: [], enemies: [], shots: [],
+    towers: [{model, tier, x: 120, y: 62, hp: towers[model].hp, cd: .25}]};
+  routeCache.set(f, [[[0, 62], [400, 62]]]);
+  for (let i = 0; i < 4; i++) {
+    f.enemies.push({x: 190 + i * 36, y: 62, lane: 0, kind: 'runner', hp: 10000, slow: 0, flash: 0});
+  }
+  return f;
+}
+function drawDemo(f, ms) {
+  const dt = Math.min((ms - (f.last ?? ms)) / 1000, .05);
+  f.last = ms;
+  f.time += dt;
+  for (const e of f.enemies) {
+    e.flash = Math.max(0, e.flash - dt);
+    e.slow = Math.max(0, e.slow - dt);
+  }
+  f.effects = f.effects.filter(e => (e.life -= dt) > 0);
+  fieldTowers(f, dt);
+  const context = g;
+  g = $('demo').getContext('2d');
+  g.save();
+  g.translate(-72, 0);
+  rect(72, 0, 280, 100, '#637947');
+  rect(72, 47, 280, 30, '#987649');
+  for (let i = 0; i < 18; i++) {
+    rect(75 + i * 16, 50 + (i * 17) % 24, 7, 2, '#b38f55');
+    rect(80 + i * 16, 80 + (i * 13) % 16, 4, 3, '#829352');
+  }
+  const t = f.towers[0];
+  ring(t.x, t.y, towerSpec(f.learned, t.model, t.tier).range, '#ffe99199', 2);
+  try {
+    drawDefenses(f);
+  } finally {
+    g.restore();
+    g = context;
+  }
+}
 function drawField(hud = true) {
   const f = field,
     c = camera();
@@ -4566,40 +4898,48 @@ function drawField(hud = true) {
   rect(68, gate - 32, 16, 10, '#647a69');
   rect(78, gate - 30, 14, 3, '#bdc7ad');
   if (f.heads === 2) rect(78, gate - 25, 14, 3, '#bdc7ad');
-  for (const t of f.towers) towerDraw(t);
-  for (const b of f.bales) {
-    ring(b.x, b.y, 36, '#e4b459', 2);
-    bale(b.x, b.y - b.wait * 55, .48);
-  }
-  for (const e of f.enemies) {
-    sheep(e, f.time);
-    if (e.phase === 'swing') label('!', e.x, e.y - 29, 15, '#fff3ae');
-  }
-  shots(f.shots);
-  for (const e of f.effects) {
-    if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);else line(e.x, e.y - 8, e.tx, e.ty - 5, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
-  }
+  drawDefenses(f);
   cow(f.player, f.player.ax);
-  sight(f.player);
+  if (zapper(f, false)) sight(f.player);
   if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
   if (panel?.site) {
-    const p = panel.site, r = towers[panel.sel].range;
+    const p = panel.site, model = panel.tower?.model ?? panel.rows[panel.sel].model;
+    const tier = panel.target || 1, spec = towerSpec(f.learned, model, tier);
     g.save();
     g.beginPath();
-    g.arc(p.x, p.y, r, 0, Math.PI * 2);
+    g.arc(p.x, p.y, spec.range, 0, Math.PI * 2);
     g.fillStyle = '#e9d67a22';
     g.fill();
     g.clip();
     for (const path of roads(f)) farmRoad(path, 3, '#f7d56e');
     g.restore();
-    ring(p.x, p.y, r, '#f2d27a', 2);
-    towerDraw({...p, model: panel.sel, hp: towers[panel.sel].hp});
+    ring(p.x, p.y, spec.range, '#f2d27a', 2);
+    ring(p.x, p.y, 21, '#fff7b9', 2);
+    towerDraw({...p, model, tier, cd: 0, hp: p.hp ?? spec.hp});
   }
   g.restore();
   if (hud) {
-    const o = fieldObject();
-    if (f.stun > 0) plaque('STUN · ' + f.stun.toFixed(1) + ' s', f.player.x - c.x, f.player.y - c.y + 23, '#ffd283');else if (o && !panel) plaque('E · ' + promptFor(o), f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
+    const o = fieldObject(), tower = nearbyTower(f);
+    const prompt = o ? 'E · ' + promptFor(o) : tower ? 'B · ' + towers[tower.model].name + ' ' + tierNames[tower.tier - 1] : '';
+    if (f.stun > 0) plaque('STUN · ' + f.stun.toFixed(1) + ' s', f.player.x - c.x, f.player.y - c.y + 23, '#ffd283');
+    else if (prompt && !panel) plaque(prompt, f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
     fieldHUD(f, next);
+  }
+}
+function drawDefenses(f) {
+  for (const t of f.towers) towerDraw(t);
+  for (const b of f.bales) {
+    ring(b.x, b.y, b.radius ?? 40, '#e4b459', 2);
+    bale(b.x, b.y - b.wait * 55, b.split ? .4 : b.radius === 55 ? .68 : .48);
+  }
+  for (const e of f.enemies) {
+    sheep(e, f.time);
+    if (e.slow > 0) label('ϟ', e.x - 12, e.y - 20, 15, '#acffff');
+    if (e.phase === 'swing') label('!', e.x, e.y - 29, 15, '#fff3ae');
+  }
+  shots(f.shots);
+  for (const e of f.effects) {
+    if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);else line(e.x, e.y - 8, e.tx, e.ty - 5, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
   }
 }
 function fieldHUD(f, next) {
@@ -4609,6 +4949,10 @@ function fieldHUD(f, next) {
   label('FARM ' + Math.ceil(f.farm) + '/100', 21, 27, 12, f.farm <= 25 ? '#ffa584' : ivory, 'left');
   label('WALL ' + Math.ceil(f.wall), 121, 27, 12, '#c7d5b4', 'left');
   label('SCRAP ' + f.scrap, 197, 27, 12, '#f4d17f', 'left');
+  rect(360, 10, 130, 56, '#243228ee');
+  label('PARTS ' + f.parts, 425, 27, 12, '#ffe6ac');
+  const ready = f.player.cd > 0 ? f.player.cd.toFixed(1) + 's' : 'READY';
+  label('LANE ZAP ' + (zapper(f, false) ? ready : 'LOCKED'), 425, 53, 11, '#b6e6fb');
   label(f.player.x <= roads(f)[0][1][0] ? 'BARN' : roadName(laneAt(f)).toUpperCase(), 286, 27, 11, '#b1c8ae', 'left');
   rect(10, 44, next ? 348 : 127, 22, '#243228ee');
   rect(20, 50, 11, 10, '#a6f9a0');
@@ -4759,6 +5103,7 @@ function drawArena() {
   const active = a.leads.find(c => c.phase !== 'retract'),
     cStatus = a.reel >= 0 ? 'CARRYING' : active?.phase === 'contest' ? 'CONTESTED' : active ? 'CONNECTING' : a.leads.length ? 'REELING IN' : 'READY';
   plaque(roadName(a.lane).toUpperCase() + ' / ' + depths[a.depth - 1].toUpperCase() + '   ' + ('●'.repeat(a.hits) + '○'.repeat(3 - a.hits)) + '   ' + (a.nodes.filter(n => n.powered).length - 1) + '/' + (a.nodes.length - 1) + '   ' + cStatus, W / 2, box.y - 15);
+  plaque('RELAY ZAP · ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'READY'), W / 2, H - 23, '#b6e6fb');
 }
 let chromeMode = '',
   yardGoal = null,
@@ -4778,7 +5123,7 @@ function updateChrome() {
     result: 'Run complete'
   }[mode];
   setText('location', name);
-  const status = mode === 'barn' ? 'Level select · ' + victories.size + '/3 cleared' : mode === 'yard' ? saved ? 'Checkpoint · ' + levels[saved.diff] : saveReason : mode === 'title' ? 'Resting' : levels[field.diff] + ' · ' + field.held.length + ' lanes';
+  const status = mode === 'barn' ? profile.parts + ' Parts banked · ' + victories.size + '/3 cleared' : mode === 'yard' ? saved ? 'Checkpoint · ' + levels[saved.diff] : saveReason : mode === 'title' ? 'Resting' : levels[field.diff] + ' · ' + field.held.length + ' lanes';
   setText('status', sessionOnly ? status + ' · Progress lasts for this session.' : status);
   let guide = '',
     tag = 'Yard guide';
@@ -4790,13 +5135,18 @@ function updateChrome() {
     const stop = barnStop();
     if (stop === barnDoor) guide = 'Press E to return to the staging yard.';
     else if (stop === resumeSign) guide = 'Press E to resume your checkpoint, or choose a difficulty sign for a new run.';
+    else if (stop === upgradeTable) guide = 'E · Spend banked Parts on Daisy and tower research.';
     else if (stop) guide = unlocked(stop.diff) ? stop.name + ' · Defend ' + (stop.diff + 2) + ' lanes. Capture ' + (stop.diff + 1) + ' to reach the Bellwether.' : lockMessage(stop.diff);
-    else guide = 'Walk up to a sign and press E, or click it.';
+    else guide = 'Choose a difficulty or visit the Upgrade Table. Press E nearby or click to walk over.';
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,
       o = fieldObject();
-    guide = f.stun > 0 ? 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.' : o ? 'E · ' + promptFor(o) : f.bossLane >= 0 ? 'Fire when the Bellwether opens its vanes. Protect the barn.' : placementIssue(f, f.player) || 'B · Build a turret here. Follow a road east to rewire its next relay.';
+    if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
+    else if (o) guide = 'E · ' + promptFor(o);
+    else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
+    else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';
+    else guide = placementIssue(f, f.player) || 'B · Build a turret here. Follow a road east to rewire its next relay.';
   } else if (mode === 'arena') {
     tag = 'Wiring guide';
     const a = arena,
@@ -4810,15 +5160,19 @@ function updateChrome() {
     guide = field.finished === 'victory' ? 'Server link disconnected.' : 'The farm has fallen.';
   }
   if (panel?.type === 'Build turret') {
-    const spec = towers[panel.sel];
-    guide = ['Rapid kernels hit the leading sheep.', 'Delayed bales splash groups on the marked road.', 'Short arcs chain between sheep and slow them.'][panel.sel] + ' Range ' + spec.range + ' · ' + spec.cost + ' Scrap.';
+    const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
+    guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';
   }
   setText('guideTitle', tag);
-  setText('guide', noticeTime > 0 ? notice : guide);
+  setText('guide', !panel && noticeTime > 0 ? notice : guide);
   const help = panel ? 'panel' : mode;
   if (chromeMode === help) return;
   chromeMode = help;
-  const bindings = help === 'panel' ? [['↑ ↓', 'Select'], ['Enter', 'Confirm'], ['Esc', 'Back']] : help === 'barn' ? [['WASD / Arrows', 'Move'], ['E', 'Interact'], ['Esc', 'Return to yard']] : help === 'yard' ? [['W A S D', 'Move'], ['↑ ↓ ← →', 'Move'], ['E', 'Use gate']] : help === 'title' ? [['Enter', 'Return to yard']] : [['W A S D', 'Move'], ['Mouse / Arrows', 'Aim'], ['Click / Space', 'Fire'], ['E', 'Interact'], ...(help === 'arena' ? [['Q', 'Reel in']] : [['B', 'Build here']]), ['Esc', 'Pause']];
+  const bindings = help === 'panel' ? [['↑ ↓', 'Select'], ['Enter', 'Confirm'], ['Esc', 'Back']] : help === 'barn' ? [['WASD / Arrows', 'Move'], ['E', 'Interact'], ['Esc', 'Return to yard']] : help === 'yard' ? [['W A S D', 'Move'], ['↑ ↓ ← →', 'Move'], ['E', 'Use gate']] : help === 'title' ? [['Enter', 'Return to yard']] : [
+    ['W A S D', 'Move'],
+    ...(help === 'arena' || zapper(field, false) ? [['Mouse / Arrows', 'Aim'], ['Click / Space', 'Fire']] : []),
+    ['E', 'Interact'], help === 'arena' ? ['Q', 'Reel in'] : ['B', 'Build / upgrade'], ['Esc', 'Pause']
+  ];
   $('controls').replaceChildren(...bindings.map(([key, action]) => {
     const b = document.createElement('span');
     b.className = 'binding';
@@ -5018,6 +5372,7 @@ function loop(ms) {
       tick(DT);
     }
     draw();
+    if (panel?.demo) drawDemo(panel.demo, ms);
     if (ms - chromeTimer > 100) {
       updateChrome();
       chromeTimer = ms;

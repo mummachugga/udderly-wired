@@ -1,6 +1,6 @@
 # Lane defense
 
-Daisy has two jobs on the field. Her **Fence Zapper** fires a short electric bolt in the aimed direction and hits the first sheep in its path. It costs no Scrap and works while moving. Field towers cover the roads she has to leave behind. Only the farm takes breach damage. Daisy's three-hit health belongs to the relay arena.
+Daisy starts with the Seed Spitter blueprint and relies on towers to protect the roads. The **Field adapter** at the home barn’s [Upgrade Table](upgrade-table-and-run-progression.md) lets her use the Fence Zapper in the lanes. The short bolt hits the first sheep in its path. It costs no Scrap and works while moving. Only the farm takes breach damage. Daisy's three-hit health belongs to the relay arena.
 
 ## Build where the shots will count
 
@@ -16,7 +16,7 @@ A solid green boundary marks powered building ground. Blue hatching previews the
 | Bale Lobber | 45 | Drops a bale on a marked patch of road after a short delay. Groups take splash damage. A lone fast sheep can clear the patch before impact. |
 | Fence Coil | 50 | Arcs between close sheep and briefly slows them. Its short reach rewards building near the road. |
 
-Each field tower has HP. A wreck leaves the ground free for a replacement at normal cost. Towers never block the road. Building requires space on powered ground and sufficient Scrap at confirmation. The HUD shows price, balance and the reason a purchase is unavailable.
+Each field tower starts at Tier I. Research tiers at home, then press **B** near an individual tower to upgrade it with Scrap. It keeps its HP and firing cooldown. A wreck leaves the ground free for a Tier I replacement at normal cost. Towers never block the road. Building requires space on powered ground and sufficient Scrap at confirmation. The HUD shows price, balance and the reason a purchase is unavailable.
 
 ## What the sheep do
 
