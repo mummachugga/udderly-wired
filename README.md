@@ -32,7 +32,7 @@ Every new run rolls a road layout. On Easy, two roads join at the barn gate. On 
 
 **Load Game** opens the home barn. If you have a checkpoint, Daisy arrives at the **Resume** sign. Press **E** or click it to continue. You can also walk to an unlocked difficulty sign to start a new run. Your checkpoint is replaced when you confirm **Enter the field**.
 
-Checkpoints are written at run start, on relay entry and return, and when leaving the field for the yard. Leaving an unfinished relay restores its entry checkpoint. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
+Press **Esc** and choose **Return to Home** to go straight to the home barn’s Resume sign, or **Return to Yard** to visit the staging yard. Both choices save the current battlefield. Leaving an unfinished relay restores its entry checkpoint. The game also saves at run start and on relay entry and return. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
 
 ## Design documents
 

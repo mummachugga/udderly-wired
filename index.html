@@ -12,6 +12,7 @@ header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display
 .frame{margin-top:16px;border:1px solid #495444;border-radius:9px;background:#19211c;overflow:hidden;box-shadow:0 12px 40px #080d0950}.topbar{padding:0 17px;height:35px;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}.place{gap:10px;color:var(--cream);font-weight:700}.lamp{width:7px;height:7px;border-radius:2px;background:#acd78b;box-shadow:0 0 6px #91bf6660}.screen{position:relative;isolation:isolate}canvas{display:block;width:100%;aspect-ratio:2.2;background:#637634;image-rendering:pixelated;touch-action:none}.caption{gap:12px;min-height:44px;padding:8px 17px;border-top:1px solid var(--line);font-size:13px;color:#e5e6d7}.tag,.eyebrow{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}.tag{white-space:nowrap;border-right:1px solid #505548;padding-right:12px}.controls{padding:14px 2px 0;gap:20px;flex-wrap:wrap}.binding{gap:7px;font-size:12px;color:var(--muted)}kbd{display:inline-block;padding:3px 6px;border:1px solid #485043;border-bottom-width:2px;border-radius:4px;background:#252e26;color:#e8e6d6;font-size:11px;white-space:nowrap}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0c150fd6;overflow:auto;padding:12px}.overlay[hidden]{display:none}.modal{background:#202b22;border:1px solid #7e876a;box-shadow:5px 5px 0 #0c160ee6;width:min(420px,95%);padding:18px 22px;max-height:100%;overflow:auto;border-radius:5px}.modal h2{font: bold 27px Georgia,serif;letter-spacing:-.8px;margin:5px 0 8px}.modal p{font-size:13px;line-height:1.45;color:#c3cbb9;margin:0 0 12px}.choices{display:grid;gap:5px}.choice{padding:9px 11px;border:1px solid #495747;background:#29362b;border-radius:3px;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;font-weight:600}.choice span{font:11px Consolas,monospace;color:#c4ceb6}.choice.sel{background:#3b422c;border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.choice.dim{color:#a9b1a4}.modal footer{margin-top:12px;color:var(--muted);font:11px Consolas,monospace}.overlay.build{background:#11191044;place-items:center end}.overlay.build .modal{width:min(340px,46%)}body:fullscreen main{width:min(96vw,calc((100svh - 200px)*2.2))}@media(max-width:680px){main{width:96vw;padding:8px 0}.brand small{letter-spacing:1px}.controls{gap:8px 12px}.topbar,.caption{padding-left:9px;padding-right:9px}.modal{padding:10px}.modal h2{font-size:19px}.choice{padding:5px}.modal footer{display:none}.tool{padding:0 7px}}
 .modal p{white-space:pre-line}
+.choice .locked{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .research .modal{width:min(684px,98%);padding:16px 20px}
 .research .modal h2{font-size:24px}
 .research .choices{grid-column:1}
@@ -33,6 +34,7 @@ header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display
 .opening-art{display:block;width:100%;height:auto}
 .opening-entry{position:absolute;bottom:2.2%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:.45em 1em;background:#302039;border:2px solid #ae78a3;border-radius:3px;color:#fff0e5;font:bold clamp(11px,1.3vw,20px) Consolas,monospace}
 .opening-entry:disabled{color:#e9bbd3;border-color:transparent;background:transparent;cursor:default}
+@media(prefers-reduced-motion:no-preference){.opening-entry.blink{opacity:0}}
 @media(prefers-reduced-motion:no-preference){main.entering{animation:enter-yard .25s ease-out}@keyframes enter-yard{from{opacity:0}to{opacity:1}}}
 </style>
 </head><body>
@@ -2315,14 +2317,37 @@ let yard = {
   fade = 0,
   notice = '',
   noticeTime = 0;
+const openingPrompts = [
+  'MOO-WING THE LAWN',
+  'MOO-VING HAY BALES',
+  'INITIALIZING HERD-WARE',
+  'BEEF-ERING',
+  'UPLOADING MOO-DULES',
+  'COW-CULATING CABLES'
+];
+const openingDuration = 10_000;
 let openingElapsed = null, openingLastFrame = null;
+const openingLines = [];
 let yardFacing = 1, yardWalkDistance = 0;
 function startOpeningLoad() {
   if (mode !== 'opening' || openingElapsed !== null) return;
-  const entry = $('opening-entry');
-  entry.textContent = 'Loading…';
-  entry.disabled = true;
+  const pool = [...openingPrompts];
+  for (let i = 0; i < 3; i++) {
+    const pick = Math.floor(Math.random() * pool.length);
+    openingLines.push(pool.splice(pick, 1)[0] + '…');
+  }
+  openingLines.push('UDDER CHAOS IMMINENT');
+  $('opening-entry').disabled = true;
   openingElapsed = 0;
+  showOpeningLine();
+}
+function showOpeningLine() {
+  const entry = $('opening-entry');
+  const lineDuration = openingDuration / openingLines.length;
+  const index = Math.floor(openingElapsed / lineDuration);
+  if (entry.textContent !== openingLines[index]) entry.textContent = openingLines[index];
+  const beforeSwap = index < openingLines.length - 1 && openingElapsed % lineDuration >= lineDuration - 250;
+  entry.classList.toggle('blink', beforeSwap);
 }
 function updateOpening(ms) {
   if (openingElapsed === null) return;
@@ -2332,7 +2357,7 @@ function updateOpening(ms) {
   }
   if (openingLastFrame !== null) openingElapsed += ms - openingLastFrame;
   openingLastFrame = ms;
-  if (openingElapsed < 10_000) return;
+  if (openingElapsed < openingDuration) return showOpeningLine();
   $('opening').hidden = true;
   const shell = $('game-shell');
   shell.hidden = false;
@@ -3565,7 +3590,11 @@ function paintPanel() {
     b.textContent = r.label;
     b.setAttribute('aria-disabled', String(!!r.reason));
     const side = document.createElement('span');
-    side.textContent = r.note || '';
+    if (r.locked) {
+      side.className = 'locked';
+      side.innerHTML = '<svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path fill-rule="evenodd" d="M2 6V2h2V0h6v2h2v4h2v10H0V6zm2 0h6V2H4zm2 3v4h2V9z"/></svg>Locked';
+      b.title = r.reason;
+    } else side.textContent = r.note || '';
     b.append(side);
     b.onpointermove = e => {
       if (panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
@@ -3606,16 +3635,19 @@ function backPanel() {
   const back = panel.back;
   if (back) back();else closePanel();
 }
-function returnYard() {
+function leaveLevel() {
   if (mode === 'field' && !field.finished) checkpoint();
+  field = null;
+  arena = null;
+}
+function returnYard() {
+  leaveLevel();
   yard = {
     x: 495,
     y: 291
   };
   readSave();
   switchMode('yard');
-  field = null;
-  arena = null;
   closePanel();
 }
 function enterBattlefield(nextField, saveOnEntry = false) {
@@ -3690,7 +3722,7 @@ function researchPanel(page, sel = 0) {
     const reason = known ? 'Already learned.' : missing ? 'Requires ' + researchByKey.get(item.requires).name + '.' :
       profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
     return {
-      label: item.name, note: known ? 'Learned' : item.cost + ' Parts', reason,
+      label: item.name, note: known ? 'Learned' : item.cost + ' Parts', locked: !known && missing, reason,
       run: () => {
         profile.parts -= item.cost;
         profile.learned.push(item.key);
@@ -3800,13 +3832,14 @@ function upgradePanel(tower) {
   const spec = towerSpec(f.learned, model, target);
   const cost = plan.costs[tier - 1];
   const research = researchPages[model + 1][tier];
-  const reason = tier === 3 ? 'Maximum tier reached.' : !f.learned.includes(research.key) ?
+  const locked = tier < 3 && !f.learned.includes(research.key);
+  const reason = tier === 3 ? 'Maximum tier reached.' : locked ?
     'Learn ' + spec.name + ' ' + research.name + ' at the Upgrade Table.' :
     f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
   showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
     spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
       label: tier === 3 ? 'Fully upgraded' : 'Upgrade to Tier ' + tierNames[tier],
-      note: cost ? cost + ' Scrap' : '', reason,
+      note: cost ? cost + ' Scrap' : '', locked, reason,
       run: () => {
         f.scrap -= cost;
         tower.tier = target;
@@ -3864,7 +3897,7 @@ function barnPanel() {
   const f = field;
   showPanel('Barn equipment', 'Silo workshop', 'The permanent sentry covers every approach. Balance ' + f.scrap + ' Scrap.', [{
     label: 'Barn wall',
-    note: '45 Scrap',
+    note: f.wall > 0 ? 'Installed' : '45 Scrap',
     reason: f.wall > 0 ? 'Wall still standing · ' + f.wall + ' HP' : f.scrap < 45 ? 'Need ' + (45 - f.scrap) + ' more Scrap.' : '',
     run: () => {
       f.scrap -= 45;
@@ -3875,7 +3908,7 @@ function barnPanel() {
     }
   }, {
     label: 'Second silo head',
-    note: '60 Scrap',
+    note: f.heads === 2 ? 'Installed' : '60 Scrap',
     reason: f.heads === 2 ? 'Both sentry heads are installed.' : f.scrap < 60 ? 'Need ' + (60 - f.scrap) + ' more Scrap.' : '',
     run: () => {
       f.scrap -= 60;
@@ -3888,12 +3921,22 @@ function barnPanel() {
 }
 function pauseGame() {
   const relay = mode === 'arena';
-  showPanel('Paused', relay ? 'Relay paused' : 'Field paused', relay ? 'Return to Yard discards this wiring attempt. Resume from the home barn to return to the relay entrance.' : 'Return to Yard saves the current battlefield. Resume from the home barn to continue here.', [{
+  const note = relay ? 'Discard attempt' : 'Save checkpoint';
+  const message = relay ? 'Leaving for home or the yard discards this wiring attempt. Resume from the home barn at the relay entrance.' :
+    'Returning home or to the yard saves the battlefield. Use the Resume sign in the home barn to continue here.';
+  showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{
     label: 'Resume',
     run: closePanel
   }, {
+    label: 'Return to Home',
+    note,
+    run: () => {
+      leaveLevel();
+      enterHomeBase(true);
+    }
+  }, {
     label: 'Return to Yard',
-    note: relay ? 'Discard attempt' : 'Save checkpoint',
+    note,
     run: returnYard
   }], closePanel);
 }

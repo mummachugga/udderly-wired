@@ -29,7 +29,7 @@ Pressing an arrow takes over aim until the mouse moves or clicks again. Two adja
 
 Use the active view's coordinates for the shot. In a relay, only clicks inside the enclosure can fire. Opening or closing a panel, entering or leaving a relay, or losing focus clears held fire and requires a fresh press.
 
-When a panel is open, arrows navigate choices, Enter confirms and Esc backs out. The build list previews each tower's field of fire and price. Build and barn panels pause the field while choosing. On close, consume the confirming key and clear held inputs before play resumes. A pause panel offers Resume and Return to Yard, with a message identifying the checkpoint used by Load Game.
+When a panel is open, arrows navigate choices, Enter confirms and Esc backs out. The build list previews each tower's field of fire and price. Build and barn panels pause the field while choosing. On close, consume the confirming key and clear held inputs before play resumes. The pause panel offers Resume, Return to Home and Return to Yard. Return to Home places Daisy at the home barn’s Resume sign. Both exits save the battlefield or, during wiring, keep the checkpoint from relay entry.
 
 ## What must be legible during play
 
