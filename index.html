@@ -2629,8 +2629,9 @@ const musicTracks = {
   opening: './music/main_theme_with_moo.mp3',
   menu: './music/main_theme_without_intro.mp3',
   jazz: './music/homebase_theme_jazz.mp3',
-  level: './music/easy.mp3',
+  easy: './music/easy.mp3',
   medium: './music/mid.mp3',
+  hard: './music/hard.mp3',
   victory: './music/level_complete.mp3'
 };
 let audioCtx,
@@ -2709,7 +2710,7 @@ function audioStart() {
 }
 function syncMusic() {
   if (!music) return;
-  let next = field?.diff === 1 ? 'medium' : 'level';
+  let next = levels[field?.diff]?.toLowerCase() ?? 'easy';
   if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';
   else if (mode === 'result') next = field.finished === 'victory' ? 'victory' : '';
   else if (['opening', 'yard', 'title'].includes(mode)) {
