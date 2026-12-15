@@ -2,7 +2,7 @@
 
 After Farmer Gerald dies, his cellar computer takes control of the sheep at RiggLi Field Farm. Daisy, the cow who knows where the cables are buried, has to keep the barn standing long enough to reconnect the farm and shut down the Ovine Computational Dominion (OCD).
 
-Open [index.html](index.html) in a desktop browser to play. You can copy that file anywhere and play offline. It contains the complete campaign, original Canvas artwork, generated effects and all five music tracks.
+Open [index.html](index.html) in a desktop browser to play offline. Keep the [music](music/) folder beside it when copying the game or publishing to GitHub Pages. The game loads six MP3s from that folder as you play. The artwork and generated sound effects are part of the HTML.
 
 Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to a difficulty sign and press **E**, or click the sign. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 
@@ -44,6 +44,6 @@ Checkpoints are written at run start, on relay entry and return, and when leavin
 | [Upgrade Table and run progression](docs/upgrade-table-and-run-progression.md) | How do Parts, weapon upgrades, and tower tiers work across runs? |
 | [Territory capture](docs/territory-capture.md) | How does Daisy wire a relay under pressure, and what happens on her third hit? |
 | [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
-| [Single-file runtime and audio](docs/runtime-and-audio.md) | How does the game fit in one file, freeze the battlefield and handle sound? |
+| [Runtime and audio](docs/runtime-and-audio.md) | How does the game freeze the battlefield and which MP3 plays in each scene? |
 
 The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Approach it at the east end of a completed lane to call the Bellwether. The release uses the first-playtest economy and impact values from the design docs.

@@ -1,6 +1,6 @@
-# Single-file runtime and audio
+# Runtime and audio
 
-The release artifact is `udderly-wired/index.html`. Inline the CSS, JavaScript, balance tables, arena layouts and any embedded media. Render scenery, Daisy, sheep, towers and wires with Canvas 2D shapes or inline sprite data. Use system fonts. Opening a copied file from disk with the network disconnected must be sufficient to play.
+Ship `index.html` and the adjacent `music/` folder together. The HTML contains the CSS, JavaScript, balance tables, arena layouts, Canvas artwork and inline sprites. Relative MP3 paths work offline and under a GitHub Pages project URL.
 
 ## Clocks and state ownership
 
@@ -25,14 +25,15 @@ Returning to the yard from an unfinished arena discards that attempt and keeps t
 
 Create the Web Audio context on the first user keypress. Generate each effect from a short oscillator or filtered noise burst with a gain envelope. Give the firing bolt a dry electrical snap, the cable lock a relay click, the rejecting socket a descending buzz and the broken wall a splintering crack. Limit simultaneous repeated shots so the player can still hear a breach or a third hit. Route these voices through one effects gain control.
 
-The release embeds five creator-supplied recordings from `loop-troop/audio/music/`. Music has its own volume control. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
+The `musicTracks` table in `index.html` maps each scene to a recording in `music/`. The browser's audio player handles music playback and volume. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
 
 | Game state | Recording |
 |---|---|
 | Initial game load | `main_theme_with_moo.mp3`, played once |
 | Yard after the opening recording ends, after closing New Game or Load Game, or after returning from a level | `main_theme_without_intro.mp3`, looped |
 | New Game selection and pre-level briefing, including Load Game | `homebase_theme_jazz.mp3` |
-| Battlefield and relay enclosures | `level_tracks/tutorial_0.mp3` |
-| Victory | `level_tracks/level_complete.mp3`, played once |
+| Easy and Hard battlefields and relay enclosures | `tutorial_0.mp3`, looped |
+| Medium battlefield and relay enclosures | `mid.mp3`, looped |
+| Victory | `level_complete.mp3`, played once |
 
-All effects are generated. Removing a recording from the embedded music bank leaves its state silent and the game playable.
+All effects are generated. If a recording is missing, the game remains playable.
