@@ -32,7 +32,7 @@ The `musicTracks` table in `index.html` maps each scene to a recording in `music
 | Initial game load | `main_theme_with_moo.mp3`, played once |
 | Yard after the opening recording ends, after closing New Game or Load Game, or after returning from a level | `main_theme_without_intro.mp3`, looped |
 | New Game selection and pre-level briefing, including Load Game | `homebase_theme_jazz.mp3` |
-| Easy and Hard battlefields and relay enclosures | `tutorial_0.mp3`, looped |
+| Easy and Hard battlefields and relay enclosures | `easy.mp3`, looped |
 | Medium battlefield and relay enclosures | `mid.mp3`, looped |
 | Victory | `level_complete.mp3`, played once |
 
