@@ -1,0 +1,207 @@
+'use strict';
+
+function use() {
+  if (panel) return;
+  if (mode === 'yard') {
+    const gate = closest(yard, gates, 47);
+    if (gate === gates[0] || gate === gates[1]) enterHomeBase(gate === gates[1]);
+    if (gate === gates[2]) settingsPanel();
+  } else if (mode === 'barn') {
+    const stop = barnStop();
+    if (stop === barnDoor) returnYard();
+    else if (stop === resumeSign) resumeCheckpoint();
+    else if (stop === upgradeTable) tableMenu();
+    else if (stop) selectStation(stop.diff);
+  } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
+    const o = fieldObject();
+    if (!o) return;
+    if (o.type === 'barn') barnPanel();else if (o.type === 'post') enterRelay(o.lane);else if (done(field) >= needed(field) && field.bossLane < 0) showPanel('Cellar lever', 'Disconnect the cellar?', 'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.', [{
+      label: 'Throw the lever',
+      run: () => {
+        closePanel();
+        startBoss(o.lane);
+      }
+    }, {
+      label: 'Leave lever',
+      run: closePanel
+    }], closePanel);else say(promptFor(o));
+  }
+}
+
+$('opening').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  audioStart();
+  startOpeningLoad();
+});
+$('opening-entry').addEventListener('click', e => {
+  if (e.detail === 0) {
+    audioStart();
+    startOpeningLoad();
+  }
+});
+
+$('back').onclick = backPanel;
+
+const gameKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyB', 'KeyE', 'KeyQ', 'Escape', 'Enter']);
+window.addEventListener('keydown', e => {
+  audioStart();
+  if (mode === 'opening') {
+    if (e.metaKey || e.ctrlKey || e.altKey || ['Tab','Shift','Control','Alt','Meta'].includes(e.key)) return;
+    e.preventDefault();
+    if (!e.repeat) startOpeningLoad();
+    return;
+  }
+  if (!gameKeys.has(e.code) || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.target.closest?.('.tools') && ['Enter', 'Space'].includes(e.code)) return;
+  e.preventDefault();
+  if (e.repeat || blocked.has(e.code)) return;
+  keys.add(e.code);
+  yardGoal = null;
+  if (panel) {
+    const p = panel;
+    if (e.code === 'Escape') backPanel();else if (e.code === 'Enter') choose();else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+      p.sel = (p.sel + (e.code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;
+      paintPanel();
+      updateChrome();
+    } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') p.rows[p.sel].adjust?.(e.code === 'ArrowRight' ? 1 : -1);
+    return;
+  }
+  if (mode === 'title') {
+    if (e.code === 'Enter') {
+      yard = {
+        x: 495,
+        y: 291
+      };
+      switchMode('yard');
+      syncMusic();
+    }
+    return;
+  }
+  if (mode === 'barn' && e.code === 'Escape') {
+    returnYard();
+    return;
+  }
+  if (e.code === 'Escape' && (mode === 'field' || mode === 'arena')) {
+    pauseGame();
+    return;
+  }
+  if (mode === 'field' && e.code === 'KeyB' && field.stun <= 0) {
+    buildPanel();
+    return;
+  }
+  if (e.code === 'KeyE') {
+    use();
+    return;
+  }
+  if (mode === 'arena' && e.code === 'KeyQ') {
+    cancelCable();
+    return;
+  }
+  if (mode === 'field' || mode === 'arena') {
+    const state = mode === 'field' ? field : arena;
+    if (e.code.startsWith('Arrow')) {
+      aimInput = 'keys';
+      aim(state.player);
+    }
+    if (e.code === 'Space') fire(state);
+  }
+});
+window.addEventListener('keyup', e => {
+  keys.delete(e.code);
+  blocked.delete(e.code);
+});
+function pointerAt(e) {
+  const b = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - b.left) * W / b.width,
+    y: (e.clientY - b.top) * H / b.height
+  };
+}
+canvas.addEventListener('pointermove', e => {
+  pointer = pointerAt(e);
+  if (!panel && (mode === 'field' || mode === 'arena') && e.pointerType !== 'touch') aimInput = 'mouse';
+});
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || panel) return;
+  audioStart();
+  document.activeElement?.blur?.();
+  pointer = pointerAt(e);
+  if (mode === 'barn') {
+    const station = barnStations.find(s => Math.abs(pointer.x - s.x) <= 86 && pointer.y >= s.y - 84 && pointer.y <= s.y + 6);
+    const door = Math.abs(pointer.x - barnDoor.x) <= 45 && pointer.y >= 58 && pointer.y <= barnDoor.y;
+    const stop = station || (door ? barnDoor : null);
+    yardGoal = stop ? {x: stop.x, y: stop.y + 12, gate: true} : {
+      x: clamp(pointer.x, 156, W - 156), y: clamp(pointer.y, barnDoor.y, 386)
+    };
+    return;
+  }
+  if (mode === 'title') {
+    yard = {
+      x: 495,
+      y: 291
+    };
+    switchMode('yard');
+    syncMusic();
+    return;
+  }
+  if (mode === 'yard') {
+    const gate = gates.find(o => Math.abs(pointer.x - o.x) < 66 && pointer.y >= o.y - 94 && pointer.y <= o.y + 15);
+    yardGoal = gate ? {
+      x: gate.x,
+      y: gate.y + 15,
+      gate: true
+    } : {
+      x: clamp(pointer.x, 0, W - 46),
+      y: clamp(pointer.y, 162, H - 29)
+    };
+    return;
+  }
+  if (mode === 'field' || mode === 'arena' && inArena(pointer)) {
+    aimInput = 'mouse';
+    mouseFire = true;
+    canvas.setPointerCapture?.(e.pointerId);
+    fire(mode === 'field' ? field : arena);
+  }
+});
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(event, () => {
+  mouseFire = false;
+});
+function focusLost() {
+  openingLastFrame = null;
+  if (needsFocus) return;
+  needsFocus = true;
+  clearInputs();
+  blocked.clear();
+  yardGoal = null;
+  if (!panel && (mode === 'field' || mode === 'arena')) pauseGame();
+  if (music) music.pause();
+  if (audioCtx?.state === 'running') audioCtx.suspend().catch(() => {});
+  audioActive = false;
+}
+function focusBack() {
+  if (document.hidden) return;
+  needsFocus = false;
+  clearInputs();
+  blocked.clear();
+  if (audioCtx) audioStart();
+  syncMusic();
+}
+window.addEventListener('blur', focusLost);
+window.addEventListener('focus', focusBack);
+document.addEventListener('visibilitychange', () => document.hidden ? focusLost() : focusBack());
+$('sound').onclick = () => {
+  audioStart();
+  settings.mute = !settings.mute;
+  storePrefs();
+  if (panel?.type === 'Yard settings') settingsPanel(panel.sel);
+  $('sound').blur();
+};
+$('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();else await document.body.requestFullscreen();
+  } catch {
+    say('Fullscreen is unavailable in this window.');
+  } finally {
+    $('full').blur();
+  }
+};

@@ -1,0 +1,93 @@
+'use strict';
+
+const freshPlayer = (x, y, ax = 1, ay = 0) => ({
+  x,
+  y,
+  ax,
+  ay,
+  cd: 0
+});
+
+function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
+  let x = +keys.has('KeyD') - +keys.has('KeyA'),
+    y = +keys.has('KeyS') - +keys.has('KeyW');
+  if (arrows) {
+    x += +keys.has('ArrowRight') - +keys.has('ArrowLeft');
+    y += +keys.has('ArrowDown') - +keys.has('ArrowUp');
+  }
+  const n = Math.hypot(x, y);
+  if (n) {
+    p.x = clamp(p.x + x / n * speed * dt, x1, x2);
+    p.y = clamp(p.y + y / n * speed * dt, y1, y2);
+  }
+}
+
+function aim(p) {
+  let dx, dy;
+  if (aimInput === 'mouse' && pointer) {
+    const offset = mode === 'field' ? camera() : {
+      x: -box.x,
+      y: -box.y
+    };
+    dx = pointer.x + offset.x - p.x;
+    dy = pointer.y + offset.y - p.y;
+  } else {
+    dx = +keys.has('ArrowRight') - +keys.has('ArrowLeft');
+    dy = +keys.has('ArrowDown') - +keys.has('ArrowUp');
+  }
+  const n = Math.hypot(dx, dy);
+  if (n) {
+    p.ax = dx / n;
+    p.ay = dy / n;
+  }
+}
+function fire(state) {
+  const p = state.player;
+  if (p.cd > 0 || state === field && field.stun > 0) return;
+  const weapon = zapper(field, state === arena);
+  if (!weapon) {
+    if (!field.fireHint) say('Lane fire needs the Field adapter at the home barn. Press B to build.');
+    field.fireHint = true;
+    return;
+  }
+  aim(p);
+  p.cd = weapon.period;
+  state.shots.push({
+    x: p.x,
+    y: p.y,
+    vx: p.ax * 480,
+    vy: p.ay * 480,
+    life: weapon.life
+  });
+  sfx('zap');
+}
+function aimAndFire(state, dt) {
+  state.player.cd = Math.max(0, state.player.cd - dt);
+  aim(state.player);
+  if (keys.has('Space') || mouseFire && (mode === 'field' || inArena(pointer))) fire(state);
+}
+function bolts(state, targets, dt, onHit) {
+  state.shots = state.shots.filter(s => {
+    const travel = Math.min(s.life, dt);
+    const dx = s.vx * travel,
+      dy = s.vy * travel;
+    let first = null,
+      near = 2;
+    for (const t of targets) {
+      if (t.hp <= 0 || t.arrive > 0) continue;
+      const u = clamp(((t.x - s.x) * dx + (t.y - s.y) * dy) / (dx * dx + dy * dy), 0, 1);
+      if (u < near && Math.hypot(s.x + dx * u - t.x, s.y + dy * u - t.y) < (t.kind === 'boss' ? 23 : 13)) {
+        first = t;
+        near = u;
+      }
+    }
+    s.x += dx;
+    s.y += dy;
+    s.life -= dt;
+    if (first) {
+      onHit(first);
+      return false;
+    }
+    return s.life > 0;
+  });
+}

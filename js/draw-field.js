@@ -1,0 +1,435 @@
+'use strict';
+
+let terrainCache = null,
+  terrainField = null;
+function terrainColor(x) {
+  const t = clamp(x / 780 - .28, 0, 1),
+    u = clamp((x - 1050) / 570, 0, 1);
+  return [0, 1, 2].map(i => Math.round(([137, 158, 84][i] * (1 - t) + [188, 155, 94][i] * t) * (1 - u) + [92, 96, 79][i] * u));
+}
+function fieldGround() {
+  const f = field,
+    r = seeded(4210 + f.diff),
+    h = Math.max(H, fieldHeight(f));
+  for (let x = 0; x < worldWidth; x += 8) rect(x, 0, 8, h, 'rgb(' + terrainColor(x).join(',') + ')');
+  for (let i = 0; i < 4800; i++) {
+    const x = r() * worldWidth,
+      y = r() * h;
+    rect(x, y, 2 + r() * 5, 2, r() < .48 ? '#442f2719' : '#ffffc51a');
+    if (i % 17 === 0) tuft(x, y, r(), x < 720 ? undefined : x < 1390 ? ['#9e814e', '#b3995f', '#ceae73'] : ['#606054', '#747568', '#91917b']);
+  }
+  for (let l = 0; l < f.held.length; l++) {
+    for (let d = 0; d < 6; d++) {
+      const x = postX(d), y = routeY(f, l, x + 80);
+      if (d < 3) fence(x + 48, y + 50, 102, d === 0);else {
+        rect(x + 32, y + 49, 132, 5, '#40443f');
+        rect(x + 32, y + 49, 132, 1, '#9a9a80');
+        for (let j = 0; j < 5; j++) rect(x + 40 + j * 25, y + 46, 4, 10, '#63675f');
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = 240 + r() * 470;
+      flowers(x, routeY(f, l, x) + 43 + r() * 13, r());
+    }
+    for (let i = 0; i < 5; i++) bale(560 + i * 152, routeY(f, l, 560 + i * 152) + 61, .58);
+    // Exposed irrigation becomes the cable conduit on the way into Dominion ground.
+    for (let x = 854; x < 1620; x += 33) {
+      const y = routeY(f, l, x);
+      rect(x, y - 47, 34, 5, x > 1350 ? '#494b48' : '#948e73');
+      rect(x, y - 47, 32, 1, x > 1350 ? '#767870' : '#bbb398');
+      rect(x + 5, y - 49, 4, 9, '#747460');
+    }
+    for (let k = 0; k < 3; k++) {
+      const x = 1000 + k * 90, y = routeY(f, l, x);
+      line(x, y + 38, x + 12, y + 33, '#99835d', 2);
+      line(x + 12, y + 33, x + 27, y + 36, '#99835d', 2);
+    }
+    for (let j = 0; j < 4; j++) {
+      const x = 1590 + j * 85;
+      server(x, routeY(f, l, x) + 59, .56);
+    }
+  }
+  const surface = g.createLinearGradient(550, 0, 1550, 0);
+  surface.addColorStop(0, '#c7b681');
+  surface.addColorStop(1, '#827c69');
+  for (const path of roads(f)) farmRoad(path, 37, '#938b6a');
+  for (const path of roads(f)) farmRoad(path, 31, surface);
+  for (let lane = 0; lane < f.held.length; lane++) {
+    for (let i = 0; i < 300; i++) {
+      const x = gateX + r() * (worldWidth - gateX);
+      rect(x, routeY(f, lane, x) - 11 + r() * 22, 2 + r() * 4, 2, '#71624838');
+    }
+  }
+  barn(59, gateY(f) + 6, .86);
+  silo(77, gateY(f) - 14, .65);
+  windmill(342, 69, .67);
+  for (let x = 19; x < worldWidth; x += 53) {
+    if (x > 1470) server(x, 33 + r() * 9, .68);else if (x < 880) tree(x, 24 + r() * 10, .43 + r() * .35);else if (x % 2) tuft(x, 22, 1);
+  }
+  for (let x = 10; x < worldWidth; x += 65) {
+    if (x < 840) tree(x, h - 3, .62 + r() * .35);else if (x > 1450) server(x, h - 6, .65);
+  }
+}
+function server(x, y, s = 1) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  rect(-12, -31, 26, 32, '#424944');
+  rect(-10, -34, 21, 32, '#59605b');
+  rect(-8, -31, 17, 25, '#353f3e');
+  for (let j = 0; j < 4; j++) {
+    rect(-7, -29 + j * 6, 14, 3, '#728078');
+    rect(4, -29 + j * 6, 2, 2, j % 2 ? '#bdb779' : '#d48767');
+  }
+  g.restore();
+}
+function post(x, y, held, front, d) {
+  rect(x - 8, y + 1, 20, 5, '#46513e55');
+  rect(x - 3, y - 23, 7, 28, '#654e39');
+  rect(x - 3, y - 21, 3, 23, '#b3915d');
+  rect(x - 13, y - 36, 26, 20, '#38463b');
+  rect(x - 11, y - 34, 22, 16, held ? '#579077' : front ? '#a37d46' : '#636a5c');
+  if (held) {
+    rect(x - 5, y - 32, 3, 5, ivory);
+    rect(x + 2, y - 32, 3, 5, ivory);
+    rect(x - 5, y - 27, 10, 4, ivory);
+    rect(x - 1, y - 23, 3, 4, ivory);
+  } else {
+    rect(x - 6, y - 29, 12, 3, '#f0d595');
+    rect(x - 6, y - 24, 12, 2, '#f0d595');
+  }
+  label(String(d), x, y - 9, 9, '#f5dfae');
+}
+function towerDraw(t) {
+  const x = t.x,
+    y = t.y;
+  const advanced = t.tier >= 2, maxed = t.tier === 3;
+  const kick = (t.flash || 0) / .15;
+  oval(x, y + 3, 17, 5, '#22332066');
+  rect(x - 12, y - 2, 24, 8, '#646754');
+  rect(x - 14, y - 5, 27, 7, '#8b8d73');
+  rect(x - 10, y - 16, 19, 14, t.model === 1 ? '#9e7945' : '#586b60');
+  if (t.model === 0) {
+    oval(x, y - 15, 10, 7, '#7a9274');
+    if (advanced) {
+      poly('#4a3528', [[x - 12,y - 33],[x + 4,y - 33],[x,y - 20],[x - 8,y - 20]]);
+      rect(x - 10, y - 31, 12, 5, '#ffcc61');
+    }
+    for (const upper of advanced ? [true, false] : [false]) {
+      const recoil = !!t.second === upper ? kick : 0;
+      const dx = x - Math.round(recoil * 5), dy = y - (upper ? 24 : 15);
+      rect(dx - 2, dy - 3, 20, 6, '#34463f');
+      rect(dx + 1, dy - 2, 14, 2, '#9cae92');
+      rect(dx + 12, dy - 4, 6, 8, recoil ? '#fff5a4' : advanced ? '#db9842' : '#a8b4a0');
+    }
+    if (maxed) {
+      oval(x - 9, y - 12, 10, 10, '#374438');
+      ring(x - 9, y - 12, 9, '#f9bc5a', 3);
+      for (let spoke = 0; spoke < 5; spoke++) {
+        const a = (t.angle || 0) + spoke * Math.PI * 2 / 5;
+        line(x - 9, y - 12, x - 9 + Math.cos(a) * 8, y - 12 + Math.sin(a) * 8, '#db8540', 2);
+      }
+      rect(x - 11, y - 14, 4, 4, ivory);
+    }
+  } else if (t.model === 1) {
+    if (advanced) {
+      rect(x - 16, y - 20, 12, 15, '#39413a');
+      rect(x - 14, y - 18, 8, 9, '#94a191');
+      line(x - 11, y - 18, x, y - 27, '#cc9048', 4);
+    }
+    for (const dx of maxed ? [-7, 11] : [10]) {
+      const end = x + dx + kick * 6;
+      line(x - 3, y - 11, end, y - 25 - kick * 8, '#5e4d38', 6);
+      line(x - 3, y - 12, end, y - 26 - kick * 8, '#e0ab5a', 2);
+      if (t.cd < 1.45) bale(end, y - 25, maxed ? .42 : advanced ? .68 : .48);
+      if (advanced) rect(end - 9, y - 25 - kick * 8, 18, 4, '#42554a');
+    }
+  } else {
+    for (const dx of advanced ? [-9, 9] : [0]) {
+      rect(x + dx - 2, y - 28, 4, 22, '#37473c');
+      for (let i = 0; i < 4; i++) rect(x + dx - 7, y - 25 + i * 5, 14, 3, kick ? '#e5ffff' : '#9dc4b5');
+      rect(x + dx - 3, y - 32, 6, 6, '#e7c979');
+      if (kick) ring(x + dx, y - 29, 8, '#aefbff', 2);
+    }
+    if (maxed) {
+      for (let j = 0; j < 3; j++) {
+        rect(x - 16, y - 19 + 5 * j, 32, 4, '#713b2c');
+        rect(x - 15, y - 19 + 5 * j, 30, 2, '#ffab59');
+      }
+      line(x - 9, y - 30, x, y - 36, '#afffff', 2);
+      line(x, y - 36, x + 9, y - 30, '#afffff', 2);
+    }
+  }
+  health(x, y + 9, t.hp / towers[t.model].hp, 24);
+}
+function shots(list) {
+  for (const s of list) {
+    line(s.x - s.vx * .025, s.y - s.vy * .025, s.x, s.y, '#466a68', 5);
+    line(s.x - s.vx * .025, s.y - s.vy * .025, s.x, s.y, '#f9ea97', 2);
+  }
+}
+function sight(p) {
+  const x = p.x + p.ax * 31,
+    y = p.y + p.ay * 31;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    line(x + dx * 4, y + dy * 4, x + dx * 7, y + dy * 7, '#35463c', 4);
+    line(x + dx * 4, y + dy * 4, x + dx * 7, y + dy * 7, '#fff1bf', 2);
+  }
+}
+let territoryOverlay;
+function buildOverlay(f, next) {
+  // Cache at the scenery's two-pixel resolution. The first pass marks the reward
+  // for this relay; currently powered land always takes precedence over it.
+  const key = [next?.lane, ...f.held, ...f.towers.map(t => t.id)].join('|');
+  if (territoryOverlay?.field === f && territoryOverlay.key === key) return territoryOverlay.canvas;
+  const scale = 2, w = Math.ceil(worldWidth / scale), h = Math.ceil(fieldHeight(f) / scale);
+  const cells = new Uint8Array(w * h);
+  for (let col = 0; col < w; col++) {
+    const x = col * scale + 1;
+    if (x < 30 || x > worldWidth - 25) continue;
+    const heights = f.held.map((_, lane) => routeY(f, lane, x));
+    function mark(top, bottom, value) {
+      const start = Math.ceil((Math.max(28, top) - 1) / scale);
+      const end = Math.floor((Math.min(fieldHeight(f) - 20, bottom) - 1) / scale);
+      if (start <= end) cells.fill(value, col * h + start, col * h + end + 1);
+    }
+    if (next && x <= buildLimit(f.held[next.lane] + 1)) mark(...buildBand(heights, next.lane), 2);
+    f.held.forEach((depth, lane) => {
+      if (x <= buildLimit(depth)) mark(...buildBand(heights, lane), 1);
+    });
+  }
+  const canvas = cacheDrawing(w, h, () => {
+    const pixels = g.createImageData(w, h);
+    const poweredFill = [50, 173, 108, 52], poweredEdge = [166, 249, 160, 235];
+    const nextFill = [95, 158, 207, 18], nextEdge = [173, 225, 250, 220], hatch = [165, 223, 251, 107];
+    for (let col = 1; col < w - 1; col++) {
+      for (let row = 1; row < h - 1; row++) {
+        const i = col * h + row, value = cells[i];
+        if (!value) continue;
+        const edge = cells[i - 1] !== value || cells[i + 1] !== value ||
+          cells[i - h] !== value || cells[i + h] !== value;
+        let color = edge ? poweredEdge : poweredFill;
+        if (value === 2) color = edge ? nextEdge : (col + row) % 8 === 0 ? hatch : nextFill;
+        pixels.data.set(color, (row * w + col) * 4);
+      }
+    }
+    g.putImageData(pixels, 0, 0);
+    g.scale(1 / scale, 1 / scale);
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = '#000';
+    g.fillRect(0, gateY(f) - 72, 115, 108);
+    for (const [sites, clearance] of [[relayEquipment(f), relayClearance], [f.towers, turretSpacing]]) {
+      for (const site of sites) {
+        g.beginPath();
+        g.arc(site.x, site.y, clearance, 0, 2 * Math.PI);
+        g.fill();
+      }
+    }
+  });
+  territoryOverlay = {field: f, key, canvas};
+  return canvas;
+}
+function makeDemo(model, tier, learned) {
+  const f = {learned, time: 0, effects: [], bales: [], enemies: [], shots: [],
+    towers: [{model, tier, x: 120, y: 62, hp: towers[model].hp, cd: .25}]};
+  routeCache.set(f, [[[0, 62], [400, 62]]]);
+  for (let i = 0; i < 4; i++) {
+    f.enemies.push({x: 190 + i * 36, y: 62, lane: 0, kind: 'runner', hp: 10000, slow: 0, flash: 0});
+  }
+  return f;
+}
+function drawDemo(f, ms) {
+  const dt = Math.min((ms - (f.last ?? ms)) / 1000, .05);
+  f.last = ms;
+  f.time += dt;
+  for (const e of f.enemies) {
+    e.flash = Math.max(0, e.flash - dt);
+    e.slow = Math.max(0, e.slow - dt);
+  }
+  f.effects = f.effects.filter(e => (e.life -= dt) > 0);
+  fieldTowers(f, dt);
+  const context = g;
+  g = $('demo').getContext('2d');
+  g.save();
+  g.translate(-72, 0);
+  rect(72, 0, 280, 100, '#637947');
+  rect(72, 47, 280, 30, '#987649');
+  for (let i = 0; i < 18; i++) {
+    rect(75 + i * 16, 50 + (i * 17) % 24, 7, 2, '#b38f55');
+    rect(80 + i * 16, 80 + (i * 13) % 16, 4, 3, '#829352');
+  }
+  const t = f.towers[0];
+  ring(t.x, t.y, towerSpec(f.learned, t.model, t.tier).range, '#ffe99199', 2);
+  try {
+    drawDefenses(f);
+  } finally {
+    g.restore();
+    g = context;
+  }
+}
+function drawField(hud = true) {
+  const f = field,
+    c = camera();
+  if (terrainField !== f) {
+    terrainCache = cacheDrawing(worldWidth, Math.max(H, fieldHeight(f)), fieldGround);
+    terrainField = f;
+  }
+  g.save();
+  g.translate(-Math.round(c.x), -Math.round(c.y));
+  g.drawImage(terrainCache, 0, 0);
+  const next = hud ? closest(f.player, fieldObjects(f).filter(o => o.type === 'post'), Infinity) : null;
+  if (hud) {
+    const overlay = buildOverlay(f, next);
+    g.drawImage(overlay, 0, 0, overlay.width * 2, overlay.height * 2);
+  }
+  for (let lane = 0; lane < f.held.length; lane++) {
+    const d = f.held[lane], frontier = postX(d);
+    const cable = roads(f)[lane].filter(([x]) => x < frontier)
+      .concat([[frontier, routeY(f, lane, frontier)]])
+      .map(([x, y]) => [x, y - 33]);
+    farmRoad(cable, 3, '#495d42');
+    farmRoad(cable, 1, '#dcb969');
+    for (let j = 1; j <= 5; j++) {
+      const px = postX(j), y = routeY(f, lane, px);
+      post(px, y - 18, j <= d, j === d + 1, j);
+      const gathering = f.horde?.lane === lane && j === d + 1;
+      if ((next?.lane === lane || gathering) && j === d + 1) {
+        const name = roadName(lane) + ' ' + j + (gathering ? ' · ' + Math.ceil(f.horde.remaining) + 's' : '');
+        g.font = 'bold 11px monospace';
+        const width = g.measureText(name).width + 12;
+        rect(px - width / 2, y - 74, width, 16, '#253834');
+        label(name, px, y - 66, 11, gathering ? '#ffba90' : '#b6e6fb');
+      }
+      const end = j <= d ? px + 1 : px - 22;
+      line(px + 3, y - 29, end, y - (j <= d ? 47 : 29), j <= d ? '#cbaa73' : '#726b52', 3);
+    }
+    if (c.x + W > 1480) {
+      const scanX = 1550 + (Math.sin(f.time * .9 + lane) * .5 + .5) * 260;
+      const y = routeY(f, lane, worldWidth - 65);
+      poly('#cfdeb51c', [[worldWidth - 65, y - 37], [scanX, y + 20], [scanX - 67, y + 20]]);
+    }
+    const lx = postX(5) + 95, y = routeY(f, lane, lx);
+    server(lx + 32, y - 20, .9);
+    rect(lx - 7, y - 24, 14, 8, '#4b514a');
+    line(lx, y - 22, lx + 6, y - 37, '#4e5348', 4);
+    rect(lx + 3, y - 42, 9, 7, d === 5 && done(f) >= needed(f) ? '#f2cb62' : '#b47164');
+  }
+  const gate = gateY(f);
+  if (f.wall > 0) fence(82, gate + 3, 20, true);
+  rect(68, gate - 32, 16, 10, '#647a69');
+  rect(78, gate - 30, 14, 3, '#bdc7ad');
+  if (f.heads === 2) rect(78, gate - 25, 14, 3, '#bdc7ad');
+  drawDefenses(f);
+  cow(f.player, f.player.ax);
+  if (zapper(f, false)) sight(f.player);
+  if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
+  if (panel?.site) {
+    const p = panel.site, model = panel.tower?.model ?? panel.rows[panel.sel].model;
+    const tier = panel.target || 1, spec = towerSpec(f.learned, model, tier);
+    g.save();
+    g.beginPath();
+    g.arc(p.x, p.y, spec.range, 0, Math.PI * 2);
+    g.fillStyle = '#e9d67a22';
+    g.fill();
+    g.clip();
+    for (const path of roads(f)) farmRoad(path, 3, '#f7d56e');
+    g.restore();
+    ring(p.x, p.y, spec.range, '#f2d27a', 2);
+    ring(p.x, p.y, 21, '#fff7b9', 2);
+    towerDraw({...p, model, tier, cd: 0, hp: p.hp ?? spec.hp});
+  }
+  g.restore();
+  if (hud) {
+    const o = fieldObject(), tower = nearbyTower(f);
+    const prompt = o ? 'E · ' + promptFor(o) : tower ? 'B · ' + towers[tower.model].name + ' ' + tierNames[tower.tier - 1] : '';
+    if (f.stun > 0) plaque('STUN · ' + f.stun.toFixed(1) + ' s', f.player.x - c.x, f.player.y - c.y + 23, '#ffd283');
+    else if (prompt && !panel) plaque(prompt, f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
+    fieldHUD(f, next);
+  }
+}
+function drawDefenses(f) {
+  for (const t of f.towers) towerDraw(t);
+  for (const b of f.bales) {
+    ring(b.x, b.y, b.radius ?? 40, '#e4b459', 2);
+    bale(b.x, b.y - b.wait * 55, b.split ? .4 : b.radius === 55 ? .68 : .48);
+  }
+  for (const e of f.enemies) {
+    sheep(e, f.time);
+    if (e.slow > 0) label('ϟ', e.x - 12, e.y - 20, 15, '#acffff');
+    if (e.phase === 'swing') label('!', e.x, e.y - 29, 15, '#fff3ae');
+  }
+  shots(f.shots);
+  for (const e of f.effects) {
+    if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);else line(e.x, e.y - 8, e.tx, e.ty - 5, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
+  }
+}
+function fieldHUD(f, next) {
+  const plan = wavePlan(f),
+    lanes = [...new Set(plan.map(p => p.lane))];
+  rect(10, 10, 348, 33, '#243228ee');
+  label('FARM ' + Math.ceil(f.farm) + '/100', 21, 27, 12, f.farm <= 25 ? '#ffa584' : ivory, 'left');
+  label('WALL ' + Math.ceil(f.wall), 121, 27, 12, '#c7d5b4', 'left');
+  label('SCRAP ' + f.scrap, 197, 27, 12, '#f4d17f', 'left');
+  rect(360, 10, 130, 56, '#243228ee');
+  label('PARTS ' + f.parts, 425, 27, 12, '#ffe6ac');
+  const ready = f.player.cd > 0 ? f.player.cd.toFixed(1) + 's' : 'READY';
+  label('LANE ZAP ' + (zapper(f, false) ? ready : 'LOCKED'), 425, 53, 11, '#b6e6fb');
+  label(f.player.x <= roads(f)[0][1][0] ? 'BARN' : roadName(laneAt(f)).toUpperCase(), 286, 27, 11, '#b1c8ae', 'left');
+  rect(10, 44, next ? 348 : 127, 22, '#243228ee');
+  rect(20, 50, 11, 10, '#a6f9a0');
+  rect(22, 52, 7, 6, '#498665');
+  label('Build ground', 37, 55, 11, ivory, 'left');
+  if (next) {
+    rect(133, 50, 12, 10, '#547789');
+    line(134, 56, 139, 51, '#b6e6fb', 2);
+    line(138, 59, 144, 53, '#b6e6fb', 2);
+    const depth = f.held[next.lane] + 1;
+    label('After ' + roadName(next.lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', 151, 55, 11, '#b6e6fb', 'left');
+  }
+  const assault = f.wave % 5 === 0, panelHeight = 25 + lanes.length * 23;
+  rect(W - 332, 10, 322, panelHeight, '#243228ee');
+  const title = 'Wave ' + f.wave + (assault ? (f.diff === 2 ? ' · Timed assault' : ' · Reinforcements') : '');
+  label(title, W - 319, 23, 12, assault ? '#ffd08e' : ivory, 'left');
+  label(Math.ceil(Math.max(0, f.nextWave)) + 's', W - 22, 23, 12, ivory, 'right');
+  lanes.forEach((lane, i) => {
+    const group = plan.filter(s => s.lane === lane), counts = new Map();
+    for (const s of group) counts.set(s.kind, (counts.get(s.kind) || 0) + (s.count ?? 1));
+    const roster = [...counts].map(([kind, n]) => n + ' ' + kind + (n === 1 ? '' : 's')).join(', ');
+    const y = 46 + i * 23;
+    sheep({kind: group[0].kind, x: W - 313, y: y + 4}, 0);
+    label(roadName(lane) + ' · ' + roster, W - 294, y, 10, '#d5dfbd', 'left');
+  });
+  if (f.horde) {
+    const {lane, remaining} = f.horde, depth = f.held[lane] + 1;
+    const top = 12 + panelHeight;
+    rect(W - 332, top, 322, 24, '#382d27f5');
+    label('Horde · ' + roadName(lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', W - 319, top + 12, 12, '#ffceab', 'left');
+    label(Math.ceil(remaining) + 's', W - 22, top + 12, 12, remaining <= 10 ? '#ff9b79' : ivory, 'right');
+  }
+  const left = 96,
+    right = W - 105,
+    width = right - left;
+  rect(10, H - 45, W - 20, 37, '#253128f5');
+  label('BARN', 45, H - 27, 11, ivory);
+  label('CELLAR', W - 60, H - 32, 10, ivory);
+  label(done(f) + '/' + needed(f) + ' lanes', W - 60, H - 18, 10, '#edc975');
+  const mapX = x => left + width * (x - gateX) / (worldWidth - gateX);
+  const mapY = y => H - 38 + (y - roadY(0)) * 24 / (roadY(f.diff + 1) - roadY(0));
+  f.held.forEach((d, i) => {
+    const frontier = postX(d), path = roads(f)[i];
+    const points = path.map(([x, y]) => [mapX(x), mapY(y)]);
+    farmRoad(points, 2, '#68715c');
+    const end = [mapX(frontier), mapY(routeY(f, i, frontier))];
+    farmRoad(points.filter(([x]) => x < end[0]).concat([end]), 2, '#9db982');
+    rect(end[0] - 2, end[1] - 2, 5, 5, '#e8d394');
+    const y = points[points.length - 1][1];
+    if (plan.some(p => p.lane === i)) poly('#edbb69', [[right - 6, y], [right, y - 3], [right, y + 3]]);
+  });
+  for (const e of f.enemies) rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' ? 6 : 3, 4, '#f39379');
+  if (f.horde) {
+    const lane = f.horde.lane, x = postX(f.held[lane] + 1);
+    const px = mapX(x), py = mapY(routeY(f, lane, x));
+    poly('#ffac80', [[px, py - 5], [px + 4, py], [px, py + 5], [px - 4, py]]);
+  }
+  rect(mapX(f.player.x) - 2, clamp(mapY(f.player.y), H - 41, H - 12) - 2, 4, 5, '#fff1c3');
+}

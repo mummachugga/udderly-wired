@@ -2,7 +2,7 @@
 
 After Farmer Gerald dies, his cellar computer takes control of the sheep at RiggLi Field Farm. Daisy, the cow who knows where the cables are buried, has to keep the barn standing long enough to reconnect the farm and shut down the Ovine Computational Dominion (OCD).
 
-Open [index.html](index.html) in a desktop browser to play offline. Keep the [music](music/) folder beside it when copying the game or publishing to GitHub Pages. The game loads six MP3s from that folder as you play. The artwork and generated sound effects are part of the HTML.
+Open [index.html](index.html) in a desktop browser to play offline. Keep the [js](js/), [assets](assets/) and [music](music/) folders beside it when copying the game or publishing to GitHub Pages. Click or press a key on the title screen to start the 10-second opening. The Rigg-Li Hatchery logo appears first, followed by two random puns and “UDDER CHAOS IMMINENT.”
 
 Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to a difficulty sign and press **E**, or click the sign. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 

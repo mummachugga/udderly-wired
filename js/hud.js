@@ -1,0 +1,87 @@
+'use strict';
+
+function promptFor(o) {
+  if (!o) return '';
+  if (o.type === 'barn') return 'Barn workshop';
+  const lane = roadName(o.lane);
+  if (o.type === 'post') {
+    const depth = field.held[o.lane] + 1;
+    const reward = depth % bonusInterval ? partsPerRelay : partsPerRelay + ' + 1 bonus';
+    return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts';
+  }
+  return field.bossLane >= 0 ? 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
+}
+
+function setText(id, s) {
+  if ($(id).textContent !== s) $(id).textContent = s;
+}
+function updateChrome() {
+  if (mode === 'opening') return;
+  const name = {
+    yard: 'Staging yard',
+    barn: 'Home barn',
+    field: 'Battlefield',
+    arena: 'Relay enclosure',
+    title: 'Farm gate',
+    result: 'Run complete'
+  }[mode];
+  setText('location', name);
+  const status = mode === 'barn' ? profile.parts + ' Parts banked · ' + victories.size + '/3 cleared' : mode === 'yard' ? saved ? 'Checkpoint · ' + levels[saved.diff] : saveReason : mode === 'title' ? 'Resting' : levels[field.diff] + ' · ' + field.held.length + ' lanes';
+  setText('status', sessionOnly ? status + ' · Progress lasts for this session.' : status);
+  let guide = '',
+    tag = 'Yard guide';
+  if (mode === 'yard') {
+    const gate = closest(yard, gates, 47);
+    guide = gate ? gate === gates[1] ? 'Press E to enter the home barn. ' + saveReason + '.' : 'Press E to open ' + gate.name + '.' : 'Walk up to a gate and press E, or click its sign.';
+  } else if (mode === 'barn') {
+    tag = 'Barn guide';
+    const stop = barnStop();
+    if (stop === barnDoor) guide = 'Press E to return to the staging yard.';
+    else if (stop === resumeSign) guide = 'Press E to resume your checkpoint, or choose a difficulty sign for a new run.';
+    else if (stop === upgradeTable) guide = 'E · Spend banked Parts on Daisy and tower research.';
+    else if (stop) guide = unlocked(stop.diff) ? stop.name + ' · Defend ' + (stop.diff + 2) + ' lanes. Capture ' + (stop.diff + 1) + ' to reach the Bellwether.' : lockMessage(stop.diff);
+    else guide = 'Choose a difficulty or visit the Upgrade Table. Press E nearby or click to walk over.';
+  } else if (mode === 'field') {
+    tag = 'Field guide';
+    const f = field,
+      o = fieldObject();
+    if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
+    else if (o) guide = 'E · ' + promptFor(o);
+    else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
+    else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';
+    else guide = placementIssue(f, f.player) || 'B · Build a turret here. Follow a road east to rewire its next relay.';
+  } else if (mode === 'arena') {
+    tag = 'Wiring guide';
+    const a = arena,
+      contest = a.leads.find(c => c.phase === 'contest');
+    guide = contest ? a.guards.some(e => e.node === contest.to) ? 'Shoot the guards around socket ' + contest.to + ' to push the hostile cable back.' : 'Guards cleared. The friendly plug is latching.' : a.reel >= 0 ? 'Carry the plug to a bracketed socket. Press E to release, or Q to reel it in.' : 'Take a plug from the reel or a powered socket with E.';
+  } else if (mode === 'title') {
+    tag = 'Farm gate';
+    guide = 'Press Enter to return to the yard.';
+  } else {
+    tag = 'Field report';
+    guide = field.finished === 'victory' ? 'Server link disconnected.' : 'The farm has fallen.';
+  }
+  if (panel?.type === 'Build turret') {
+    const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
+    guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';
+  }
+  setText('guideTitle', tag);
+  setText('guide', !panel && noticeTime > 0 ? notice : guide);
+  const help = panel ? 'panel' : mode;
+  if (chromeMode === help) return;
+  chromeMode = help;
+  const bindings = help === 'panel' ? [['↑ ↓', 'Select'], ['Enter', 'Confirm'], ['Esc', 'Back']] : help === 'barn' ? [['WASD / Arrows', 'Move'], ['E', 'Interact'], ['Esc', 'Return to yard']] : help === 'yard' ? [['W A S D', 'Move'], ['↑ ↓ ← →', 'Move'], ['E', 'Use gate']] : help === 'title' ? [['Enter', 'Return to yard']] : [
+    ['W A S D', 'Move'],
+    ...(help === 'arena' || zapper(field, false) ? [['Mouse / Arrows', 'Aim'], ['Click / Space', 'Fire']] : []),
+    ['E', 'Interact'], help === 'arena' ? ['Q', 'Reel in'] : ['B', 'Build / upgrade'], ['Esc', 'Pause']
+  ];
+  $('controls').replaceChildren(...bindings.map(([key, action]) => {
+    const b = document.createElement('span');
+    b.className = 'binding';
+    const k = document.createElement('kbd');
+    k.textContent = key;
+    b.append(k, document.createTextNode(action));
+    return b;
+  }));
+}

@@ -1,0 +1,283 @@
+'use strict';
+
+function showPanel(type, title, body, rows, back = null, opts = {}) {
+  clearInputs();
+  panel = {
+    type,
+    title,
+    body,
+    rows,
+    back,
+    sel: 0,
+    ...opts
+  };
+  paintPanel();
+  syncMusic();
+  updateChrome();
+}
+
+function paintPanel() {
+  const p = panel;
+  $('overlay').hidden = !p;
+  if (!p) return;
+  $('overlay').classList.toggle('build', !!p.site);
+  $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > W * .55);
+  $('overlay').classList.toggle('research', p.page !== undefined);
+  $('panelType').textContent = p.type;
+  $('panelTitle').textContent = p.title;
+  $('panelText').textContent = p.body;
+  $('choices').replaceChildren();
+  p.rows.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice' + (p.sel === i ? ' sel' : '') + (r.reason ? ' dim' : '');
+    b.textContent = r.label;
+    b.setAttribute('aria-disabled', String(!!r.reason));
+    const side = document.createElement('span');
+    if (r.locked) {
+      side.className = 'locked';
+      side.innerHTML = '<svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path fill-rule="evenodd" d="M2 6V2h2V0h6v2h2v4h2v10H0V6zm2 0h6V2H4zm2 3v4h2V9z"/></svg>Locked';
+      b.title = r.reason;
+    } else side.textContent = r.note || '';
+    b.append(side);
+    b.onpointermove = e => {
+      if (panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
+      p.sel = i;
+      describeResearch();
+      for (const [idx, el] of [...$('choices').children].entries()) el.classList.toggle('sel', idx === i);
+    };
+    b.onclick = e => {
+      p.sel = i;
+      if (r.adjust && side.contains(e.target)) {
+        const box = side.getBoundingClientRect();
+        r.adjust(e.clientX < box.left + box.width / 2 ? -1 : 1);
+      } else choose();
+    };
+    $('choices').append(b);
+  });
+  describeResearch();
+  const selected = $('choices').children[p.sel];
+  if (selected) selected.scrollIntoView({block: 'nearest'});
+}
+function choose() {
+  const r = panel.rows[panel.sel];
+  if (r.reason) {
+    sfx('reject');
+    if (panel.page !== undefined || panel.tower) return;
+    panel.body = r.reason;
+    paintPanel();
+  } else r.run();
+}
+function closePanel() {
+  clearInputs();
+  panel = null;
+  paintPanel();
+  syncMusic();
+  updateChrome();
+}
+function backPanel() {
+  const back = panel.back;
+  if (back) back();else closePanel();
+}
+function leaveLevel() {
+  if (mode === 'field' && !field.finished) checkpoint();
+  field = null;
+  arena = null;
+}
+function returnYard() {
+  leaveLevel();
+  yard = {
+    x: 495,
+    y: 291
+  };
+  readSave();
+  switchMode('yard');
+  closePanel();
+}
+function enterBattlefield(nextField, saveOnEntry = false) {
+  field = nextField;
+  if (saveOnEntry) checkpoint();
+  arena = null;
+  aimInput = 'keys';
+  switchMode('field');
+  closePanel();
+}
+function resumeCheckpoint() {
+  enterBattlefield(structuredClone(saved));
+}
+function briefing(diff) {
+  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire at the home barn’s Upgrade Table.';
+  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + ' Press B on powered ground to build a Seed Spitter. ' + hint + ' Relays start at 25 Scrap and earn Parts. Capture the marked relay to stop a horde. Rewire all five relays on ' + needed({
+    diff
+  }) + ' ' + (diff === 0 ? 'lane' : 'lanes') + ' to unlock the cellar lever.', [{
+    label: 'Enter the field',
+    note: levels[diff] + ' · ' + (diff + 2) + ' lanes',
+    run: () => enterBattlefield(newField(diff), true)
+  }], closePanel);
+}
+function enterHomeBase(fromLoadGate = false) {
+  readSave();
+  barnStations = levels.map((name, diff) => ({
+    name, diff, x: saved ? resumeSign.x + (diff + 1) * 192 : 265 + diff * 230, y: resumeSign.y
+  }));
+  if (saved) barnStations.unshift(resumeSign);
+  barnStations.push(upgradeTable);
+  yard = fromLoadGate && saved ? {x: resumeSign.x, y: resumeSign.y + 39} : {x: W / 2, y: 356};
+  yardWalkDistance = 0;
+  switchMode('barn');
+  closePanel();
+  if (fromLoadGate && !saved) say(saveReason + '. Choose an unlocked difficulty to start a run.');
+}
+function selectStation(diff) {
+  if (!unlocked(diff)) {
+    sfx('reject');
+    say(lockMessage(diff));
+    return;
+  }
+  if (!saved) {
+    briefing(diff);
+    return;
+  }
+  showPanel('Pre-level', 'Resume or start over?', saveReason + '. Starting a new run replaces your checkpoint and forfeits ' + saved.parts + ' carried Parts when you enter the field.', [{
+    label: 'Resume checkpoint',
+    note: levels[saved.diff],
+    run: resumeCheckpoint
+  }, {
+    label: 'Start new run',
+    note: levels[diff],
+    run: () => briefing(diff)
+  }], closePanel);
+}
+function tableMenu(sel = 0) {
+  const names = ['Daisy', ...towers.map(t => t.name)];
+  const message = saved ? 'New research applies to your next run. Resume keeps your departure equipment.' :
+    'Capture relays for Parts. Every third post on a lane pays a bonus. Bring home all on victory or ' + defeatPercent + ' on defeat.';
+  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', 'Farm research', message, names.map((name, page) => {
+    const items = researchPages[page];
+    const count = items.filter(item => profile.learned.includes(item.key)).length;
+    return {label: name, note: count || !page ? count + '/' + items.length + ' learned' : 'Blueprint · ' + items[0].cost + ' Parts',
+      run: () => researchPanel(page)};
+  }), closePanel, {sel});
+}
+function researchPanel(page, sel = 0) {
+  const rows = researchPages[page].map((item, index) => {
+    const known = profile.learned.includes(item.key);
+    const missing = item.requires && !profile.learned.includes(item.requires);
+    const reason = known ? 'Already learned.' : missing ? 'Requires ' + researchByKey.get(item.requires).name + '.' :
+      profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
+    return {
+      label: item.name, note: known ? 'Learned' : item.cost + ' Parts', locked: !known && missing, reason,
+      run: () => {
+        profile.parts -= item.cost;
+        profile.learned.push(item.key);
+        checkpoint(saved);
+        sfx('buy');
+        researchPanel(page, index);
+      }
+    };
+  });
+  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : 'Daisy’s Fence Zapper',
+    page ? 'Learn tiers here. Spend Scrap on each placed tower.' : 'The relay zapper works from the start. The Field adapter enables lane fire.',
+    rows, () => tableMenu(page), {page, sel});
+}
+function describeResearch() {
+  const {page, sel, rows} = panel;
+  $('sample').hidden = page === undefined && !panel.tower;
+  if (panel.tower) $('demo').hidden = false;
+  if (page === undefined) return;
+  const item = researchPages[page][sel];
+  const model = page - 1;
+  $('demo').hidden = !page;
+  let detail = item.detail;
+  if (page) {
+    const tier = item.tier || 1;
+    const learned = [...profile.learned, item.key];
+    const spec = towerSpec(learned, model, tier);
+    detail += '\nRange ' + spec.range + ' · ' + spec.damage + ' damage';
+    panel.demo = makeDemo(model, tier, learned);
+  }
+  $('detail').textContent = detail + '\n' + (rows[sel].reason || 'Buy for ' + item.cost + ' Parts.');
+}
+function settingsPanel(sel = 0) {
+  const adjust = (key, step) => {
+    settings[key] = clamp(settings[key] + step, 0, 10);
+    storePrefs();
+    settingsPanel(key === 'effects' ? 0 : 1);
+    if (key === 'effects') sfx('lock');
+  };
+  showPanel('Yard settings', 'Sound settings', 'Use ← and → to adjust volume. Enter confirms. Esc returns to the gate.', [...['effects', 'music'].map((key, i) => ({
+    label: i ? 'Music volume' : 'Effects volume',
+    note: '◀  ' + settings[key] * 10 + '%  ▶',
+    run: closePanel,
+    adjust: n => adjust(key, n)
+  })), {
+    label: 'Mute all audio',
+    note: settings.mute ? 'On' : 'Off',
+    run: () => {
+      settings.mute = !settings.mute;
+      storePrefs();
+      settingsPanel(2);
+    }
+  }, {
+    label: 'Back to yard',
+    run: closePanel
+  }], closePanel, {
+    sel
+  });
+}
+
+function pauseGame() {
+  const relay = mode === 'arena';
+  const note = relay ? 'Discard attempt' : 'Save checkpoint';
+  const message = relay ? 'Leaving for home or the yard discards this wiring attempt. Resume from the home barn at the relay entrance.' :
+    'Returning home or to the yard saves the battlefield. Use the Resume sign in the home barn to continue here.';
+  showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{
+    label: 'Resume',
+    run: closePanel
+  }, {
+    label: 'Return to Home',
+    note,
+    run: () => {
+      leaveLevel();
+      enterHomeBase(true);
+    }
+  }, {
+    label: 'Return to Yard',
+    note,
+    run: returnYard
+  }], closePanel);
+}
+function resultMenu() {
+  const won = field.finished === 'victory';
+  const next = levels[field.diff + 1];
+  const report = won ? 'The Bellwether goes quiet. One sheep breaks formation to graze. Then the rest follow. ' +
+    (next ? next + ' is open in the home barn.' : 'Hard cleared.') + ' Field time ' + clockTime(field.time) +
+    ' · ' + levels[field.diff] + ' personal best ' + clockTime(bestTimes.get(field.diff)) + '.' : '';
+  const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
+  const defeat = 'Gerald’s cellar keeps humming. You keep ' + defeatPercent + ' of carried Parts, rounded up.';
+  showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
+    label: 'Visit Upgrade Table',
+    run: () => {
+      enterHomeBase();
+      yard = {x: upgradeTable.x - 40, y: upgradeTable.y};
+      tableMenu();
+    }
+  }, {
+    label: 'Home barn',
+    run: enterHomeBase
+  }, {
+    label: 'Return to Yard',
+    run: returnYard
+  }], returnYard);
+}
+function finish(result) {
+  if (field.finished) return;
+  field.finished = result;
+  field.deposit = result === 'victory' ? field.parts : Math.ceil(field.parts * defeatRetention);
+  profile.parts += field.deposit;
+  if (result === 'victory') recordVictory(field.diff, field.time);
+  checkpoint();
+  saved = null;
+  switchMode('result');
+  resultMenu();
+  syncMusic();
+}

@@ -1,6 +1,18 @@
 # Runtime and audio
 
-Ship `index.html` and the adjacent `music/` folder together. The HTML contains the CSS, JavaScript, balance tables, arena layouts, Canvas artwork and inline sprites. Relative MP3 paths work offline and under a GitHub Pages project URL.
+Ship `index.html` with `js/`, `assets/logo.png` and `music/`. The HTML contains the CSS and embedded images. All file paths are relative to the page so the game runs from disk and under a GitHub Pages project URL.
+
+## Script order
+
+The classic scripts in [index.html](../index.html) use `defer` to run in document order after the page is parsed. They share one global scope. Keep [core.js](../js/core.js) first for shared state and helpers, and [game.js](../js/game.js) last to restore the checkpoint, initialize audio and start the animation loop.
+
+| Area | Files in [js/](../js/) |
+|---|---|
+| Opening, input and menus | `opening.js`, `controls.js`, `menus.js`, `hud.js` |
+| Movement, lane defense and relay capture | `player.js`, `field.js`, `arena.js` |
+| Tower placement, upgrades and research | `building.js`, `research.js` |
+| Canvas artwork and scenes | `drawing.js`, `draw-yard.js`, `draw-field.js`, `draw-arena.js` |
+| Checkpoints, preferences and sound | `save.js`, `audio.js` |
 
 ## Clocks and state ownership
 
@@ -25,7 +37,7 @@ Returning to the yard from an unfinished arena discards that attempt and keeps t
 
 Create the Web Audio context on the first user keypress. Generate each effect from a short oscillator or filtered noise burst with a gain envelope. Give the firing bolt a dry electrical snap, the cable lock a relay click, the rejecting socket a descending buzz and the broken wall a splintering crack. Limit simultaneous repeated shots so the player can still hear a breach or a third hit. Route these voices through one effects gain control.
 
-The `musicTracks` table in `index.html` maps each scene to a recording in `music/`. The browser's audio player handles music playback and volume. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
+The `musicTracks` table in [audio.js](../js/audio.js) maps each scene to a recording in `music/`. The browser's audio player handles music playback and volume. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
 
 | Game state | Recording |
 |---|---|
