@@ -16,37 +16,42 @@ The classic scripts in [index.html](../index.html) use `defer` to run in documen
 
 ## Clocks and state ownership
 
-Use one input router and one animation loop. A top-level mode chooses which simulation receives each fixed update. Drawing the dimmed battlefield behind the enclosure reads the frozen world. The simulation owns countdowns, including wave spawns, projectiles, income, cooldowns, grace periods and stun.
+The opening starts on player input. Its ten-second timer waits for the title art and logo to finish loading and pauses while the window is hidden or unfocused. If the logo fails to load, the studio name appears in its place.
+
+After the opening, one animation loop advances the active scene in steps of 1/60 second. The field clock tracks the time used for personal bests. It includes field stuns and excludes wiring, menus and pauses.
 
 | Active mode | What advances |
 |---|---|
-| Staging Yard | Yard movement, proximity and gate animation |
+| Staging Yard and home barn | Daisy’s movement, interaction prompts and yard gate animation |
 | Battlefield | Daisy, waves, towers, projectiles, income, wall/farm damage and stun |
-| Capture | Arena movement, cable, guards, pursuer, hits and arena effects |
-| Panel, pause, hidden window or result | Only presentation and menu input |
+| Relay enclosure | Movement, wiring, guards, pursuer, hits and relay projectiles |
+| Open panel or result | Menu input and presentation, including tower previews |
 
-Opening a relay allocates temporary arena state and keeps the live battlefield in memory. On return, apply one outcome and discard the arena. Reset the frame-time accumulator when changing modes, restoring focus or resuming. Discard elapsed inactive time so sheep cannot jump ahead after a long capture. Give pause/resume precedence over firing and interactions.
+Entering a relay keeps the live battlefield in memory. The renderer draws the frozen field behind the enclosure. Success or failure applies one outcome and discards the arena. Losing focus clears held inputs and pauses an active fight. The loop discards inactive time so sheep cannot jump ahead when focus returns.
 
 ## Checkpoints
 
-Use one versioned local save when browser storage permits it. Record a battlefield checkpoint at run start, before entering a relay, on each resolved relay outcome and when returning to the yard from the field. Store lane ownership, towers and HP, economy, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers, Daisy and any remaining stun. Save after lane ownership and the Scrap charge have both been applied. Mark defeat or victory as a finished run.
+The browser stores one versioned checkpoint with the player’s banked Parts and research. A run includes the road seed, powered posts, tower positions and tiers, departure research, carried Parts, Scrap, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers and Daisy’s state. Difficulty wins, best times and sound preferences use separate storage entries.
 
-Returning to the yard from an unfinished arena discards that attempt and keeps the pre-entry checkpoint. Explicitly label this choice. Load Game opens the home barn. Validate the checkpoint before showing its Resume sign. Closing the tab can lose play since the last checkpoint. If local storage is unavailable for a file opened from disk, keep the checkpoint in memory and show “Progress lasts for this session.” The game loop must still work.
+The game saves at run start, before relay entry, after success or failure and when returning home or to the yard from the field. A purchase at the Upgrade Table saves the profile without changing a parked run’s equipment. Victory and defeat save the final deposit and mark the run finished.
+
+Leaving during wiring discards the attempt and preserves the pre-entry checkpoint. **Load Game** opens the home barn. Only a valid, unfinished checkpoint gets a **Resume** sign. Closing the tab can lose play since the last save. If storage is unavailable, the game keeps progress in memory and displays “Progress lasts for this session.”
 
 ## Sound
 
-Create the Web Audio context on the first user keypress. Generate each effect from a short oscillator or filtered noise burst with a gain envelope. Give the firing bolt a dry electrical snap, the cable lock a relay click, the rejecting socket a descending buzz and the broken wall a splintering crack. Limit simultaneous repeated shots so the player can still hear a breach or a third hit. Route these voices through one effects gain control.
+The first keypress or pointer interaction starts Web Audio for effects. Each effect uses an oscillator with a short pitch sweep and volume envelope. A shared gain control sets effects volume. Zaps are limited to one sound every 90 milliseconds.
 
 The `musicTracks` table in [audio.js](../js/audio.js) maps each scene to a recording in `music/`. The browser's audio player handles music playback and volume. The opening theme starts on load when the browser permits autoplay and on first input otherwise.
 
 | Game state | Recording |
 |---|---|
 | Initial game load | `main_theme_with_moo.mp3`, played once |
-| Yard after the opening recording ends, after closing New Game or Load Game, or after returning from a level | `main_theme_without_intro.mp3`, looped |
-| New Game selection and pre-level briefing, including Load Game | `homebase_theme_jazz.mp3` |
+| Yard and resting screen after the opening track ends, or after returning from the barn or a run | `main_theme_without_intro.mp3`, looped |
+| Home barn, Upgrade Table and pre-level briefing | `homebase_theme_jazz.mp3`, looped |
 | Easy battlefield and relay enclosures | `easy.mp3`, looped |
 | Medium battlefield and relay enclosures | `mid.mp3`, looped |
 | Hard battlefield and relay enclosures | `hard.mp3`, looped |
 | Victory | `level_complete.mp3`, played once |
+| Defeat | Music stops |
 
-All effects are generated. If a recording is missing, the game remains playable.
+Mute, loss of focus and the pause menu suspend music. If a recording is missing, the game remains playable.

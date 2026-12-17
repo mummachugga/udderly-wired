@@ -1,27 +1,20 @@
 # Implementation plan
 
-Work in `udderly-wired`. The first slice is complete when Daisy can leave a working defense, risk a relay capture and return to find the lane exactly where she left it. Validate that exchange before filling out the map.
+The central playtest is whether Daisy can leave a working defense, rewire a relay and return to the same fight. Use these checks when changing the game or preparing a release.
 
-| Milestone | Build | Playable acceptance check |
-|---|---|---|
-| 1. Walk out of the yard | One self-contained HTML file, top-down Daisy, yard gates, proximity prompts and a one-lane field with mouse and keyboard shooting. | Open the file offline. Walk to New Game. Strafe with WASD while holding left-click on a roadside post and verify that shots track the pointer as the camera follows. Aim with arrows, fire with Space and return to the yard by keyboard. |
-| 2. Hold the first lane | Farm HP, starter gun, free turret placement, Scrap, runners, tower-breaking rams, wall and permanent barn upgrade. | Isolate a runner at the wall. Verify that both HP bars drop on each impact until the runner dies. Repeat with a Breaker, check zero recoil and let it break through to the barn. Verify the sentry keeps firing and held relays remain powered. |
-| 3. Take the first relay | One frontier post, three sockets, a pursuer, autonomous cables and one guarded contest. | Enter with a sheep and a shot moving on the lane. Fire while carrying a plug. Release it, let the enemy cable win, then retry and shoot the guard. Watch the cable latch on its own. Verify the TD field stayed frozen and the new strip unlocks. On a fresh attempt, take three hits and verify the five-second stun and full arena reset. |
-| 4. Cross the farm | Difficulty layouts, five relay depths per lane, three terrain bands, full tower roster, wave warnings and the cellar encounter. | On Easy, Medium and Hard, verify the lever stays locked one completed lane below the threshold and unlocks at 1, 2 and 3 respectively. A partial lane contributes zero. Check build access along captured roads, the seven-socket relay with five guards at a defended socket, and boss victory on each layout. |
-| 5. Finish the offline release | Complete the yard gates, save/load, generated effects, volume controls, MP3 playback and focus handling. | Copy the HTML and adjacent `music/` folder and open the game offline. Check each track, then complete a keyboard-only run with music absent. Check reload, defeat, victory, retry, mute and tab switching in both live modes. |
+## Release checks
 
-## First playtest decisions
+1. **Start offline.** Copy `index.html` and the `js/`, `assets/` and `music/` folders together. Open the page from disk. Start the ten-second opening with a click, then repeat with the keyboard. Check the logo, two different puns and the transition to the yard.
+2. **Enter the field.** On a fresh save, use **New Game** to reach the home barn. Confirm that only Easy is open. Start a run and check for two roads, 100 farm HP and 60 Scrap. Press **B** to preview and place a Seed Spitter. Try firing before buying the Field adapter and check for the unlock hint.
+3. **Hold the gate.** Check that a tower near the junction can reach both roads. Buy a wall at the barn. Watch a runner lose HP on impact, then check that a Breaker can hit a tower or the wall without taking recoil damage. The silo sentry should keep firing after the wall falls.
+4. **Wire a relay.** Enter while a sheep is moving. Watch the frozen field and wave timer behind the enclosure. Carry a plug, shoot, release it and let a guarded link fail. Retry the link and clear the guard. Finish the first post and verify the 25 Scrap charge, 2 Parts reward and larger build area. On a separate attempt, take three hits and check for a five-second field stun with no charge.
+5. **Check wave timing.** Capture the marked relay before its horde arrives. Let the next countdown expire and watch where the flocklings spawn. Compare the fifth wave with the sixth to check the extra runners and the continuing reinforcement group.
+6. **Resume and research.** Leave the field, reload and resume. Check the roads, towers and carried Parts. Leave during wiring and confirm that Resume restores the field at relay entry. After banking Parts, buy the Field adapter and confirm that lane fire works on a new run.
+7. **Finish a run.** Check that the cellar unlocks after one complete lane on Easy, two on Medium and three on Hard. Defeat the Bellwether and verify the next difficulty unlock and personal best. Check a defeat with an odd number of Parts and verify that the retained half rounds up. Reload to check that the payout occurs only once.
+8. **Check the published build.** Open the game under its project URL. Verify that scripts, the logo and music load. Test mute, keyboard navigation and focus loss during both combat modes. A missing recording should leave the game playable.
 
-- Can a player recognize the safest lane to leave? Have them name the approaching threat before opening a relay. If they cannot, improve the lane warning before changing wave strength.
-- Can players tell which cable is winning with sound muted? Watch whether they notice the meeting point creeping toward the source, shoot a guard and see the cable gain ground.
-- Is the far relay challenging because of routing and pressure, or because it is hard to aim while moving? Check the same encounter with a stationary and a moving Daisy before tuning sheep speed.
+## Playtest questions
 
-## Source references
-
-Paths below are relative to the named source checkout. They are references for development, separate from the release file.
-
-| Checkout | Starting points | Design carried forward |
-|---|---|---|
-| `loop-troop` | `Levels/StagingYard/staging_yard.tscn`, `Player/MenuPlayer/player.gd`, `Levels/StagingYard/Interactables/` | Walk to a gate, see an interaction prompt, enter. The same ground movement makes the relay arena familiar. |
-| `loop-troop` | `udderly_wired_lore.md`, `Player/cable_laying_component.gd`, `Nodes/`, `audio/music/` | Daisy, Gerald, the farm factions, physical cable endpoints and candidate supplied tracks. This version opens with Gerald's death and the computer taking control of the flock. |
-| `expansive-tower-defense-game/prototype` | `DESIGN.md`, `js/data.js`, `js/game.js` | A builder present on the battlefield, linked frontier sites, fixed roads and a placement trade-off between coverage and exposure. Here each leak damages the farm and each new site is won inside a wiring encounter. |
+- Before entering a relay, can players identify which road is safest to leave and explain the approaching threat?
+- With sound muted, can players tell which cable is winning and how shooting a guard changes the contest?
+- At the last relay, does the challenge come from choosing a route, avoiding guards or aiming while moving? Compare standing shots with moving shots before changing enemy speed.

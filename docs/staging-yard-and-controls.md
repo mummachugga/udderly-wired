@@ -1,38 +1,46 @@
 # Staging Yard and controls
 
-Start with Daisy standing below three gate signs in a small fenced yard. From left to right they read **New Game**, **Load Game** and **Settings**. Walking close opens the gate and shows its action beside Daisy. Walking away closes it. The west path leads out. This follows the Staging Yard layout and interaction rhythm in `loop-troop`. Draw the yard in the new game's own farm art.
+Click or press a key on the title screen to start the ten-second opening. After the logo, two puns and “UDDER CHAOS IMMINENT,” Daisy arrives below three gate signs.
 
-| Destination | Keyboard flow |
+## Yard and home barn
+
+Walk with **WASD** or the **arrow keys**. Press **E** when a prompt appears. You can also click open ground to walk there, or click a sign to walk over and use it.
+
+| Destination | What happens |
 |---|---|
-| New Game | Press E to enter the home barn. Walk to a difficulty sign and press E, or click it. Easy starts open. Each victory unlocks the next difficulty. If a saved run exists, confirm replacement before starting. Use the barn doorway or Esc to return to the yard. |
-| Load Game | Enter the home barn. With a checkpoint, Daisy arrives at the Resume sign. Press E to continue the saved run, or choose an unlocked difficulty. Without a checkpoint, the difficulty signs are still available. |
-| Settings | Press E to enter. Arrows choose or adjust effects volume, supplied music volume and mute. Enter confirms and Esc returns Daisy to the gate. |
-| West exit | Walk west along the exit path. Fade to a resting title screen with “Press Enter to return to the yard.” This gives the browser version a usable exit gate. |
+| New Game | Daisy enters the home barn. Choose a difficulty sign to see the briefing. If a checkpoint exists, choose whether to resume or start over. Only **Enter the field** replaces the checkpoint. |
+| Load Game | Daisy enters the same barn, next to **Resume** if a checkpoint exists. Without a checkpoint, she can still choose a difficulty or visit the Upgrade Table. |
+| Settings | Use ↑ and ↓ to select a row, ← and → to change volume, and Enter to toggle mute or confirm a volume. Changes take effect immediately. Esc returns to the yard. |
+| West exit | Follow the path west to the resting screen. Press Enter or click the canvas to return to the yard. |
 
-## Controls for the first release
+In the barn, Easy starts open. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Visit the **Upgrade Table** to spend banked Parts. Use the doorway or **Esc** to return to the yard.
 
-| Input | Yard | Battlefield | Capture enclosure |
-|---|---|---|---|
-| WASD | Walk in eight directions | Walk between roads, barn and relay posts | Walk, including while carrying cable |
-| Mouse | — | Aim freely at the pointer | Aim freely inside the enclosure, including while carrying cable |
-| Left-click, hold to repeat | — | Fire the Fence Zapper toward the pointer | Fire toward the pointer while walking or wiring |
-| Arrow keys | Alternate walking keys | Aim in eight directions, including while standing still | Aim independently while walking or carrying cable |
-| Space, hold to repeat | — | Fire the Fence Zapper | Fire the same weapon |
-| E | Use nearest prompted gate | Use the barn workshop, frontier post or cellar lever | Take a cable at a powered socket or release it toward the highlighted target |
-| B | — | Preview a turret on powered ground or inspect and upgrade a nearby tower | — |
-| Q | — | — | Cancel a carried plug and reel it back to its source |
-| Esc | Back from a panel | Pause or return from panel | Pause the enclosure |
+## Combat controls
 
-Relay shooting is available immediately. Buy the Field adapter at the home barn’s Upgrade Table to enable battlefield shooting on new runs. In both combat views, mouse movement or a left-click aims from Daisy toward the pointer. Update that direction as Daisy or the camera moves, even while the mouse sits still. A click shoots immediately when the weapon is ready. Holding the button repeats at the same rate as holding Space.
+| Input | Battlefield | Relay enclosure |
+|---|---|---|
+| WASD | Walk between roads, the barn and posts. | Walk, including while carrying a plug. |
+| Mouse or arrows | Aim the lane zapper once unlocked. | Aim independently of movement. |
+| Left-click or Space | Fire with the Field adapter. | Fire even while carrying a plug. |
+| E | Use the barn workshop, a frontier post or a cellar lever. | Take a plug from a powered source or release it at a bracketed socket. |
+| B | Build on powered ground or inspect a nearby tower. | — |
+| Q | — | Reel in a carried plug. |
+| Esc | Pause or back out of a panel. | Pause or back out of a panel. |
 
-Pressing an arrow takes over aim until the mouse moves or clicks again. Two adjacent arrows aim diagonally. A small sight ahead of Daisy shows the current direction. Space fires along that sight. On keyboard, the initial sight points east on the battlefield and toward the first socket in a relay.
+The relay zapper works from the first run. Buy the **Field adapter** for 4 Parts at the Upgrade Table to enable lane shots on new runs.
 
-Use the active view's coordinates for the shot. In a relay, only clicks inside the enclosure can fire. Opening or closing a panel, entering or leaving a relay, or losing focus clears held fire and requires a fresh press.
+Moving the mouse or clicking aims toward the pointer. Daisy keeps tracking that point as she or the camera moves. An arrow key switches to keyboard aim. Hold two adjacent arrows to aim diagonally. The sight initially points east in the field and toward the first socket inside a relay.
 
-When a panel is open, arrows navigate choices, Enter confirms and Esc backs out. The build list previews each tower's field of fire and price. Build and barn panels pause the field while choosing. On close, consume the confirming key and clear held inputs before play resumes. The pause panel offers Resume, Return to Home and Return to Yard. Return to Home places Daisy at the home barn’s Resume sign. Both exits save the battlefield or, during wiring, keep the checkpoint from relay entry.
+Hold left-click or Space to repeat fire. In a relay, mouse fire requires the pointer to stay inside the enclosure. After a panel, scene change or focus loss, press again to resume firing.
 
-## What must be legible during play
+## Panels and checkpoints
 
-The battlefield HUD shows farm HP, wall HP when installed, Scrap, current lane and next wave. The overview strip keeps distant threats in view. Above the nearest usable object, show one E prompt naming the action and lane. Use B for construction even when Daisy is within reach of an interaction.
+Use ↑ and ↓ to select, Enter to confirm and Esc to go back. You can also click a choice. The battlefield pauses while you inspect a tower, preview a build or shop at the barn.
 
-Inside a relay, replace build information with three hit pips, connected/total targets and cable status. Mark the moving point where two cables meet and show how many guards still support the hostile socket. On a lost contest, show the plug reeling back to the friendly source. Mirror damage, node activation, purchase failure and low farm HP with visual cues so muted play remains readable.
+**Resume** continues a paused fight. **Return to Home** places Daisy by the home barn’s Resume sign. **Return to Yard** takes her to the gates. Both exits save the current field. During a relay they discard the wiring attempt and keep the checkpoint from just before entry.
+
+## Reading the screen
+
+The battlefield shows farm and wall HP, Scrap, carried Parts, lane zapper status and the next wave by road. The overview marks enemies and the gathering horde. A nearby **E** prompt identifies the interaction. **B** still controls construction.
+
+The relay display shows three hit pips, connected sockets, cable status and the zapper cooldown. Watch the moving ring where the cables meet and the guard count under each contested socket.

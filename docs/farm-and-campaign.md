@@ -4,32 +4,34 @@ Gerald's empty boots are still by the barn door when every sheep turns toward th
 
 ## Reading the battlefield
 
-The farm anchors the west edge. At the east edge, the cellar doors and server stacks mark the OCD base. Each run generates roads that meet at one barn gate. Easy has two approaches. Medium has three roads that cross. On Hard, four incoming lanes merge in midfield, split into four branches and funnel back to the gate. Sheep travel west along their assigned roads. Daisy walks freely across lanes and along the frontier. The camera follows her across one continuous map. An overview strip always shows the barn, every lane's frontier, incoming flocks and the cellar in their west-to-east order.
+The barn and silo stand at the west end of the farm. Sheep march west from the server stacks at the eastern end. Every new run generates roads that converge at one barn gate. Daisy can walk freely between them. The camera follows her while the overview strip tracks her position, incoming sheep, the powered section of each road and the gathering horde.
 
 | Ground moving east | What Daisy sees |
 |---|---|
-| Green pasture | White fence rails cast shadows into long grass. Friendly cables hang between timber posts. |
-| Dry fields and desert | Grass thins between wheel ruts, ditches run dry and exposed irrigation pipe crosses ochre soil. |
-| Dominion | The same pipe runs under black cable bundles. Fence posts give way to server fins. Near the cellar, the flock's shadows sweep in unison under scanning lights. |
+| Green pasture | Fence rails, flowers and a windmill surround the approaches to the barn. |
+| Dry fields and desert | Hay bales line the roads. Exposed irrigation pipes cross the ochre soil. |
+| Dominion | Dark conduits replace irrigation pipes. Scanning lights sweep past server stacks near the cellar levers. |
 
-Blend these landmarks over distance. A captured desert site stays desert. Its relay lamp changes shape from a barred socket to a lit plug, and Daisy can build along the newly powered road. Players should be able to distinguish ownership even in grayscale.
+Capturing a post leaves the terrain intact. The post changes from two bars to a plug symbol, and the cable from the barn extends to meet it.
 
 ## How far to push
 
 Each lane starts with a barn-side build strip followed by five relay posts ordered west to east. The next post in each lane is reachable from its held strip. Capturing it extends the build area around that road and exposes the next post in that lane. Daisy can switch lanes between attempts. Loss of a tower leaves ownership intact.
 
-The eastbound decision is whether to concentrate Scrap and Daisy's time on one lane or improve the fallback defenses protecting every approach. For example, Daisy can build a Seed Spitter on the upper road, hold off a runner below with her own shot, then walk to the upper frontier while the silo sentry defends the barn. Entering the relay freezes that moment. Winning gives her a place to build farther east just as the incoming flock resumes.
+Pushing east costs both Scrap and time away from the barn. A Seed Spitter near the junction can cover two roads while Daisy walks to the next post. Once she enters a relay, the field freezes. Winning extends her build area just as the incoming flock resumes its march.
 
 ## The cellar
 
-A lane counts as captured when Daisy powers its easternmost relay. Show the number of completed lanes beside the cellar icon. The disconnect lever unlocks at the threshold for the selected difficulty.
+Powering the fifth relay completes a lane. The overview shows progress toward the cellar beside the **CELLAR** label. Partial lanes contribute nothing to that count.
 
-| Difficulty | Lanes on the map | Fully captured lanes needed |
-|---|---:|---:|
-| Easy | 2 | 1 |
-| Medium | 3 | 2 |
-| Hard | 4 | 3 |
+| Difficulty | Road layout | Fully captured lanes needed |
+|---|---|---:|
+| Easy | Two roads join near the barn. | 1 |
+| Medium | Three roads cross on the way home. | 2 |
+| Hard | Four lanes merge in midfield, split and rejoin at the gate. | 3 |
 
-In the proposed boss encounter, Daisy can throw the lever from the cellar end of any completed lane. A prompt identifies the approach before she commits. A server-driven Bellwether advances down her chosen lane, stopping to batter exposed towers, while ordinary runners still threaten the other lanes. Its vanes open between swings to expose a weak point to towers and Daisy's shot. Destroying it while the farm has HP cuts the server's link to the flock. One sheep breaks formation to graze, then the rest follow.
+After reaching the threshold, walk to the lever just east of any completed lane and press **E**. The prompt names the road. Confirm **Throw the lever** to send the Bellwether down that lane. New horde countdowns stop, but regular waves continue and runners arrive on the other roads.
 
-If farm HP reaches zero, the run ends. Resolve farm damage before checking victory on a shared simulation tick. The result screen offers a new run or a return to the yard.
+The Bellwether stops to batter nearby towers. Its vanes open periodically on the march and after each swing. It takes full damage while open and only 28% while closed.
+
+Defeat the Bellwether with the farm still standing to win. If both fall on the same tick, the farm’s loss takes priority. Victory records the fastest battlefield time for that difficulty and unlocks the next difficulty, if any. The result screen offers **Visit Upgrade Table**, **Home barn** and **Return to Yard**.

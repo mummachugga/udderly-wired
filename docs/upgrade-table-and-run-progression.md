@@ -1,42 +1,42 @@
 # The Upgrade Table and run progression
 
-Daisy’s first trip into the field should teach two skills. On the road, she places a Seed Spitter where it can cover the barn while she walks away. Inside a relay, she carries cable with one hand and shoots the sheep contesting the connection with the other. Captures earn Parts that she can bring home. At the barn’s Upgrade Table, the player decides whether Daisy needs a weapon for the road, a better relay tool, or stronger defenses.
+Daisy starts with a Seed Spitter blueprint and a working relay zapper. In the field, she can place a tower to defend the barn while she walks east. Inside a relay, she can fire while carrying a plug. Captures earn Parts for permanent upgrades.
 
-This is the proposed design for the full progression system. Prices, weapon values, the three-relay bonus interval, and the defeat payout are playtest settings. The balance target is a first-run Easy victory with the starting equipment and one completed lane. Additional captures should earn enough to make a detour tempting even when the cellar lever is already available.
+The balance goal is a first Easy victory with the starting equipment and one completed lane. The [playtest checks](#playtest-and-acceptance-checks) explore when players find it worthwhile to take a detour for more Parts.
 
 ## What a capture is worth
 
 **Scrap** pays for this run’s towers, field upgrades, barn defenses, and relay captures. Daisy starts with 60. A Seed Spitter costs 30 and the first relay costs 25, leaving 5 after both. **Parts** buy permanent research at the home barn. The field HUD shows carried Parts beside Scrap, and the Upgrade Table shows the banked balance.
 
-| Event | Proposed Parts payout |
+| Event | Parts payout |
 |---|---|
 | Complete a relay | Add 2 carried Parts when the final socket latches. Each relay pays once per run. |
 | Complete every third relay on the same lane | Add 1 extra Part. Each current lane has five relays, so the third pays 3 and the others pay 2 each. |
 | Defeat the Bellwether | Bank all carried Parts. |
-| Farm falls | Bank 50% of carried Parts, rounded up. Previously banked Parts and purchased research are safe. Tune the retained percentage independently of capture rewards. |
-| Lose a relay attempt | Apply the existing five-second field stun. Earlier captures and carried Parts survive. |
-| Return to yard and resume | Keep the carried amount in the checkpoint. Choosing to replace that run forfeits its carried Parts. Show the amount in the existing replacement confirmation. |
+| Farm falls | Bank 50% of carried Parts, rounded up. Previously banked Parts and purchased research are safe. |
+| Lose a relay attempt | Gain no Parts. Keep all earlier captures, carried Parts and Scrap. Daisy is stunned for five seconds. |
+| Return home or to the yard and resume | Carried Parts stay with the checkpoint. Starting a replacement run forfeits them. The confirmation shows how many are at stake. |
 
-Count completed relay **posts** separately for each lane. Wiring sockets inside a post advances that encounter. For example, North 1, Orchard 1, and North 2 earn 6 Parts in total. North 3 then adds 3, bringing Daisy to 9. Victory would bank 9 and defeat would bank 5. Preview both currencies on the post prompt, for example **Rewire North 3 · 45 Scrap · earns 2 + 1 Parts**.
+Each lane tracks completed posts separately. For example, North 1, Orchard 1 and North 2 earn 6 Parts together. North 3 adds 3 for a total of 9. Victory banks 9 and defeat banks 5. The third post’s prompt reads **Rewire North 3 · 45 Scrap · 2 + 1 bonus Parts**.
 
 A direct Easy victory earns 11 Parts from five posts. Taking three posts on the second lane brings that to 18. The player can weigh those 7 extra Parts against the Scrap cost and the risk of losing the farm while still in the field. The cellar still opens after one completed lane on Easy, two on Medium, and three on Hard.
 
 ## Daisy’s two weapon paths
 
-The current Fence Zapper deals 4 damage every 0.24 seconds in both worlds. Three hits can remove a full-health 12-HP runner in about half a second from the first hit. Give the two worlds their own weapon settings. Keep the existing mouse and keyboard aiming, held fire, and ability to shoot while carrying cable.
+Relay and lane shots have separate research paths. Both use the same aiming controls and hit the first target in the bolt’s path. The display shows whether the active weapon is locked, ready or cooling down.
 
 | Weapon | Fresh save | Upgrade Table purchases, in order |
 |---|---|---|
-| Relay Fence Zapper | Available at its current strength and reach so the first guarded socket can be cleared immediately. | **Steadier coil · 4 Parts** gives 10% more bolt reach. **Fast reset · 8 Parts** reduces the shot interval from 0.24 to 0.21 seconds. |
-| Lane Fence Zapper | Locked. The first field briefing points Daisy to **B** for a Seed Spitter and explains that the zapper works inside relays. | **Field adapter · 4 Parts** enables a single-target bolt dealing 3 damage every 0.90 seconds with 100 world units of reach. **Long lead · 6 Parts** extends reach to 115. **Rewound coil · 8 Parts** raises damage to 4. |
+| Relay Fence Zapper | Available immediately. Deals 4 damage every 0.24 seconds. | **Steadier coil · 4 Parts** gives 10% more bolt reach. **Fast reset · 8 Parts** reduces the shot interval to 0.21 seconds. |
+| Lane Fence Zapper | Locked until Daisy buys the Field adapter and starts a new run. | **Field adapter · 4 Parts** enables a bolt dealing 3 damage every 0.90 seconds with 100 units of reach. **Long lead · 6 Parts** extends reach to 115. **Rewound coil · 8 Parts** raises damage to 4. |
 
-The field adapter should let Daisy rescue a runner with 3 HP left. At full health that same runner needs four hits over 2.7 seconds from the first hit, enough time for other sheep to pass. Check the fully researched weapon against a pack as well. In the relay, verify that extra reach still leaves Daisy a reason to move when a pursuer closes in. Show the active weapon and its ready state in each world. When field fire is locked, the first fire input gives a short hint naming the Field adapter.
+On a new run with only the Field adapter, a single shot can stop a runner with 3 HP left. A full-health runner takes four hits, about 2.7 seconds from the first hit. With Rewound coil, three hits suffice. When lane fire is locked, the first attempt to shoot gives a hint about the Field adapter.
 
 ## What the barn sells
 
-Place the **Upgrade Table** in the home barn reached from New Game or Load Game, within walking distance of the difficulty signs. Approach and press **E**, or click the table. Offer a Daisy page and a page for each tower. Each purchase shows its Parts price, prerequisites, and the value or firing behavior it changes. Buying research spends banked Parts immediately and carries across difficulties. A new departure takes the current research into the field. Resuming a parked run uses the equipment it started with.
+Enter the home barn through **New Game** or **Load Game**. Click the **Upgrade Table** or press **E** beside it. Choose Daisy or a tower to see prices, prerequisites and effects. Purchases spend banked Parts immediately and carry across difficulties. They apply to the next new run. A resumed run keeps its original equipment.
 
-Each tower page offers three distinct purchases. A **blueprint** adds a model to the build menu. **Field tier research** teaches Daisy how to upgrade an individual tower with Scrap. A **base improvement** applies to every tier of that model from the start of a run. Owning the blueprint opens both research paths. Tier III requires Tier II. Each base improvement can be bought once, in either order, independently of tier research.
+Each tower page has five entries. Its **blueprint** unlocks the model. **Tier II** and **Tier III** unlock individual field upgrades, in order. **Longer reach** and **Extra damage** apply to every tier and can be bought in either order once the blueprint is known.
 
 | Tower | Blueprint | Tier II / III research | Base improvements |
 |---|---|---|---|
@@ -44,28 +44,28 @@ Each tower page offers three distinct purchases. A **blueprint** adds a model to
 | Bale Lobber | 6 Parts | 6 / 10 Parts | +5 range for 4 Parts. +1 damage per impact for 7 Parts. |
 | Fence Coil | 6 Parts | 6 / 10 Parts | +5 initial targeting range for 4 Parts. +1 damage per sheep struck for 7 Parts. |
 
-For example, the current Seed Spitter has 145 range and deals 3 damage. Buying the damage improvement changes a fresh Tier I Spitter from four hits to three against a runner. Buying Tier II research instead gives Daisy the option to spend Scrap for a burst on a particularly busy road. Show these outcomes at the table alongside a firing preview so the choice is legible before purchase.
+A Tier I Seed Spitter has 145 range and deals 3 damage per kernel. Extra damage brings the hit count against a full-health runner down from four to three. Tier II research lets Daisy spend Scrap on a two-kernel burst at a particular tower. The table previews the firing pattern, damage and range.
 
 ## What Daisy builds in the field
 
-Every placement starts at Tier I. Press **B** on open powered ground to build. Within reach of a placed tower, **B** opens its field upgrade panel and highlights the selected tower. Include **Build nearby** to keep tight placements possible. Preview the proposed tier, firing pattern, range, and Scrap price before confirmation. If the tier is research-locked, name the required table purchase. Field build and upgrade panels pause the simulation.
+Press **B** on powered ground to build a Tier I tower. Near a tower, **B** opens its upgrade panel instead. Check the next tier’s firing pattern, range, price and research requirements, or choose **Build nearby** to place a separate tower at Daisy’s feet. Both panels pause the field.
 
 | Tower and Scrap price to build | Tier I appearance and attack | Tier II field upgrade | Tier III field upgrade |
 |---|---|---|---|
 | Seed Spitter · 30 | A single chute snaps forward for each kernel. | **25 Scrap.** Twin chutes alternate a two-kernel burst. Each kernel can acquire the leading sheep. | **40 Scrap.** A side-mounted flywheel visibly spins up during sustained fire and shortens the delay between bursts. It coasts down when targets leave. |
-| Bale Lobber · 45 | A wooden throwing arm lobs one bale at a marked patch of road. | **35 Scrap.** A counterweight and a wider sling throw a bound bale. Its binding bursts on impact, widening the splash circle. | **50 Scrap.** A forked cradle drops two smaller bales on adjacent patches along the target’s road. Mark both impacts during flight. Tune overlapping damage against a lone Breaker. |
-| Fence Coil · 50 | A single mast sends a slowing arc through up to three nearby sheep. | **35 Scrap.** A second insulator mast allows the arc to reach a fourth sheep. Both masts flash as the chain fires. | **50 Scrap.** A broad copper winding links the masts. Its discharge extends the slow on sheep reached by the chain, with a visible spark that lasts for the slow’s duration. |
+| Bale Lobber · 45 | A bale lands after 0.7 seconds for 11 damage in a radius of 40. | **35 Scrap.** A bound bale widens the radius to 55. | **50 Scrap.** Twin bales land on adjacent patches. Each deals 8 damage in a radius of 40. An enemy in the overlap can take both hits. |
+| Fence Coil · 50 | An arc hits up to three sheep and slows them for 1.1 seconds. | **35 Scrap.** Twin masts chain through up to four sheep. | **50 Scrap.** Copper windings extend the slow to 1.7 seconds. |
 
 Researching Seed Spitter III and Bale Lobber II lets Daisy upgrade a Spitter twice and a Lobber once. Each purchase affects only the selected tower. It keeps its position, current HP, and firing cooldown. A wreck loses its field upgrades. A replacement begins at Tier I and benefits from that run’s research. The barn wall and second silo head stay on the field barn’s Scrap menu.
 
-At normal camera scale, players should be able to pick out tiers from the silhouette with the game paused, then recognize the new behavior with sound muted. Use the same tower art, firing animation, and range calculation in the table preview, field panel, and battlefield. Keep footprints stable so a larger flywheel or sling fits a site the player already chose.
+The Upgrade Table and field upgrade panel use the same tower artwork and attack logic as the battlefield. The build preview highlights the sections of road within range.
 
 ## Save and result behavior
 
-- Store banked Parts and research with the player profile alongside difficulty unlocks. Store carried Parts, lane ownership, research at departure, and each placed tower’s tier in the run checkpoint.
-- Commit the Scrap charge, relay ownership, and Parts payout together. Opening an unfinished relay or restoring its entry checkpoint awards nothing. On victory or farm defeat, write the bank deposit and the run’s finished state together so reopening the result cannot pay twice.
-- The result screen shows Parts carried, Parts brought home, Parts lost, and the new bank balance. Give the player a direct route to the home barn.
-- For a pre-progression save, preserve difficulty unlocks and best times. Let an existing active run finish with its original firing rules, build roster, and placed towers. Start its Parts counter at zero and award Parts on future captures. The next new run starts with the progression rules. Keep the game’s existing session-only fallback when browser storage is unavailable.
+- The profile stores banked Parts and research. The checkpoint stores carried Parts, lane ownership, research at departure and each placed tower’s tier. Difficulty unlocks and personal bests persist separately.
+- A successful relay saves the Scrap charge, relay ownership and Parts reward together. Starting an attempt earns nothing. Victory and defeat save the bank deposit and finished run together so reloading cannot pay twice.
+- The result screen lists Parts carried, banked and lost, plus the new bank balance. **Visit Upgrade Table** opens research directly.
+- Checkpoints from versions 1–3 keep the original firing rules and all three blueprints for that run. Existing towers resume at Tier I and carried Parts start at zero. Further captures earn Parts. The next new run uses the current research system.
 
 ## Playtest and acceptance checks
 

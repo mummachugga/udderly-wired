@@ -22,15 +22,17 @@ Each field tower starts at Tier I. Research tiers at home, then press **B** near
 
 | Sheep | Target and tell | On reaching the farm |
 |---|---|---|
-| Runner | Lowers its head and sprints down the lane, passing towers. | Rams, staggers back, then charges the same spot again. Each impact damages the structure and costs the runner HP. The OCD keeps issuing the order until the runner dies. |
-| Flockling | Travels in a tight bunch. Each small sheep follows the road independently. | For the first playtest, use the runner attack with a lighter impact per sheep. |
-| Breaker Ram | Its antenna turns toward a destructible tower within melee reach. It stops, winds up, then hits until the tower falls. It resumes its march when the target disappears. | Repeatedly batters the wall and then the barn. Its reinforced head takes zero impact damage. Daisy and the defenses can still kill it. |
+| Runner | Runs past towers with 12 HP. | Deals 4 damage, takes 4 recoil damage and backs up before charging again. |
+| Flockling | Travels with a group but follows its road independently. Starts with 8 HP. | Deals 2 damage and takes 2 recoil damage per hit. |
+| Breaker Ram | Stops to hit towers within reach. Starts with 56 HP. | Deals 9 damage per hit without taking recoil. |
 
-Start with a warned runner wave on one lane. Later waves mix flocklings with breakers so a ram can occupy roadside fire while runners slip past. Show a lane arrow, enemy silhouettes and a countdown before spawns. Waves use battlefield time. Early on, stagger lanes so a player can learn to build before simultaneous threats arrive.
+The first wave sends one runner down North road after eight seconds of battlefield time. The primary road rotates each wave. A second runner joins from wave 2, and three flocklings join from wave 3. Breakers appear on even waves from wave 4 and on every fifth wave. The preview shows the countdown and enemy counts by road.
+
+An additional runner takes the next road from wave 6 on Easy and Medium, or wave 3 on Hard. During the Bellwether fight this extra runner joins every wave.
 
 Every fifth regular wave adds another runner to the ongoing reinforcement group. The milestone wave itself also fields a Breaker and two more runners. Easy sends the group along the primary road. Medium and Hard use the neighboring lane. On Hard milestone waves the flanking runners launch late enough for their leader to reach the gate alongside the Breaker if both have a clear march. Slows and roadside targets can disrupt their timing.
 
-One uncaptured frontier relay also gathers a horde. Its countdown appears beside the wave warning and above the relay, with an orange diamond on the overview. On Easy it releases four flocklings every 60 seconds if ignored. Medium uses five every 45 seconds and Hard uses six every 30 seconds. Flocklings emerge from the relay in quick succession and follow its road to the barn.
+One frontier relay at a time gathers a horde. Its countdown appears beside the wave warning and above the post. An orange diamond marks the post on the overview. Easy gathers four flocklings in 60 seconds, Medium five in 45 seconds and Hard six in 30 seconds. They emerge in quick succession and follow that road to the barn.
 
 Capturing the marked relay prevents its release. After a capture or release, the warning rotates to the next unfinished lane and starts a full countdown. Capturing a different relay leaves the current warning in place. A capture during a release cuts off further reinforcements from that post. The battlefield clock pauses during wiring and menus. Starting the Bellwether assault ends new horde countdowns.
 
@@ -41,6 +43,6 @@ Start at **100 farm HP**, shared across lanes. The barn has a modest, indestruct
 - **Barn wall, 45 Scrap.** Adds a shared pool of 40 wall HP at the barn gate. A leak spends wall HP first and any overflow on farm HP. When depleted, the wall can be rebuilt at the barn for the same price.
 - **Second silo head, 60 Scrap.** Adds an independently firing barrel to the permanent sentry. Both heads prefer distinct targets when possible. Their mount has no damageable HP and keeps firing through a broken wall or a field full of wrecks.
 
-Apply damage once per visible impact. Standing against the wall between charges costs neither side HP. For a first playtest, give a runner 12 HP and make each impact deal 4 structural damage and 4 recoil damage. Against an intact 40 HP wall, an unopposed runner gets three hits, dies on the third and leaves 28 wall HP. A runner wounded on the road gets fewer hits. Breakers can keep striking for as long as they survive.
+Damage applies once per impact. Against an intact 40 HP wall, an unopposed runner at full health gets three hits, dies on the third and leaves 28 wall HP. A wounded runner can get fewer hits. Breakers keep striking for as long as they survive.
 
-When the wall is missing or breaks, surviving sheep ram the barn on their next charge. For the first pass, runners take the same recoil against the barn. A breach leaves captured relays intact. The farm falls when its own HP reaches zero.
+After the wall breaks, surviving sheep attack the barn directly. Recoil stays the same. A breach leaves captured relays intact. The farm falls at zero HP.
