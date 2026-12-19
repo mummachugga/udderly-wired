@@ -83,12 +83,12 @@ function server(x, y, s = 1) {
   }
   g.restore();
 }
-function post(x, y, held, front, d) {
+function post(x, y, held, d) {
   rect(x - 8, y + 1, 20, 5, '#46513e55');
   rect(x - 3, y - 23, 7, 28, '#654e39');
   rect(x - 3, y - 21, 3, 23, '#b3915d');
   rect(x - 13, y - 36, 26, 20, '#38463b');
-  rect(x - 11, y - 34, 22, 16, held ? '#579077' : front ? '#a37d46' : '#636a5c');
+  rect(x - 11, y - 34, 22, 16, held ? '#579077' : '#a37d46');
   if (held) {
     rect(x - 5, y - 32, 3, 5, ivory);
     rect(x + 2, y - 32, 3, 5, ivory);
@@ -176,12 +176,106 @@ function sight(p) {
     line(x + dx * 4, y + dy * 4, x + dx * 7, y + dy * 7, '#fff1bf', 2);
   }
 }
+// Blend a few scales of seeded noise, from broad banks of mist to fine wisps.
+function fogTexture(seed, w, h) {
+  const rand = seeded(seed);
+  const texture = cacheDrawing(w, h, () => {
+    g.imageSmoothingEnabled = true;
+    for (const size of [64, 32, 16, 8, 4]) {
+      const layer = cacheDrawing(Math.ceil(w / size), Math.ceil(h / size), () => {
+        const pixels = g.createImageData(g.canvas.width, g.canvas.height);
+        for (let j = 0; j < pixels.data.length; j += 4) {
+          pixels.data[j] = rand() * 255;
+          pixels.data[j + 3] = 255;
+        }
+        g.putImageData(pixels, 0, 0);
+      });
+      g.globalAlpha = size / 64;
+      g.drawImage(layer, 0, 0, w, h);
+    }
+  });
+  return texture.getContext('2d').getImageData(0, 0, w, h).data;
+}
+// Cache only the permanent sight provided by the barn and captured relays.
+let fieldFog;
+function fogOfWar(f) {
+  const key = f.held.join('|');
+  if (fieldFog?.field === f && fieldFog.key === key) return fieldFog.canvas;
+  const w = Math.ceil(worldWidth / 2), h = Math.ceil(Math.max(H, fieldHeight(f)) / 2);
+  const texture = fieldFog?.field === f ? fieldFog.texture : fogTexture(f.seed, w, h);
+  const light = cacheDrawing(w, h, () => {
+    // Follow the same boundaries as building, including shared road segments.
+    // Leave room for towers at the edge and light the cellar on completed roads.
+    const margin = 10;
+    for (let col = 0; col < w; col++) {
+      const x = col * 2 + 1;
+      const heights = f.held.map((_, lane) => routeY(f, lane, x));
+      f.held.forEach((depth, lane) => {
+        if (depth < 5 && x > buildLimit(depth)) return;
+        const [top, bottom] = buildBand(heights, lane);
+        g.fillRect(col - margin, Math.floor(top / 2) - margin,
+          1 + margin * 2, Math.ceil((bottom - top) / 2) + margin * 2);
+      });
+    }
+  });
+  const canvas = cacheDrawing(w, h, () => {
+    g.filter = 'blur(15px)';
+    g.drawImage(light, 0, 0);
+    const pixels = g.getImageData(0, 0, w, h), data = pixels.data;
+    // Vary the soft edge with the clouds. Outside the light, stay fully opaque.
+    for (let j = 0; j < data.length; j += 4) {
+      const mist = Math.round((texture[j] - 128) / 9) * 3;
+      const alpha = clamp(1 - data[j + 3] / (105 + mist * 2), 0, 1);
+      data[j] = 36 + mist;
+      data[j + 1] = 50 + mist;
+      data[j + 2] = 57 + mist;
+      data[j + 3] = 255 * alpha * alpha * (3 - 2 * alpha);
+    }
+    g.putImageData(pixels, 0, 0);
+  });
+  fieldFog = {field: f, key, canvas, texture};
+  return canvas;
+}
+// Work at the fog's half resolution, with one extra cell for odd camera offsets.
+const fogView = document.createElement('canvas');
+fogView.width = Math.ceil(W / 2) + 1;
+fogView.height = Math.ceil(H / 2) + 1;
+const glowRadius = 112;
+const daisyGlow = cacheDrawing(glowRadius, glowRadius, () => {
+  const r = glowRadius / 2;
+  const glow = g.createRadialGradient(r, r, 0, r, r, r);
+  glow.addColorStop(0, '#ffefaa');
+  glow.addColorStop(.52, '#ffdf84');
+  glow.addColorStop(.68, '#ffd374dc');
+  glow.addColorStop(.86, '#ffcb673d');
+  glow.addColorStop(1, '#ffcb6700');
+  rect(0, 0, r * 2, r * 2, glow);
+});
+function drawFog(f, c) {
+  const ctx = fogView.getContext('2d');
+  const x = Math.floor(c.x / 2), y = Math.floor(c.y / 2);
+  const left = Math.round((f.player.x - glowRadius) / 2) - x;
+  const top = Math.round((f.player.y - glowRadius) / 2) - y;
+  // Start fresh so the trail closes behind Daisy. Tint only the mist, then
+  // cut through it without affecting ground already lit by a relay.
+  ctx.save();
+  ctx.globalCompositeOperation = 'copy';
+  ctx.drawImage(fogOfWar(f), -x, -y);
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.globalAlpha = .5;
+  ctx.drawImage(daisyGlow, left, top);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.globalAlpha = .92;
+  ctx.drawImage(daisyGlow, left, top);
+  ctx.restore();
+  g.drawImage(fogView, x * 2, y * 2, fogView.width * 2, fogView.height * 2);
+}
 let territoryOverlay;
 function buildOverlay(f, next) {
   // Cache at the scenery's two-pixel resolution. The first pass marks the reward
   // for this relay; currently powered land always takes precedence over it.
   const key = [next?.lane, ...f.held, ...f.towers.map(t => t.id)].join('|');
-  if (territoryOverlay?.field === f && territoryOverlay.key === key) return territoryOverlay.canvas;
+  if (territoryOverlay?.field === f && territoryOverlay.key === key) return territoryOverlay;
   const scale = 2, w = Math.ceil(worldWidth / scale), h = Math.ceil(fieldHeight(f) / scale);
   const cells = new Uint8Array(w * h);
   for (let col = 0; col < w; col++) {
@@ -198,14 +292,15 @@ function buildOverlay(f, next) {
       if (x <= buildLimit(depth)) mark(...buildBand(heights, lane), 1);
     });
   }
-  const canvas = cacheDrawing(w, h, () => {
+  // Only the blueprint for the next capture is visible over the fog.
+  const layer = value => cacheDrawing(w, h, () => {
     const pixels = g.createImageData(w, h);
     const poweredFill = [50, 173, 108, 52], poweredEdge = [166, 249, 160, 235];
     const nextFill = [95, 158, 207, 18], nextEdge = [173, 225, 250, 220], hatch = [165, 223, 251, 107];
     for (let col = 1; col < w - 1; col++) {
       for (let row = 1; row < h - 1; row++) {
-        const i = col * h + row, value = cells[i];
-        if (!value) continue;
+        const i = col * h + row;
+        if (cells[i] !== value) continue;
         const edge = cells[i - 1] !== value || cells[i + 1] !== value ||
           cells[i - h] !== value || cells[i + h] !== value;
         let color = edge ? poweredEdge : poweredFill;
@@ -226,8 +321,8 @@ function buildOverlay(f, next) {
       }
     }
   });
-  territoryOverlay = {field: f, key, canvas};
-  return canvas;
+  territoryOverlay = {field: f, key, powered: layer(1), preview: next && layer(2)};
+  return territoryOverlay;
 }
 function makeDemo(model, tier, learned) {
   const f = {learned, time: 0, effects: [], bales: [], enemies: [], shots: [],
@@ -267,6 +362,25 @@ function drawDemo(f, ms) {
     g = context;
   }
 }
+function drawFrontiers(f, next, c) {
+  f.held.forEach((d, lane) => {
+    if (d === 5) return;
+    const x = postX(d + 1), y = routeY(f, lane, x);
+    post(x, y - 18, false, d + 1);
+    line(x + 3, y - 29, x - 22, y - 29, '#726b52', 3);
+    const gathering = f.horde?.lane === lane;
+    if (next?.lane !== lane && !gathering) return;
+    const name = roadName(lane) + ' ' + (d + 1) + (gathering ? ' · ' + Math.ceil(f.horde.remaining) + 's' : '');
+    g.font = 'bold 11px monospace';
+    const width = g.measureText(name).width + 12;
+    // Put the beacon's label beside it when the top HUD would cover it.
+    const beside = y - c.y < 145;
+    const labelX = beside ? x + 24 + width / 2 : x;
+    const labelY = beside ? y - 18 : y - 66;
+    rect(labelX - width / 2, labelY - 8, width, 16, '#253834');
+    label(name, labelX, labelY, 11, gathering ? '#ffba90' : '#b6e6fb');
+  });
+}
 function drawField(hud = true) {
   const f = field,
     c = camera();
@@ -278,10 +392,9 @@ function drawField(hud = true) {
   g.translate(-Math.round(c.x), -Math.round(c.y));
   g.drawImage(terrainCache, 0, 0);
   const next = hud ? closest(f.player, fieldObjects(f).filter(o => o.type === 'post'), Infinity) : null;
-  if (hud) {
-    const overlay = buildOverlay(f, next);
-    g.drawImage(overlay, 0, 0, overlay.width * 2, overlay.height * 2);
-  }
+  const overlay = hud && buildOverlay(f, next);
+  const drawLayer = layer => g.drawImage(layer, 0, 0, layer.width * 2, layer.height * 2);
+  if (overlay) drawLayer(overlay.powered);
   for (let lane = 0; lane < f.held.length; lane++) {
     const d = f.held[lane], frontier = postX(d);
     const cable = roads(f)[lane].filter(([x]) => x < frontier)
@@ -289,19 +402,10 @@ function drawField(hud = true) {
       .map(([x, y]) => [x, y - 33]);
     farmRoad(cable, 3, '#495d42');
     farmRoad(cable, 1, '#dcb969');
-    for (let j = 1; j <= 5; j++) {
+    for (let j = 1; j <= d; j++) {
       const px = postX(j), y = routeY(f, lane, px);
-      post(px, y - 18, j <= d, j === d + 1, j);
-      const gathering = f.horde?.lane === lane && j === d + 1;
-      if ((next?.lane === lane || gathering) && j === d + 1) {
-        const name = roadName(lane) + ' ' + j + (gathering ? ' · ' + Math.ceil(f.horde.remaining) + 's' : '');
-        g.font = 'bold 11px monospace';
-        const width = g.measureText(name).width + 12;
-        rect(px - width / 2, y - 74, width, 16, '#253834');
-        label(name, px, y - 66, 11, gathering ? '#ffba90' : '#b6e6fb');
-      }
-      const end = j <= d ? px + 1 : px - 22;
-      line(px + 3, y - 29, end, y - (j <= d ? 47 : 29), j <= d ? '#cbaa73' : '#726b52', 3);
+      post(px, y - 18, true, j);
+      line(px + 3, y - 29, px + 1, y - 47, '#cbaa73', 3);
     }
     if (c.x + W > 1480) {
       const scanX = 1550 + (Math.sin(f.time * .9 + lane) * .5 + .5) * 260;
@@ -320,12 +424,11 @@ function drawField(hud = true) {
   rect(78, gate - 30, 14, 3, '#bdc7ad');
   if (f.heads === 2) rect(78, gate - 25, 14, 3, '#bdc7ad');
   drawDefenses(f);
-  cow(f.player, f.player.ax);
-  if (zapper(f, false)) sight(f.player);
-  if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
+  let preview;
   if (panel?.site) {
     const p = panel.site, model = panel.tower?.model ?? panel.rows[panel.sel].model;
     const tier = panel.target || 1, spec = towerSpec(f.learned, model, tier);
+    preview = {...p, model, tier, cd: 0, hp: p.hp ?? spec.hp, range: spec.range};
     g.save();
     g.beginPath();
     g.arc(p.x, p.y, spec.range, 0, Math.PI * 2);
@@ -334,9 +437,17 @@ function drawField(hud = true) {
     g.clip();
     for (const path of roads(f)) farmRoad(path, 3, '#f7d56e');
     g.restore();
-    ring(p.x, p.y, spec.range, '#f2d27a', 2);
-    ring(p.x, p.y, 21, '#fff7b9', 2);
-    towerDraw({...p, model, tier, cd: 0, hp: p.hp ?? spec.hp});
+  }
+  drawFog(f, c);
+  if (overlay?.preview) drawLayer(overlay.preview);
+  drawFrontiers(f, next, c);
+  cow(f.player, f.player.ax);
+  if (zapper(f, false)) sight(f.player);
+  if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
+  if (preview) {
+    ring(preview.x, preview.y, preview.range, '#f2d27a', 2);
+    ring(preview.x, preview.y, 21, '#fff7b9', 2);
+    towerDraw(preview);
   }
   g.restore();
   if (hud) {

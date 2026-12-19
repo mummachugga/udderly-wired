@@ -18,7 +18,9 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 Visit the **Upgrade Table** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
 
-The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range preview shows whether it can hit sheep on both.
+**Watch the minimap for sheep in the fog.** Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
+
+The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range circle shows how far it can fire, and yellow highlights mark visible roads in range.
 
 Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
 

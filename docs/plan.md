@@ -15,6 +15,7 @@ The central playtest is whether Daisy can leave a working defense, rewire a rela
 
 ## Playtest questions
 
+- Can players track a hidden sheep on the minimap, see it enter Daisy's glow and watch it disappear as she moves away? Check that fog returns after leaving a failed relay and stays clear around a captured relay, including after resuming a checkpoint.
 - Before entering a relay, can players identify which road is safest to leave and explain the approaching threat?
 - With sound muted, can players tell which cable is winning and how shooting a guard changes the contest?
 - At the last relay, does the challenge come from choosing a route, avoiding guards or aiming while moving? Compare standing shots with moving shots before changing enemy speed.

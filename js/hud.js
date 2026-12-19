@@ -49,7 +49,7 @@ function updateChrome() {
     else if (o) guide = 'E · ' + promptFor(o);
     else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
     else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';
-    else guide = placementIssue(f, f.player) || 'B · Build a turret here. Follow a road east to rewire its next relay.';
+    else guide = placementIssue(f, f.player) || 'B · Build here. Rewire relays to the east to clear fog. Track sheep on the minimap.';
   } else if (mode === 'arena') {
     tag = 'Wiring guide';
     const a = arena,
