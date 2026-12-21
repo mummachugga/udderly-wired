@@ -196,6 +196,7 @@ function fogTexture(seed, w, h) {
   });
   return texture.getContext('2d').getImageData(0, 0, w, h).data;
 }
+const fogOpacity = [.6, .8, 1]; // Easy, Medium, Hard
 // Cache only the permanent sight provided by the barn and captured relays.
 let fieldFog;
 function fogOfWar(f) {
@@ -222,14 +223,15 @@ function fogOfWar(f) {
     g.filter = 'blur(15px)';
     g.drawImage(light, 0, 0);
     const pixels = g.getImageData(0, 0, w, h), data = pixels.data;
-    // Vary the soft edge with the clouds. Outside the light, stay fully opaque.
+    // Vary the soft edge with the clouds up to the difficulty's maximum opacity.
+    const maxAlpha = 255 * fogOpacity[f.diff];
     for (let j = 0; j < data.length; j += 4) {
       const mist = Math.round((texture[j] - 128) / 9) * 3;
       const alpha = clamp(1 - data[j + 3] / (105 + mist * 2), 0, 1);
       data[j] = 36 + mist;
       data[j + 1] = 50 + mist;
       data[j + 2] = 57 + mist;
-      data[j + 3] = 255 * alpha * alpha * (3 - 2 * alpha);
+      data[j + 3] = maxAlpha * alpha * alpha * (3 - 2 * alpha);
     }
     g.putImageData(pixels, 0, 0);
   });

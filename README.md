@@ -18,7 +18,7 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 Visit the **Upgrade Table** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
 
-**Watch the minimap for sheep in the fog.** Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
+**Watch the minimap for sheep in the fog.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 
 The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range circle shows how far it can fire, and yellow highlights mark visible roads in range.
 
