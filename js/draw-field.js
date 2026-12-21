@@ -371,14 +371,22 @@ function drawFrontiers(f, next, c) {
     const gathering = f.horde?.lane === lane;
     if (next?.lane !== lane && !gathering) return;
     const name = roadName(lane) + ' ' + (d + 1) + (gathering ? ' · ' + Math.ceil(f.horde.remaining) + 's' : '');
-    g.font = 'bold 11px monospace';
+    const size = touchUI ? 16 : 11;
+    g.font = 'bold ' + size + 'px monospace';
     const width = g.measureText(name).width + 12;
     // Put the beacon's label beside it when the top HUD would cover it.
-    const beside = y - c.y < 145;
-    const labelX = beside ? x + 24 + width / 2 : x;
-    const labelY = beside ? y - 18 : y - 66;
-    rect(labelX - width / 2, labelY - 8, width, 16, '#253834');
-    label(name, labelX, labelY, 11, gathering ? '#ffba90' : '#b6e6fb');
+    const beside = y - c.y < (touchUI ? 84 : 145);
+    let labelX = beside ? x + 24 + width / 2 : x;
+    let labelY = beside ? y - 18 : y - 66;
+    if (touchUI) {
+      if (x < c.x || x > c.x + canvas.width || y - 18 < c.y) return;
+      const margin = width / 2 + 4;
+      if (beside && labelX + margin > c.x + canvas.width) labelX = x - 24 - width / 2;
+      labelX = clamp(labelX, c.x + margin, c.x + canvas.width - margin);
+      labelY = Math.max(c.y + 13, labelY);
+    }
+    rect(labelX - width / 2, labelY - (size + 5) / 2, width, size + 5, '#253834');
+    label(name, labelX, labelY, size, gathering ? '#ffba90' : '#b6e6fb');
   });
 }
 function drawField(hud = true) {
@@ -451,6 +459,14 @@ function drawField(hud = true) {
   }
   g.restore();
   if (hud) {
+    if (touchUI) {
+      g.save();
+      g.translate(0, canvas.height - H);
+      rect(0, H - overviewHeight, canvas.width, overviewHeight, '#19211c');
+      drawOverview(f, wavePlan(f), canvas.width);
+      g.restore();
+      return;
+    }
     const o = fieldObject(), tower = nearbyTower(f);
     const prompt = o ? 'E · ' + promptFor(o) : tower ? 'B · ' + towers[tower.model].name + ' ' + tierNames[tower.tier - 1] : '';
     if (f.stun > 0) plaque('STUN · ' + f.stun.toFixed(1) + ' s', f.player.x - c.x, f.player.y - c.y + 23, '#ffd283');
@@ -473,6 +489,13 @@ function drawDefenses(f) {
   for (const e of f.effects) {
     if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);else line(e.x, e.y - 8, e.tx, e.ty - 5, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
   }
+}
+function waveRoster(plan, lane) {
+  const counts = new Map();
+  for (const s of plan) {
+    if (s.lane === lane) counts.set(s.kind, (counts.get(s.kind) || 0) + (s.count ?? 1));
+  }
+  return [...counts].map(([kind, n]) => n + ' ' + kind + (n === 1 ? '' : 's')).join(', ');
 }
 function fieldHUD(f, next) {
   const plan = wavePlan(f),
@@ -503,12 +526,10 @@ function fieldHUD(f, next) {
   label(title, W - 319, 23, 12, assault ? '#ffd08e' : ivory, 'left');
   label(Math.ceil(Math.max(0, f.nextWave)) + 's', W - 22, 23, 12, ivory, 'right');
   lanes.forEach((lane, i) => {
-    const group = plan.filter(s => s.lane === lane), counts = new Map();
-    for (const s of group) counts.set(s.kind, (counts.get(s.kind) || 0) + (s.count ?? 1));
-    const roster = [...counts].map(([kind, n]) => n + ' ' + kind + (n === 1 ? '' : 's')).join(', ');
+    const first = plan.find(s => s.lane === lane);
     const y = 46 + i * 23;
-    sheep({kind: group[0].kind, x: W - 313, y: y + 4}, 0);
-    label(roadName(lane) + ' · ' + roster, W - 294, y, 10, '#d5dfbd', 'left');
+    sheep({kind: first.kind, x: W - 313, y: y + 4}, 0);
+    label(roadName(lane) + ' · ' + waveRoster(plan, lane), W - 294, y, 10, '#d5dfbd', 'left');
   });
   if (f.horde) {
     const {lane, remaining} = f.horde, depth = f.held[lane] + 1;
@@ -517,13 +538,16 @@ function fieldHUD(f, next) {
     label('Horde · ' + roadName(lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', W - 319, top + 12, 12, '#ffceab', 'left');
     label(Math.ceil(remaining) + 's', W - 22, top + 12, 12, remaining <= 10 ? '#ff9b79' : ivory, 'right');
   }
-  const left = 96,
-    right = W - 105,
+  drawOverview(f, plan, W);
+}
+function drawOverview(f, plan, viewWidth) {
+  const left = touchUI ? 70 : 96,
+    right = viewWidth - (touchUI ? 92 : 105),
     width = right - left;
-  rect(10, H - 45, W - 20, 37, '#253128f5');
-  label('BARN', 45, H - 27, 11, ivory);
-  label('CELLAR', W - 60, H - 32, 10, ivory);
-  label(done(f) + '/' + needed(f) + ' lanes', W - 60, H - 18, 10, '#edc975');
+  rect(10, H - 45, viewWidth - 20, 37, '#253128f5');
+  label('BARN', touchUI ? 37 : 45, H - 27, touchUI ? 15 : 11, ivory);
+  label('CELLAR', viewWidth - 55, H - 32, touchUI ? 13 : 10, ivory);
+  label(done(f) + '/' + needed(f) + ' lanes', viewWidth - 55, H - 18, touchUI ? 13 : 10, '#edc975');
   const mapX = x => left + width * (x - gateX) / (worldWidth - gateX);
   const mapY = y => H - 38 + (y - roadY(0)) * 24 / (roadY(f.diff + 1) - roadY(0));
   f.held.forEach((d, i) => {

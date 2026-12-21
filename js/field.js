@@ -61,9 +61,11 @@ const done = f => f.held.filter(d => d === 5).length,
   needed = f => f.diff + 1;
 
 function camera() {
+  const width = mode === 'field' ? canvas.width : W;
+  const height = touchUI && mode === 'field' ? canvas.height - overviewHeight : H;
   return {
-    x: clamp(field.player.x - W / 2, 0, worldWidth - W),
-    y: clamp(field.player.y - H / 2, 0, Math.max(0, fieldHeight(field) - H))
+    x: clamp(field.player.x - width / 2, 0, worldWidth - width),
+    y: clamp(field.player.y - height / 2, 0, Math.max(0, fieldHeight(field) - height))
   };
 }
 

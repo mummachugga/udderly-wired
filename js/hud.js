@@ -62,6 +62,7 @@ function updateChrome() {
     tag = 'Field report';
     guide = field.finished === 'victory' ? 'Server link disconnected.' : 'The farm has fallen.';
   }
+  if (touchUI) guide = touchGuide(guide);
   if (panel?.type === 'Build turret') {
     const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
     guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';

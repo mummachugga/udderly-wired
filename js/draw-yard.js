@@ -209,7 +209,7 @@ function drawYard() {
     label('DAISY', yard.x, yard.y + 20, 10, '#3c492f');
   }
   const gate = closest(yard, gates, 47);
-  if (gate) plaque('E · ' + gate.name, yard.x, yard.y + 24);
+  if (gate && !touchUI) plaque('E · ' + gate.name, yard.x, yard.y + 24);
   drawExitSign();
   if (fade) rect(0, 0, W, H, 'rgba(18,25,22,' + Math.min(1, fade / .65) + ')');
 }
@@ -270,7 +270,7 @@ function drawHomeBase() {
   if (yard.y >= barnStations[0].y) drawDaisy();
   drawBarnFence(barnArt);
   const stop = barnStop();
-  if (stop) {
+  if (stop && !touchUI) {
     let prompt;
     if (stop === barnDoor) prompt = 'E · Return to yard';
     else if (stop === resumeSign) prompt = 'E · Resume checkpoint';

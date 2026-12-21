@@ -16,7 +16,7 @@ let mode = 'opening',
   arena = null,
   acc = 0,
   last = 0,
-  mouseFire = false,
+  firePointer = null,
   aimInput = 'keys',
   pointer = null;
 let yard = {
@@ -60,7 +60,7 @@ let chromeMode = '',
 function clearInputs() {
   for (const k of keys) blocked.add(k);
   keys.clear();
-  mouseFire = false;
+  resetTouch();
   acc = 0;
   last = 0;
 }

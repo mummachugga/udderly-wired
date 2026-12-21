@@ -15,8 +15,10 @@ function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
     x += +keys.has('ArrowRight') - +keys.has('ArrowLeft');
     y += +keys.has('ArrowDown') - +keys.has('ArrowUp');
   }
-  const n = Math.hypot(x, y);
-  if (n) {
+  x += moveStick.x;
+  y += moveStick.y;
+  const n = Math.max(1, Math.hypot(x, y));
+  if (x || y) {
     p.x = clamp(p.x + x / n * speed * dt, x1, x2);
     p.y = clamp(p.y + y / n * speed * dt, y1, y2);
   }
@@ -24,7 +26,10 @@ function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
 
 function aim(p) {
   let dx, dy;
-  if (aimInput === 'mouse' && pointer) {
+  if (aimInput === 'stick') {
+    dx = fireStick.x;
+    dy = fireStick.y;
+  } else if (aimInput === 'mouse' && pointer) {
     const offset = mode === 'field' ? camera() : {
       x: -box.x,
       y: -box.y
@@ -46,7 +51,7 @@ function fire(state) {
   if (p.cd > 0 || state === field && field.stun > 0) return;
   const weapon = zapper(field, state === arena);
   if (!weapon) {
-    if (!field.fireHint) say('Lane fire needs the Field adapter at the home barn. Press B to build.');
+    if (!field.fireHint) say('Lane fire needs the Field adapter at the home barn. ' + (touchUI ? 'Tap Build to place a turret.' : 'Press B to build.'));
     field.fireHint = true;
     return;
   }
@@ -64,7 +69,7 @@ function fire(state) {
 function aimAndFire(state, dt) {
   state.player.cd = Math.max(0, state.player.cd - dt);
   aim(state.player);
-  if (keys.has('Space') || mouseFire && (mode === 'field' || inArena(pointer))) fire(state);
+  if (keys.has('Space') || fireStick.id !== null || firePointer !== null && (mode === 'field' || inArena(pointer))) fire(state);
 }
 function bolts(state, targets, dt, onHit) {
   state.shots = state.shots.filter(s => {

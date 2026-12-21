@@ -113,16 +113,17 @@ window.addEventListener('keyup', e => {
 function pointerAt(e) {
   const b = canvas.getBoundingClientRect();
   return {
-    x: (e.clientX - b.left) * W / b.width,
-    y: (e.clientY - b.top) * H / b.height
+    x: (e.clientX - b.left) * canvas.width / b.width + viewOrigin.x,
+    y: (e.clientY - b.top) * canvas.height / b.height + viewOrigin.y
   };
 }
 canvas.addEventListener('pointermove', e => {
+  if (fireStick.id !== null || (firePointer !== null || e.pointerType === 'touch') && e.pointerId !== firePointer) return;
   pointer = pointerAt(e);
   if (!panel && (mode === 'field' || mode === 'arena') && e.pointerType !== 'touch') aimInput = 'mouse';
 });
 canvas.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || panel) return;
+  if (e.button !== 0 || panel || firePointer !== null || fireStick.id !== null) return;
   audioStart();
   document.activeElement?.blur?.();
   pointer = pointerAt(e);
@@ -156,15 +157,15 @@ canvas.addEventListener('pointerdown', e => {
     };
     return;
   }
-  if (mode === 'field' || mode === 'arena' && inArena(pointer)) {
+  if (mode === 'field' && (!touchUI || pointer.y < canvas.height - overviewHeight) || mode === 'arena' && inArena(pointer)) {
     aimInput = 'mouse';
-    mouseFire = true;
+    firePointer = e.pointerId;
     canvas.setPointerCapture?.(e.pointerId);
     fire(mode === 'field' ? field : arena);
   }
 });
-for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) window.addEventListener(event, () => {
-  mouseFire = false;
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(event, e => {
+  if (firePointer === e.pointerId) firePointer = null;
 });
 function focusLost() {
   openingLastFrame = null;

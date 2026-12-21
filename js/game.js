@@ -46,7 +46,7 @@ function draw() {
     if (mode === 'title') {
       rect(0, 0, W, H, '#172218df');
       label('Udderly Wired', W / 2, H / 2 - 20, 42, ivory, 'center', 'Georgia');
-      label('Press Enter to return to the yard', W / 2, H / 2 + 28, 15, '#d8cb9e');
+      label(touchUI ? 'Tap to return to the yard' : 'Press Enter to return to the yard', W / 2, H / 2 + 28, 15, '#d8cb9e');
     }
   } else if (mode === 'barn') drawHomeBase();
   else if (mode === 'arena') drawArena();else drawField();

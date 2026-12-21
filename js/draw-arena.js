@@ -5,8 +5,8 @@ function cable(a, b, t, color) {
   line(a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, color, 3);
 }
 function drawArena() {
-  drawField();
-  rect(0, 0, W, H, '#1019129c');
+  if (!touchUI) drawField();
+  rect(0, 0, W, H, touchUI ? '#19211c' : '#1019129c');
   const a = arena;
   rect(box.x - 5, box.y - 6, box.w + 10, box.h + 11, '#222d24');
   rect(box.x - 2, box.y - 2, box.w + 4, box.h + 4, '#bdba8c');
@@ -71,10 +71,10 @@ function drawArena() {
       rect(x + side * 18, y - 16, 2, 23, '#f9d278');
       rect(x + (side < 0 ? -18 : 14), y - 16, 6, 2, '#f9d278');
     }
-    label(i === 0 ? 'REEL' : String(i), x, y + 15, 10, '#f2e9c4');
+    label(i === 0 ? 'REEL' : String(i), x, y + 15, touchUI ? 16 : 10, '#f2e9c4');
     if (n.triggered && !n.powered) {
       const count = a.guards.filter(e => e.node === i).length;
-      label(count + ' guards', x, y + 29, 10, '#ffe1ad');
+      label(count + (count === 1 ? ' guard' : ' guards'), x, y + 30, touchUI ? 14 : 10, '#ffe1ad');
     }
   });
   for (const e of a.guards) {
@@ -86,8 +86,9 @@ function drawArena() {
   cow(a.player, a.player.ax, 1, a.grace > 0 && Math.floor(a.grace * 10) % 2 === 1);
   sight(a.player);
   const use = usableNode(a);
-  if (use >= 0) plaque(a.reel < 0 ? 'E · Take plug' : 'E · Release', clamp(a.player.x, 59, box.w - 60), clamp(a.player.y + 33, 34, box.h - 18));
+  if (!touchUI && use >= 0) plaque(a.reel < 0 ? 'E · Take plug' : 'E · Release', clamp(a.player.x, 59, box.w - 60), clamp(a.player.y + 33, 34, box.h - 18));
   g.restore();
+  if (touchUI) return;
   const active = a.leads.find(c => c.phase !== 'retract'),
     cStatus = a.reel >= 0 ? 'CARRYING' : active?.phase === 'contest' ? 'CONTESTED' : active ? 'CONNECTING' : a.leads.length ? 'REELING IN' : 'READY';
   plaque(roadName(a.lane).toUpperCase() + ' / ' + depths[a.depth - 1].toUpperCase() + '   ' + ('●'.repeat(a.hits) + '○'.repeat(3 - a.hits)) + '   ' + (a.nodes.filter(n => n.powered).length - 1) + '/' + (a.nodes.length - 1) + '   ' + cStatus, W / 2, box.y - 15);

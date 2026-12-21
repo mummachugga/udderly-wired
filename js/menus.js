@@ -2,6 +2,7 @@
 
 function showPanel(type, title, body, rows, back = null, opts = {}) {
   clearInputs();
+  if (panel?.title !== title) $('overlay').querySelector('.modal').scrollTop = 0;
   panel = {
     type,
     title,
@@ -21,11 +22,22 @@ function paintPanel() {
   $('overlay').hidden = !p;
   if (!p) return;
   $('overlay').classList.toggle('build', !!p.site);
-  $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > W * .55);
+  $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > canvas.width * (touchUI ? .5 : .55));
   $('overlay').classList.toggle('research', p.page !== undefined);
+  $('overlay').classList.toggle('paused', p.type === 'Paused');
   $('panelType').textContent = p.type;
   $('panelTitle').textContent = p.title;
   $('panelText').textContent = p.body;
+  if (touchUI && p.type === 'Build turret') {
+    const spec = towerSpec(field.learned, p.rows[p.sel].model, 1);
+    $('panelText').textContent = p.rows[p.sel].reason || spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + field.scrap + ' Scrap available.';
+  }
+  $('confirm').hidden = !touchUI || (p.page === undefined && p.type !== 'Build turret');
+  if (!$('confirm').hidden) {
+    $('confirm').disabled = !!p.rows[p.sel].reason;
+    $('confirm').textContent = p.page === undefined ? 'Build' : 'Buy';
+    $('confirm').onclick = choose;
+  }
   $('choices').replaceChildren();
   p.rows.forEach((r, i) => {
     const b = document.createElement('button');
@@ -39,24 +51,28 @@ function paintPanel() {
       b.title = r.reason;
     } else side.textContent = r.note || '';
     b.append(side);
+    if (r.adjust) side.className = 'volume';
     b.onpointermove = e => {
-      if (panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
+      if (e.pointerType === 'touch' || !$('confirm').hidden || panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
       p.sel = i;
       describeResearch();
       for (const [idx, el] of [...$('choices').children].entries()) el.classList.toggle('sel', idx === i);
     };
     b.onclick = e => {
       p.sel = i;
-      if (r.adjust && side.contains(e.target)) {
+      if (!$('confirm').hidden) {
+        paintPanel();
+        updateChrome();
+      } else if (r.adjust && side.contains(e.target)) {
         const box = side.getBoundingClientRect();
         r.adjust(e.clientX < box.left + box.width / 2 ? -1 : 1);
-      } else choose();
+      } else if (!touchUI || !r.adjust) choose();
     };
     $('choices').append(b);
   });
   describeResearch();
   const selected = $('choices').children[p.sel];
-  if (selected) selected.scrollIntoView({block: 'nearest'});
+  if (!touchUI && selected) selected.scrollIntoView({block: 'nearest'});
 }
 function choose() {
   const r = panel.rows[panel.sel];
@@ -106,7 +122,8 @@ function resumeCheckpoint() {
 }
 function briefing(diff) {
   const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire at the home barn’s Upgrade Table.';
-  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + ' Press B on powered ground to build a Seed Spitter. ' + hint + ' Relays start at 25 Scrap and earn Parts. Capture the marked relay to stop a horde. Rewire all five relays on ' + needed({
+  const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
+  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' Relays start at 25 Scrap and earn Parts. Capture the marked relay to stop a horde. Rewire all five relays on ' + needed({
     diff
   }) + ' ' + (diff === 0 ? 'lane' : 'lanes') + ' to unlock the cellar lever.', [{
     label: 'Enter the field',
@@ -204,7 +221,7 @@ function settingsPanel(sel = 0) {
     settingsPanel(key === 'effects' ? 0 : 1);
     if (key === 'effects') sfx('lock');
   };
-  showPanel('Yard settings', 'Sound settings', 'Use ← and → to adjust volume. Enter confirms. Esc returns to the gate.', [...['effects', 'music'].map((key, i) => ({
+  showPanel('Yard settings', 'Sound settings', touchUI ? 'Tap the arrows to adjust volume.' : 'Use ← and → to adjust volume. Enter confirms. Esc returns to the gate.', [...['effects', 'music'].map((key, i) => ({
     label: i ? 'Music volume' : 'Effects volume',
     note: '◀  ' + settings[key] * 10 + '%  ▶',
     run: closePanel,
@@ -228,8 +245,14 @@ function settingsPanel(sel = 0) {
 function pauseGame() {
   const relay = mode === 'arena';
   const note = relay ? 'Discard attempt' : 'Save checkpoint';
-  const message = relay ? 'Leaving for home or the yard discards this wiring attempt. Resume from the home barn at the relay entrance.' :
+  let message = relay ? 'Leaving for home or the yard discards this wiring attempt. Resume from the home barn at the relay entrance.' :
     'Returning home or to the yard saves the battlefield. Use the Resume sign in the home barn to continue here.';
+  if (touchUI && !relay) {
+    const plan = wavePlan(field);
+    const lanes = [...new Set(plan.map(p => p.lane))];
+    const roster = lanes.map(lane => roadName(lane) + ' · ' + waveRoster(plan, lane));
+    message = 'Wave ' + field.wave + ' · ' + levels[field.diff] + '\n' + roster.join('\n');
+  }
   showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{
     label: 'Resume',
     run: closePanel

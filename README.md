@@ -4,7 +4,7 @@ After Farmer Gerald dies, his cellar computer takes control of the sheep at Rigg
 
 ## Getting started
 
-Open [index.html](index.html) in a desktop browser to play offline. Keep the [js](js/), [assets](assets/) and [music](music/) folders beside it when copying the game or publishing to GitHub Pages. Click or press a key on the title screen to start the 10-second opening. The Rigg-Li Hatchery logo appears first, followed by two random puns and “UDDER CHAOS IMMINENT.”
+Open the published game in a phone browser, or open [index.html](index.html) on a desktop to play offline. Keep the [js](js/), [assets](assets/) and [music](music/) folders beside it when copying the game or publishing to GitHub Pages. Tap, click or press a key on the title screen to start the 10-second opening. The Rigg-Li Hatchery logo appears first, followed by two random puns and “UDDER CHAOS IMMINENT.”
 
 Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to a difficulty sign and press **E**, or click the sign. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 
@@ -33,6 +33,18 @@ Every new run rolls a road layout. On Easy, two roads join at the barn gate. On 
 The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Approach the lever at the east end of a completed lane and press **E**. Confirm **Throw the lever** to call the Bellwether down that road. Its open vanes take full damage. Defeat it while the farm is still standing to win.
 
 ## Controls
+
+### Phone
+
+Play in portrait or landscape. Tap a sign or its matching button to walk there. Choose **New Game**, **Easy**, then **Enter the field**.
+
+- Drag **Move** with your left thumb. A short drag lets Daisy inch into position.
+- Drag **Fire** with your right thumb to aim and shoot while moving. You can also press and hold a target on the map. The zapper works inside relays from the start. Lane fire unlocks with the Field adapter.
+- Tap **Build** on powered ground, pick a turret and tap **Build** to confirm. Near a tower the button changes to **Inspect**.
+- Approach a relay and tap **Rewire**. Tap **Take plug** at a powered socket, walk to a marked socket and tap **Release**. **Reel in** cancels a carried cable. The same controls let you use the workshop and cellar lever.
+- Tap **Pause** to see the next wave, resume, or return home or to the yard. Use **Back** to leave a menu. At the Upgrade Table, tap an item to preview it and **Buy** to spend Parts.
+
+### Keyboard and mouse
 
 | Action | Controls |
 |---|---|

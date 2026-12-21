@@ -12,6 +12,7 @@ The central playtest is whether Daisy can leave a working defense, rewire a rela
 6. **Resume and research.** Leave the field, reload and resume. Check the roads, towers and carried Parts. Leave during wiring and confirm that Resume restores the field at relay entry. After banking Parts, buy the Field adapter and confirm that lane fire works on a new run.
 7. **Finish a run.** Check that the cellar unlocks after one complete lane on Easy, two on Medium and three on Hard. Defeat the Bellwether and verify the next difficulty unlock and personal best. Check a defeat with an odd number of Parts and verify that the retained half rounds up. Reload to check that the payout occurs only once.
 8. **Check the published build.** Open the game under its project URL. Verify that scripts, the logo and music load. Test mute, keyboard navigation and focus loss during both combat modes. A missing recording should leave the game playable.
+9. **Play by touch.** Try a 320 × 568 phone in both orientations. Tap through the signs, build a tower, wire a relay and shoot while moving. Lift each thumb separately and check that the other control stays active. Rotate, pause and switch apps while holding a stick. Check that Daisy stops and firing waits for fresh input. Verify that the minimap, build preview, prices, research details and menu buttons remain reachable, then resume a checkpoint without a keyboard.
 
 ## Playtest questions
 
