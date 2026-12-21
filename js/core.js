@@ -49,6 +49,7 @@ const levels = ['Easy', 'Medium', 'Hard'],
 let barnStations = [];
 const resumeSign = {name: 'Resume', x: 207, y: 268};
 const upgradeTable = {name: 'Upgrade Table', x: 718, y: 368};
+const gramophone = {name: 'Gramophone', x: W - upgradeTable.x, y: upgradeTable.y};
 const barnDoor = {x: W / 2, y: 154};
 const barnStop = () => dist(yard, barnDoor) <= 48 ? barnDoor : closest(yard, barnStations, 48);
 

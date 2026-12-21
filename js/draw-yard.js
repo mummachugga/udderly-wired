@@ -213,8 +213,38 @@ function drawYard() {
   drawExitSign();
   if (fade) rect(0, 0, W, H, 'rgba(18,25,22,' + Math.min(1, fade / .65) + ')');
 }
+function drawGramophone({x, y, name}) {
+  oval(x, y, 79, 7, '#321f16aa');
+  for (const dx of [-63, 51]) rect(x + dx, y - 14, 12, 16, '#482919');
+  rect(x - 72, y - 37, 144, 33, '#382015');
+  rect(x - 69, y - 34, 138, 27, '#97502c');
+  rect(x - 64, y - 33, 128, 25, '#572e20');
+  label(name, x, y - 20, 18, ivory, 'center', 'Georgia');
+  rect(x - 76, y - 43, 152, 8, '#502919');
+  rect(x - 74, y - 42, 148, 4, '#d28b49');
+  // Vinyl, spindle and a brass horn with a flared bell.
+  oval(x + 15, y - 44, 34, 5, '#201d22');
+  oval(x + 15, y - 45, 10, 2, '#dd7353');
+  rect(x + 14, y - 49, 2, 5, ivory);
+  g.save();
+  g.translate(x, y);
+  poly('#492619', [[-41,-84],[-9,-70],[6,-68],[6,-48],[-6,-48],[-6,-57],[-19,-57],[-35,-49]]);
+  poly('#e59a34', [[-40,-82],[-10,-68],[4,-66],[4,-49],[-4,-49],[-4,-59],[-20,-59],[-34,-51]]);
+  line(-27, -72, 1, -65, '#ffdf79', 3);
+  line(1, -65, 1, -51, '#ffcc5c', 3);
+  g.translate(-36, -67);
+  g.rotate(-.57);
+  oval(0, 0, 17, 23, '#492619');
+  oval(0, 0, 15, 21, '#ffe183');
+  oval(0, 0, 12, 18, '#bc6522');
+  oval(3, 3, 9, 13, '#88401d');
+  oval(6, 5, 5, 8, '#46241b');
+  g.restore();
+  sprite(['  ####','  #  #','  #  #','  # ##','### ##','###   '], {'#': ivory}, x + 37, y - 59, 3);
+}
 function drawStation(station) {
   const {x, y, diff, name} = station;
+  if (station === gramophone) return drawGramophone(station);
   if (station === upgradeTable) {
     oval(x, y, 83, 8, '#321f16aa');
     for (const dx of [-70, 58]) rect(x + dx, y - 30, 12, 33, '#55331f');
@@ -275,6 +305,7 @@ function drawHomeBase() {
     if (stop === barnDoor) prompt = 'E · Return to yard';
     else if (stop === resumeSign) prompt = 'E · Resume checkpoint';
     else if (stop === upgradeTable) prompt = 'E · Upgrade Table · ' + profile.parts + ' Parts';
+    else if (stop === gramophone) prompt = 'E · Music Player';
     else prompt = unlocked(stop.diff) ? 'E · Play ' + stop.name : 'Locked · Beat ' + levels[stop.diff - 1];
     plaque(prompt, yard.x, yard.y + 22);
   }

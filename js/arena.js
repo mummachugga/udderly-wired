@@ -10,42 +10,50 @@ function inArena(p) {
   return p && p.x >= box.x && p.y >= box.y && p.x <= box.x + box.w && p.y <= box.y + box.h;
 }
 
-const relayLayouts = [{
-  points: [[70, 168], [215, 168], [365, 105], [464, 222]],
-  edges: [[0, 1], [1, 2], [2, 3]],
-  guarded: [2]
-}, {
-  points: [[60, 176], [212, 176], [308, 67], [324, 267], [466, 211]],
-  edges: [[0, 1], [1, 2], [1, 3], [3, 4]],
-  guarded: [3]
-}, {
-  points: [[54, 178], [197, 175], [309, 72], [307, 265], [465, 75], [463, 255]],
-  edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5]],
-  guarded: [2, 5]
-}, {
-  points: [[55, 173], [199, 168], [280, 66], [280, 273], [422, 63], [426, 271], [506, 171]],
-  edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 6]],
-  guarded: [1, 5]
-}, {
-  points: [[53, 174], [179, 171], [257, 68], [256, 270], [394, 66], [393, 272], [491, 169], [361, 167]],
-  edges: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 6], [4, 7], [5, 7], [7, 6]],
-  guarded: [2, 3]
-}];
+const reach = 187;
+function relayLayout(seed, lane, depth) {
+  // The checkpoint's field seed reproduces each road's wiring on retries.
+  const rand = seeded(seed ^ Math.imul(lane * 5 + depth, 0x9e3779b1));
+  const between = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
+  const targets = depth + 2, columns = depth <= 2 ? 3 : 4;
+  const nodes = [{x: 64, y: between(144, 202), powered: true, guarded: false}];
+  const edges = [];
+  let previous = [0], branches = targets - columns;
+  for (let col = 1; col <= columns; col++) {
+    const split = rand() < branches / (columns - col + 1);
+    if (split) branches--;
+    const current = [];
+    for (let row = 0; row < (split ? 2 : 1); row++) {
+      // One parent in the preceding column. Preserve top/bottom order across forks.
+      const from = previous.length === 1 ? previous[0] : previous[split ? row : between(0, 1)];
+      const parent = nodes[from];
+      const jitter = columns === 3 ? 8 : 12;
+      const x = 64 + col * (columns === 3 ? 136 : 104) + between(-jitter, jitter);
+      const dy = Math.floor(Math.sqrt((reach - 4) ** 2 - (x - parent.x) ** 2));
+      const [low, high] = split ? (row ? [222, 269] : [77, 124]) :
+        branches ? [144, 202] : [77, 269];
+      const y = between(Math.max(low, parent.y - dy), Math.min(high, parent.y + dy));
+      edges.push([from, nodes.length]);
+      current.push(nodes.length);
+      nodes.push({x, y, powered: false, guarded: false, triggered: false});
+    }
+    previous = current;
+  }
+  const candidates = nodes.slice(1);
+  for (let i = 0; i < (depth < 3 ? 1 : 2); i++) {
+    const [guarded] = candidates.splice(between(0, candidates.length - 1), 1);
+    guarded.guarded = true;
+  }
+  return {nodes, edges};
+}
 function createArena(lane, depth) {
-  const layout = relayLayouts[depth - 1],
-    nodes = layout.points.map(([x, y], i) => ({
-      x,
-      y,
-      powered: i === 0,
-      guarded: layout.guarded.includes(i),
-      triggered: false
-    }));
+  const {nodes, edges} = relayLayout(field.seed, lane, depth);
   const a = {
     lane,
     depth,
     player: freshPlayer(nodes[0].x, nodes[0].y + 23),
     nodes,
-    edges: layout.edges,
+    edges,
     reel: -1,
     links: [],
     leads: [],
@@ -80,16 +88,18 @@ function newPursuer(a) {
     y: box.h - 35
   }];
   const far = corners.sort((u, v) => dist(v, a.player) - dist(u, a.player))[0];
+  const hp = a.depth >= 3 ? 12 : 8;
   a.pursuer = {
     ...far,
     kind: 'pursuer',
-    hp: 8,
+    hp,
+    max: hp,
     arrive: 1
   };
 }
-const reach = 187;
 function reachable(a, from) {
-  return a.edges.filter(e => e.includes(from)).map(([u, v]) => u === from ? v : u).filter(i => !a.nodes[i].powered && !a.leads.some(c => c.to === i && c.phase !== 'retract') && dist(a.nodes[from], a.nodes[i]) <= reach);
+  return a.edges.filter(([u]) => u === from).map(([, v]) => v)
+    .filter(i => !a.nodes[i].powered && !a.leads.some(c => c.to === i && c.phase !== 'retract') && dist(a.nodes[from], a.nodes[i]) <= reach);
 }
 function usableNode(a) {
   const ids = a.reel < 0 ? a.nodes.map((n, i) => n.powered && reachable(a, i).length ? i : -1).filter(i => i >= 0) : reachable(a, a.reel);
@@ -107,6 +117,8 @@ function enterRelay(lane) {
   aimInput = 'keys';
   switchMode('arena');
 }
+const guardSpeed = a => 175 + 20 * a.depth;
+const lungeTime = .26;
 function summonRing(a, i) {
   const n = a.nodes[i];
   if (!n.guarded || n.triggered) return;
@@ -125,10 +137,11 @@ function summonRing(a, i) {
       node: i,
       kind: 'guard',
       hp: 8,
-      arrive: 1,
+      max: 8,
+      arrive: .75,
       wind: 0,
       lunge: 0,
-      cool: 1,
+      cool: .6 - .06 * a.depth,
       dx: 0,
       dy: 0
     });
@@ -223,11 +236,11 @@ function arenaTick(dt) {
   a.guards = a.guards.filter(e => e.hp > 0);
   if (a.pursuer?.hp <= 0) {
     a.pursuer = null;
-    a.respawn = 6;
+    a.respawn = 6 - .5 * a.depth;
   }
   if (a.pursuer) {
     const e = a.pursuer;
-    if (e.arrive > 0) e.arrive -= dt;else stepTo(e, p.x, p.y, 35 + a.depth * 2, dt);
+    if (e.arrive > 0) e.arrive -= dt;else stepTo(e, p.x, p.y, 57 + a.depth * 11, dt);
   } else if ((a.respawn -= dt) <= 0) newPursuer(a);
   for (const e of a.guards) {
     if (e.arrive > 0) {
@@ -237,19 +250,20 @@ function arenaTick(dt) {
     e.cool -= dt;
     if (e.wind > 0) {
       e.wind -= dt;
-      if (e.wind <= 0) e.lunge = .22;
+      if (e.wind <= 0) e.lunge = lungeTime;
     } else if (e.lunge > 0) {
+      const step = guardSpeed(a) * Math.min(e.lunge, dt);
       e.lunge -= dt;
-      e.x = clamp(e.x + e.dx * dt * 126, 12, box.w - 12);
-      e.y = clamp(e.y + e.dy * dt * 126, 15, box.h - 12);
+      e.x = clamp(e.x + e.dx * step, 12, box.w - 12);
+      e.y = clamp(e.y + e.dy * step, 15, box.h - 12);
     } else {
-      stepTo(e, e.homeX, e.homeY, 48, dt);
+      stepTo(e, e.homeX, e.homeY, 60 + 6 * a.depth, dt);
       const d = dist(e, p);
-      if (e.cool <= 0 && d < 56) {
+      if (e.cool <= 0 && d < 66 + 5 * a.depth) {
         e.dx = (p.x - e.x) / (d || 1);
         e.dy = (p.y - e.y) / (d || 1);
-        e.wind = .45;
-        e.cool = 2.2;
+        e.wind = .48 - .03 * a.depth;
+        e.cool = 2.15 - .12 * a.depth;
       }
     }
   }

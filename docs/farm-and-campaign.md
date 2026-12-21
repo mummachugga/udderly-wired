@@ -4,7 +4,7 @@ Gerald's empty boots are still by the barn door when every sheep turns toward th
 
 ## Reading the battlefield
 
-The barn and silo stand at the west end of the farm. Sheep march west from the server stacks at the eastern end. Every new run generates roads that converge at one barn gate. Daisy can walk freely between them. The camera follows her while the overview strip tracks her position, incoming sheep, the powered section of each road and the gathering horde.
+The barn and silo stand at the west end of the farm. Regular waves march west from each road’s nearest uncaptured bonus relay. Once Daisy captures all the bonus relays on a road, its waves start at the eastern server stacks. Every new run generates roads that converge at one barn gate. Daisy can walk freely between them. The camera follows her while the overview strip tracks her position, incoming sheep, the powered section of each road and the gathering horde.
 
 | Ground moving east | What Daisy sees |
 |---|---|

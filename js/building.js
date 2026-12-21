@@ -56,7 +56,7 @@ function upgradePanel(tower) {
     'Learn ' + spec.name + ' ' + research.name + ' at the Upgrade Table.' :
     f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
   showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
-    spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
+    tower.hp + '/' + spec.hp + ' HP · ' + spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
       label: tier === 3 ? 'Fully upgraded' : 'Upgrade to Tier ' + tierNames[tier],
       note: cost ? cost + ' Scrap' : '', locked, reason,
       run: () => {

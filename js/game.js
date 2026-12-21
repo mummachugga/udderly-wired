@@ -82,7 +82,13 @@ function loop(ms) {
 readSave();
 music = new Audio();
 music.preload = 'auto';
-music.addEventListener('ended', syncMusic);
+music.addEventListener('ended', () => {
+  if (panel?.song) selectSong('');
+  else syncMusic();
+});
+music.addEventListener('error', () => {
+  if (panel?.song && music.error) selectSong('', panel.song);
+});
 audioLevels();
 updateChrome();
 requestAnimationFrame(loop);

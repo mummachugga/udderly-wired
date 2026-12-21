@@ -25,12 +25,17 @@ Each field tower starts at Tier I. Research tiers at home, then press **B** near
 | Runner | Runs past towers with 12 HP. | Deals 4 damage, takes 4 recoil damage and backs up before charging again. |
 | Flockling | Travels with a group but follows its road independently. Starts with 8 HP. | Deals 2 damage and takes 2 recoil damage per hit. |
 | Breaker Ram | Stops to hit towers within reach. Starts with 56 HP. | Deals 9 damage per hit without taking recoil. |
+| Shocker | Purple sheep with a lightning bolt. Emits expanding rings as it marches near turrets. Starts with 40 HP. | Deals 5 damage and takes 5 recoil damage per hit. |
+
+**Spread out against Shockers.** One joins the primary road on waves 3 and 5 of every five-wave cycle. When it comes within 110 pixels of a turret, it sends out a ring that expands to 145 pixels in 0.55 seconds. Each turret the ring crosses loses 8 HP once. A Shocker can pulse again after 2.25 seconds if a turret is in reach. Killing it prevents future pulses, but a ring already in flight keeps expanding. Turrets keep their remaining HP between waves. Daisy and the barn are safe from rings.
 
 The first wave sends one runner down North road after eight seconds of battlefield time. The primary road rotates each wave. A second runner joins from wave 2, and three flocklings join from wave 3. Breakers appear on even waves from wave 4 and on every fifth wave. The preview shows the countdown and enemy counts by road.
 
+Gold arrows on the overview mark the next wave’s starting points. Each sheep enters its road at the nearest uncaptured +1 Parts bonus relay, or at the far end if none remain. Capturing relay 3 pushes the start back to the far end on that road alone. This applies even to sheep waiting to join a wave in progress. Sheep already on the road keep marching.
+
 An additional runner takes the next road from wave 6 on Easy and Medium, or wave 3 on Hard. During the Bellwether fight this extra runner joins every wave.
 
-Every fifth regular wave adds another runner to the ongoing reinforcement group. The milestone wave itself also fields a Breaker and two more runners. Easy sends the group along the primary road. Medium and Hard use the neighboring lane. On Hard milestone waves the flanking runners launch late enough for their leader to reach the gate alongside the Breaker if both have a clear march. Slows and roadside targets can disrupt their timing.
+Every fifth regular wave adds another runner to the ongoing reinforcement group. The milestone wave itself also fields a Breaker and two more runners. Easy sends the group along the primary road. Medium and Hard use the neighboring lane. On Hard milestone waves, whichever has the shorter trip waits so the lead flanking runner and the Breaker reach the gate together. Capturing a bonus relay during the wave, slowing sheep or drawing the Breaker toward a tower can disrupt their timing.
 
 One frontier relay at a time gathers a horde. Its countdown appears beside the wave warning and above the post. An orange diamond marks the post on the overview. Easy gathers four flocklings in 60 seconds, Medium five in 45 seconds and Hard six in 30 seconds. They emerge in quick succession and follow that road to the barn.
 

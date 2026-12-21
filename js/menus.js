@@ -25,6 +25,7 @@ function paintPanel() {
   $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > canvas.width * (touchUI ? .5 : .55));
   $('overlay').classList.toggle('research', p.page !== undefined);
   $('overlay').classList.toggle('paused', p.type === 'Paused');
+  $('overlay').classList.toggle('gramophone', p.type === 'Gramophone');
   $('panelType').textContent = p.type;
   $('panelTitle').textContent = p.title;
   $('panelText').textContent = p.body;
@@ -45,6 +46,10 @@ function paintPanel() {
     b.textContent = r.label;
     b.setAttribute('aria-disabled', String(!!r.reason));
     const side = document.createElement('span');
+    if (r.song) {
+      b.setAttribute('aria-pressed', String(r.song === p.song));
+      side.setAttribute('aria-hidden', 'true');
+    }
     if (r.locked) {
       side.className = 'locked';
       side.innerHTML = '<svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path fill-rule="evenodd" d="M2 6V2h2V0h6v2h2v4h2v10H0V6zm2 0h6V2H4zm2 3v4h2V9z"/></svg>Locked';
@@ -123,7 +128,8 @@ function resumeCheckpoint() {
 function briefing(diff) {
   const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire at the home barn’s Upgrade Table.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
-  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' Relays start at 25 Scrap and earn Parts. Capture the marked relay to stop a horde. Rewire all five relays on ' + needed({
+  const relayHint = 'Relays start at 25 Scrap. Capture relay ' + bonusInterval + ' for a bonus Part and a longer march for sheep on that road. Capture the relay marked with a diamond to stop a horde.';
+  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' ' + relayHint + ' Rewire all five relays on ' + needed({
     diff
   }) + ' ' + (diff === 0 ? 'lane' : 'lanes') + ' to unlock the cellar lever.', [{
     label: 'Enter the field',
@@ -137,7 +143,7 @@ function enterHomeBase(fromLoadGate = false) {
     name, diff, x: saved ? resumeSign.x + (diff + 1) * 192 : 265 + diff * 230, y: resumeSign.y
   }));
   if (saved) barnStations.unshift(resumeSign);
-  barnStations.push(upgradeTable);
+  barnStations.push(gramophone, upgradeTable);
   yard = fromLoadGate && saved ? {x: resumeSign.x, y: resumeSign.y + 39} : {x: W / 2, y: 356};
   yardWalkDistance = 0;
   switchMode('barn');
@@ -163,6 +169,30 @@ function selectStation(diff) {
     note: levels[diff],
     run: () => briefing(diff)
   }], closePanel);
+}
+function musicPlayer() {
+  const rows = Object.entries(musicTracks).map(([song, {title}]) => ({
+    label: title, song, run: () => selectSong(panel.song === song ? '' : song)
+  }));
+  rows.push({label: 'Back to barn', note: '‹', run: closePanel});
+  if (!$('sleeve').hasAttribute('src')) $('sleeve').src = $('opening-art').src;
+  showPanel('Gramophone', 'Music Player', 'Choose a song', rows, closePanel, {song: ''});
+  $('choices').parentElement.scrollTop = 0;
+}
+function selectSong(song, unavailable) {
+  panel.song = song;
+  panel.rows.forEach((row, i) => {
+    if (row.song) $('choices').children[i].setAttribute('aria-pressed', String(row.song === song));
+  });
+  updateSongStatus(unavailable);
+  syncMusic();
+}
+function updateSongStatus(unavailable) {
+  const song = panel.song;
+  const state = settings.mute || !settings.music ? 'Muted' : 'Playing';
+  panel.body = unavailable ? musicTracks[unavailable].title + ' is unavailable' :
+    song ? state + ' · ' + musicTracks[song].title : 'Choose a song';
+  setText('panelText', panel.body);
 }
 function tableMenu(sel = 0) {
   const names = ['Daisy', ...towers.map(t => t.name)];
@@ -250,7 +280,7 @@ function pauseGame() {
   if (touchUI && !relay) {
     const plan = wavePlan(field);
     const lanes = [...new Set(plan.map(p => p.lane))];
-    const roster = lanes.map(lane => roadName(lane) + ' · ' + waveRoster(plan, lane));
+    const roster = lanes.map(lane => waveOrigin(field, lane) + ' · ' + waveRoster(plan, lane));
     message = 'Wave ' + field.wave + ' · ' + levels[field.diff] + '\n' + roster.join('\n');
   }
   showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{

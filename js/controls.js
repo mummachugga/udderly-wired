@@ -11,6 +11,7 @@ function use() {
     if (stop === barnDoor) returnYard();
     else if (stop === resumeSign) resumeCheckpoint();
     else if (stop === upgradeTable) tableMenu();
+    else if (stop === gramophone) musicPlayer();
     else if (stop) selectStation(stop.diff);
   } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
     const o = fieldObject();
@@ -59,8 +60,9 @@ window.addEventListener('keydown', e => {
   yardGoal = null;
   if (panel) {
     const p = panel;
-    if (e.code === 'Escape') backPanel();else if (e.code === 'Enter') choose();else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
-      p.sel = (p.sel + (e.code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;
+    const code = p.type === 'Gramophone' ? ({KeyW: 'ArrowUp', KeyS: 'ArrowDown', Space: 'Enter'}[e.code] || e.code) : e.code;
+    if (code === 'Escape') backPanel();else if (code === 'Enter') choose();else if (code === 'ArrowDown' || code === 'ArrowUp') {
+      p.sel = (p.sel + (code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;
       paintPanel();
       updateChrome();
     } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') p.rows[p.sel].adjust?.(e.code === 'ArrowRight' ? 1 : -1);

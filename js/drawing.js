@@ -78,6 +78,7 @@ function cow(p, face = 1, scale = 1, blink = false, frame = 0) {
   g.restore();
 }
 const sheepPixels = ['      kk       ', '     khhk   kk ', '   kwwwwwkkkhk ', '  kwWWWWwwkkk  ', ' kWWwwWWwwkbbk ', ' kwwWWWWwwkbRbk', '  kwwwwwkkkbbk ', '   kkbkk kkk   ', '    kbk  kbk   '];
+const lightningPixels = ['   yy', '  yy ', ' yy  ', 'yyyyy', '  yy ', ' yy  ', 'yy   '];
 function sheep(e, time, flip = true) {
   const size = e.kind === 'boss' ? 3.4 : e.kind === 'flockling' ? 1.35 : e.kind === 'breaker' ? 2.45 : 1.8;
   oval(e.x, e.y + 3, 8 * size, 2.6 * size, '#27332955');
@@ -87,14 +88,19 @@ function sheep(e, time, flip = true) {
   }
   const bob = e.phase === 'swing' ? Math.round(Math.sin(time * 35) * 2) : Math.round(Math.sin(time * 9 + e.x * .12));
   const heavy = e.kind === 'breaker' || e.kind === 'boss';
+  const shocker = e.kind === 'shocker';
   sprite(sheepPixels, {
-    k: '#313933',
+    k: shocker ? '#332652' : '#313933',
     h: heavy ? '#d09550' : '#8b7261',
-    w: e.flash > 0 ? '#fff7d5' : heavy ? '#89918a' : '#c9c5aa',
-    W: e.flash > 0 ? '#fff' : heavy ? '#abb3a2' : '#eee9cd',
+    w: e.flash > 0 ? '#fff7d5' : shocker ? '#9164d6' : heavy ? '#89918a' : '#c9c5aa',
+    W: e.flash > 0 ? '#fff' : shocker ? '#ceaeff' : heavy ? '#abb3a2' : '#eee9cd',
     b: '#494449',
     R: '#ff876e'
   }, e.x, e.y + 4 + bob, size, flip);
+  if (shocker) {
+    rect(e.x - 3, e.y - 15 + bob, 14, 15, '#4d367e');
+    sprite(lightningPixels, {y: e.pulseCD > 0 ? '#cbbaff' : '#ffea71'}, e.x + 3, e.y - 1 + bob);
+  }
   if (heavy) {
     rect(e.x - 8, e.y - 9 * size, 16, 4, '#44484b');
     rect(e.x - 3, e.y - 9 * size - 5, 5, 5, e.open > 0 ? '#ffcc61' : '#d97164');

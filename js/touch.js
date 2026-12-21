@@ -150,14 +150,14 @@ function touchGuide(guide) {
   if (mode === 'barn') {
     const stop = barnStop();
     if (stop?.diff !== undefined) return guide;
-    return 'Tap a difficulty to play or visit the Upgrade Table.';
+    return 'Tap a difficulty, the Gramophone or the Upgrade Table.';
   }
   if (mode === 'title') return 'Tap to return to the yard.';
   const primary = $('use'), secondary = $('secondary');
   if (mode === 'field') {
     const f = field, o = fieldObject(), h = f.horde;
     setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · Wall ' + Math.ceil(f.wall) + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
-    setText('threat', 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's' +
+    setText('threat', (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's' +
       (h ? '  ·  Horde ' + roadName(h.lane) + ' ' + (f.held[h.lane] + 1) + ' in ' + Math.ceil(h.remaining) + 's' : f.bossLane >= 0 ? '  ·  Bellwether' : ''));
     primary.disabled = !o || f.stun > 0;
     secondary.disabled = f.stun > 0;
@@ -181,7 +181,9 @@ function touchGuide(guide) {
     setText('fire-label', 'Fire');
     const contest = a.leads.some(c => c.phase === 'contest');
     const state = carrying ? 'Carrying' : contest ? 'Contested' : a.leads.some(c => c.phase === 'advance') ? 'Connecting' : a.leads.length ? 'Reeling in' : 'Ready';
-    setText('resources', roadName(a.lane) + ' ' + a.depth + '  ·  ' + '●'.repeat(a.hits) + '○'.repeat(3 - a.hits) + '  ·  ' + (a.nodes.filter(n => n.powered).length - 1) + '/' + (a.nodes.length - 1) + ' wired');
+    setText('hearts', '♥'.repeat(a.hits) + '♡'.repeat(3 - a.hits));
+    $('hearts').setAttribute('aria-label', a.hits + ' of 3 hearts');
+    setText('resources', roadName(a.lane) + ' ' + a.depth + '  ·  ' + a.links.length + '/' + (a.nodes.length - 1) + ' wired');
     setText('threat', state + '  ·  Zapper ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'ready'));
     if (contest) return guide;
     return carrying ? 'Carry the plug to a marked socket and tap Release.' : 'Take a plug at a lit socket. Drag Fire to aim and shoot.';

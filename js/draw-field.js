@@ -104,63 +104,75 @@ function towerDraw(t) {
   const x = t.x,
     y = t.y;
   const advanced = t.tier >= 2, maxed = t.tier === 3;
-  const kick = (t.flash || 0) / .15;
+  const kick = (t.flash || 0) / shotLife;
   oval(x, y + 3, 17, 5, '#22332066');
   rect(x - 12, y - 2, 24, 8, '#646754');
   rect(x - 14, y - 5, 27, 7, '#8b8d73');
   rect(x - 10, y - 16, 19, 14, t.model === 1 ? '#9e7945' : '#586b60');
+  const pivot = towerPivot(t);
+  g.save();
+  g.translate(pivot.x, pivot.y);
+  g.rotate(t.aim || 0);
   if (t.model === 0) {
-    oval(x, y - 15, 10, 7, '#7a9274');
+    oval(0, 0, 10, 8, '#7a9274');
     if (advanced) {
-      poly('#4a3528', [[x - 12,y - 33],[x + 4,y - 33],[x,y - 20],[x - 8,y - 20]]);
-      rect(x - 10, y - 31, 12, 5, '#ffcc61');
+      poly('#4a3528', [[-12,-16],[4,-16],[0,-3],[-8,-3]]);
+      rect(-10, -14, 12, 5, '#ffcc61');
     }
     for (const upper of advanced ? [true, false] : [false]) {
       const recoil = !!t.second === upper ? kick : 0;
-      const dx = x - Math.round(recoil * 5), dy = y - (upper ? 24 : 15);
+      const dx = -Math.round(recoil * 5), dy = seedOffset(t, upper);
       rect(dx - 2, dy - 3, 20, 6, '#34463f');
       rect(dx + 1, dy - 2, 14, 2, '#9cae92');
       rect(dx + 12, dy - 4, 6, 8, recoil ? '#fff5a4' : advanced ? '#db9842' : '#a8b4a0');
     }
     if (maxed) {
-      oval(x - 9, y - 12, 10, 10, '#374438');
-      ring(x - 9, y - 12, 9, '#f9bc5a', 3);
+      oval(-9, 4, 10, 10, '#374438');
+      ring(-9, 4, 9, '#f9bc5a', 3);
       for (let spoke = 0; spoke < 5; spoke++) {
         const a = (t.angle || 0) + spoke * Math.PI * 2 / 5;
-        line(x - 9, y - 12, x - 9 + Math.cos(a) * 8, y - 12 + Math.sin(a) * 8, '#db8540', 2);
+        line(-9, 4, -9 + Math.cos(a) * 8, 4 + Math.sin(a) * 8, '#db8540', 2);
       }
-      rect(x - 11, y - 14, 4, 4, ivory);
+      rect(-11, 2, 4, 4, ivory);
     }
   } else if (t.model === 1) {
     if (advanced) {
-      rect(x - 16, y - 20, 12, 15, '#39413a');
-      rect(x - 14, y - 18, 8, 9, '#94a191');
-      line(x - 11, y - 18, x, y - 27, '#cc9048', 4);
+      rect(-16, -8, 12, 16, '#39413a');
+      rect(-14, -5, 8, 10, '#94a191');
+      line(-11, 0, 0, -8, '#cc9048', 4);
     }
-    for (const dx of maxed ? [-7, 11] : [10]) {
-      const end = x + dx + kick * 6;
-      line(x - 3, y - 11, end, y - 25 - kick * 8, '#5e4d38', 6);
-      line(x - 3, y - 12, end, y - 26 - kick * 8, '#e0ab5a', 2);
-      if (t.cd < 1.45) bale(end, y - 25, maxed ? .42 : advanced ? .68 : .48);
-      if (advanced) rect(end - 9, y - 25 - kick * 8, 18, 4, '#42554a');
+    for (const dy of maxed ? [-9, 9] : [0]) {
+      const end = 16 + kick * 7;
+      line(-5, 0, end, dy, '#5e4d38', 6);
+      line(-5, -1, end, dy - 1, '#e0ab5a', 2);
+      if (advanced) rect(end - 4, dy - 9, 4, 18, '#42554a');
+      if (t.cd < 1.45) bale(end, dy + 5, maxed ? .42 : advanced ? .68 : .48);
     }
+    oval(-4, 0, 5, 5, '#5e4d38');
+    rect(-6, -2, 4, 4, honey);
   } else {
-    for (const dx of advanced ? [-9, 9] : [0]) {
-      rect(x + dx - 2, y - 28, 4, 22, '#37473c');
-      for (let i = 0; i < 4; i++) rect(x + dx - 7, y - 25 + i * 5, 14, 3, kick ? '#e5ffff' : '#9dc4b5');
-      rect(x + dx - 3, y - 32, 6, 6, '#e7c979');
-      if (kick) ring(x + dx, y - 29, 8, '#aefbff', 2);
+    for (const dy of advanced ? [-9, 9] : [0]) {
+      rect(-7, dy - 2, 22, 4, '#37473c');
+      for (let i = 0; i < 4; i++) rect(9 - i * 5, dy - 7, 3, 14, kick ? '#e5ffff' : '#9dc4b5');
+      rect(13, dy - 3, 6, 6, '#e7c979');
+      if (kick) ring(16, dy, 8, '#aefbff', 2);
     }
+    if (advanced && kick) line(16, -9, 16, 9, '#afffff', 2);
     if (maxed) {
       for (let j = 0; j < 3; j++) {
-        rect(x - 16, y - 19 + 5 * j, 32, 4, '#713b2c');
-        rect(x - 15, y - 19 + 5 * j, 30, 2, '#ffab59');
+        rect(2 - 5 * j, -16, 4, 32, '#713b2c');
+        rect(4 - 5 * j, -15, 2, 30, '#ffab59');
       }
-      line(x - 9, y - 30, x, y - 36, '#afffff', 2);
-      line(x, y - 36, x + 9, y - 30, '#afffff', 2);
+      line(17, -9, 21, 0, '#afffff', 2);
+      line(21, 0, 17, 9, '#afffff', 2);
     }
   }
+  g.restore();
   health(x, y + 9, t.hp / towers[t.model].hp, 24);
+  if (t.shocked > 0) {
+    ring(x, y - 8, 19, '#efc1ff', 2);
+    label('−' + shockDamage, x, y - 42 + t.shocked * 30, 14, '#ffe0ff');
+  }
 }
 function shots(list) {
   for (const s of list) {
@@ -431,8 +443,11 @@ function drawField(hud = true) {
   const gate = gateY(f);
   if (f.wall > 0) fence(82, gate + 3, 20, true);
   rect(68, gate - 32, 16, 10, '#647a69');
-  rect(78, gate - 30, 14, 3, '#bdc7ad');
-  if (f.heads === 2) rect(78, gate - 25, 14, 3, '#bdc7ad');
+  for (let i = 0; i < f.heads; i++) {
+    const pivot = sentryPivot(f, i);
+    const tip = muzzle(pivot, f.headAim?.[i] || 0, 14);
+    line(pivot.x, pivot.y, tip.x, tip.y, '#bdc7ad', 3);
+  }
   drawDefenses(f);
   let preview;
   if (panel?.site) {
@@ -480,7 +495,10 @@ function drawDefenses(f) {
   for (const t of f.towers) towerDraw(t);
   for (const b of f.bales) {
     ring(b.x, b.y, b.radius ?? 40, '#e4b459', 2);
-    bale(b.x, b.y - b.wait * 55, b.split ? .4 : b.radius === 55 ? .68 : .48);
+    const u = b.wait / baleFlight;
+    const x = b.from ? b.x + (b.from.x - b.x) * u : b.x;
+    const y = b.from ? b.y + (b.from.y - b.y) * u - 160 * u * (1 - u) : b.y - b.wait * 55;
+    bale(x, y, b.split ? .4 : b.radius === 55 ? .68 : .48);
   }
   for (const e of f.enemies) {
     sheep(e, f.time);
@@ -489,7 +507,12 @@ function drawDefenses(f) {
   }
   shots(f.shots);
   for (const e of f.effects) {
-    if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);else line(e.x, e.y - 8, e.tx, e.ty - 5, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
+    if (e.kind === 'pulse') {
+      const r = pulseRadius(e.life);
+      ring(e.x, e.y, r, '#6f3fb8aa', 8);
+      ring(e.x, e.y, r, '#f2ceff', 3);
+    } else if (e.kind === 'impact') ring(e.x, e.y, 11 + (1 - e.life / .32) * 16, '#ffc578', 3);
+    else line(e.x, e.y, e.tx, e.ty, e.kind === 'coil' ? '#b9eee2' : '#f5d081', e.kind === 'coil' ? 3 : 2);
   }
 }
 function waveRoster(plan, lane) {
@@ -531,7 +554,12 @@ function fieldHUD(f, next) {
     const first = plan.find(s => s.lane === lane);
     const y = 46 + i * 23;
     sheep({kind: first.kind, x: W - 313, y: y + 4}, 0);
-    label(roadName(lane) + ' · ' + waveRoster(plan, lane), W - 294, y, 10, '#d5dfbd', 'left');
+    const roster = waveOrigin(f, lane) + ' · ' + waveRoster(plan, lane);
+    g.font = 'bold 10px monospace';
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillStyle = '#d5dfbd';
+    g.fillText(roster, W - 294, y, 272);
   });
   if (f.horde) {
     const {lane, remaining} = f.horde, depth = f.held[lane] + 1;
@@ -559,10 +587,17 @@ function drawOverview(f, plan, viewWidth) {
     const end = [mapX(frontier), mapY(routeY(f, i, frontier))];
     farmRoad(points.filter(([x]) => x < end[0]).concat([end]), 2, '#9db982');
     rect(end[0] - 2, end[1] - 2, 5, 5, '#e8d394');
-    const y = points[points.length - 1][1];
-    if (plan.some(p => p.lane === i)) poly('#edbb69', [[right - 6, y], [right, y - 3], [right, y + 3]]);
+    if (plan.some(p => p.lane === i)) {
+      const spawnX = waveSpawnX(f, i), y = mapY(routeY(f, i, spawnX));
+      const gathering = f.horde?.lane === i && spawnX === postX(d + 1);
+      const x = mapX(spawnX) - (gathering ? 5 : 0);
+      poly('#edbb69', [[x - 6, y], [x, y - 3], [x, y + 3]]);
+    }
   });
-  for (const e of f.enemies) rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' ? 6 : 3, 4, '#f39379');
+  for (const e of f.enemies) {
+    const shocker = e.kind === 'shocker';
+    rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' || shocker ? 6 : 3, 4, shocker ? '#d7a1ff' : '#f39379');
+  }
   if (f.horde) {
     const lane = f.horde.lane, x = postX(f.held[lane] + 1);
     const px = mapX(x), py = mapY(routeY(f, lane, x));

@@ -6,7 +6,7 @@ function promptFor(o) {
   const lane = roadName(o.lane);
   if (o.type === 'post') {
     const depth = field.held[o.lane] + 1;
-    const reward = depth % bonusInterval ? partsPerRelay : partsPerRelay + ' + 1 bonus';
+    const reward = bonusRelay(depth) ? partsPerRelay + ' + 1 bonus' : partsPerRelay;
     return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts';
   }
   return field.bossLane >= 0 ? 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
@@ -39,8 +39,9 @@ function updateChrome() {
     if (stop === barnDoor) guide = 'Press E to return to the staging yard.';
     else if (stop === resumeSign) guide = 'Press E to resume your checkpoint, or choose a difficulty sign for a new run.';
     else if (stop === upgradeTable) guide = 'E · Spend banked Parts on Daisy and tower research.';
+    else if (stop === gramophone) guide = 'Press E to listen to the soundtrack.';
     else if (stop) guide = unlocked(stop.diff) ? stop.name + ' · Defend ' + (stop.diff + 2) + ' lanes. Capture ' + (stop.diff + 1) + ' to reach the Bellwether.' : lockMessage(stop.diff);
-    else guide = 'Choose a difficulty or visit the Upgrade Table. Press E nearby or click to walk over.';
+    else guide = 'Choose a difficulty, Gramophone or Upgrade Table. Press E nearby or click to walk over.';
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,
@@ -63,6 +64,7 @@ function updateChrome() {
     guide = field.finished === 'victory' ? 'Server link disconnected.' : 'The farm has fallen.';
   }
   if (touchUI) guide = touchGuide(guide);
+  if (panel?.type === 'Gramophone') guide = 'Choose a song to play it. Choose it again to stop.';
   if (panel?.type === 'Build turret') {
     const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
     guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';

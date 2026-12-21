@@ -15,6 +15,8 @@ Walk with **WASD** or the **arrow keys**. Press **E** when a prompt appears. You
 
 In the barn, Easy starts open. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Visit the **Upgrade Table** to spend banked Parts. Use the doorway or **Esc** to return to the yard.
 
+The **Gramophone** stands opposite the Upgrade Table. Click or tap it, or walk over and press **E**, to browse the whole soundtrack. Choose a song to play it once. Choose it again to stop, or pick another song to switch. Use **↑ / ↓** or **W / S** to browse and **Enter** or **Space** to play or stop. **Back to barn** or **Esc** brings back the barn music.
+
 ## Combat controls
 
 | Input | Battlefield | Relay enclosure |
@@ -43,4 +45,4 @@ Use ↑ and ↓ to select, Enter to confirm and Esc to go back. You can also cli
 
 The battlefield shows farm and wall HP, Scrap, carried Parts, lane zapper status and the next wave by road. The overview marks enemies and the gathering horde. A nearby **E** prompt identifies the interaction. **B** still controls construction.
 
-The relay display shows three hit pips, connected sockets, cable status and the zapper cooldown. Watch the moving ring where the cables meet and the guard count under each contested socket.
+The relay display shows Daisy’s three hearts, connected sockets, cable status and the zapper cooldown. Watch the moving ring where the cables meet and the guard count under each contested socket.

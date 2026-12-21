@@ -4,6 +4,24 @@ function cable(a, b, t, color) {
   line(a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, '#3e4035', 6);
   line(a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, color, 3);
 }
+const heartPixels = [
+  ' oo   oo ', 'ohhrohrro', 'ohrrrrrro', 'orrrrrrro',
+  ' odrrrdo ', '  odrdo  ', '   odo   ', '    o    '
+];
+function relayStatus(a, status) {
+  const y = box.y - 24;
+  rect(box.x - 5, y - 16, box.w + 10, 32, '#19291f');
+  rect(box.x - 5, y + 14, box.w + 10, 2, '#718060');
+  label('DAISY', box.x + 27, y, 13);
+  for (let i = 0; i < 3; i++) {
+    const full = i < a.hits;
+    const colors = full ? {o: '#ffb6a3', h: '#fff2ca', r: '#f44956', d: '#ba2842'} : {o: '#a38b81'};
+    sprite(heartPixels, colors, box.x + 65 + i * 32, y + 11, 3);
+  }
+  label(roadName(a.lane).toUpperCase() + ' / ' + depths[a.depth - 1].toUpperCase(), box.x + 159, y, 12, ivory, 'left');
+  label(a.links.length + '/' + (a.nodes.length - 1) + ' WIRED', box.x + 395, y, 12, '#c8df8a');
+  label(status, box.x + box.w - 10, y, 12, '#ffcf83', 'right');
+}
 function drawArena() {
   if (!touchUI) drawField();
   rect(0, 0, W, H, touchUI ? '#19211c' : '#1019129c');
@@ -29,6 +47,7 @@ function drawArena() {
   }
   fence(4, 20, box.w - 8, true);
   for (const [u, v] of a.edges) {
+    if (a.nodes[v].powered) continue;
     g.setLineDash([3, 7]);
     line(a.nodes[u].x, a.nodes[u].y, a.nodes[v].x, a.nodes[v].y, '#b1b28a', 1);
     g.setLineDash([]);
@@ -79,7 +98,11 @@ function drawArena() {
   });
   for (const e of a.guards) {
     sheep(e, a.time, e.x > a.nodes[e.node].x);
-    if (e.wind > 0) ring(e.x, e.y, 14, '#f2b57b', 2);
+    if (e.wind > 0) {
+      const length = guardSpeed(a) * lungeTime;
+      line(e.x, e.y, e.x + e.dx * length, e.y + e.dy * length, '#ffb181', 3);
+      ring(e.x, e.y, 14, '#ffb181', 2);
+    }
   }
   if (a.pursuer) sheep(a.pursuer, a.time, a.pursuer.x > a.player.x);
   shots(a.shots);
@@ -91,6 +114,6 @@ function drawArena() {
   if (touchUI) return;
   const active = a.leads.find(c => c.phase !== 'retract'),
     cStatus = a.reel >= 0 ? 'CARRYING' : active?.phase === 'contest' ? 'CONTESTED' : active ? 'CONNECTING' : a.leads.length ? 'REELING IN' : 'READY';
-  plaque(roadName(a.lane).toUpperCase() + ' / ' + depths[a.depth - 1].toUpperCase() + '   ' + ('●'.repeat(a.hits) + '○'.repeat(3 - a.hits)) + '   ' + (a.nodes.filter(n => n.powered).length - 1) + '/' + (a.nodes.length - 1) + '   ' + cStatus, W / 2, box.y - 15);
+  relayStatus(a, cStatus);
   plaque('RELAY ZAP · ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'READY'), W / 2, H - 23, '#b6e6fb');
 }

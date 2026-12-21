@@ -16,11 +16,17 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 **Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. A fallen farm banks half, rounded up. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
 
+Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s three hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road.
+
 Visit the **Upgrade Table** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
 
 **Watch the minimap for sheep in the fog.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 
 The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range circle shows how far it can fire, and yellow highlights mark visible roads in range.
+
+**Gold arrows on the minimap show where the next wave starts.** Sheep enter each road at its nearest uncaptured +1 Parts bonus relay. On the current five-post roads, that’s relay 3. Capture it to push new sheep back to the far end of that road. Sheep already marching keep their positions.
+
+**Spread out your turrets.** Starting on wave 3, purple Shockers send out electric rings that cost each turret they cross 8 HP. Watch for their purple markers on the minimap. Four hits can wreck a fresh Seed Spitter.
 
 Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
 

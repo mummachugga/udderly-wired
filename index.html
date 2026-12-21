@@ -12,6 +12,21 @@ header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display
 .frame{margin-top:16px;border:1px solid #495444;border-radius:9px;background:#19211c;overflow:hidden;box-shadow:0 12px 40px #080d0950}.topbar{padding:0 17px;height:35px;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}.place{gap:10px;color:var(--cream);font-weight:700}.lamp{width:7px;height:7px;border-radius:2px;background:#acd78b;box-shadow:0 0 6px #91bf6660}.screen{position:relative;isolation:isolate}canvas{display:block;width:100%;aspect-ratio:2.2;background:#637634;image-rendering:pixelated;touch-action:none}.caption{gap:12px;min-height:44px;padding:8px 17px;border-top:1px solid var(--line);font-size:13px;color:#e5e6d7}.tag,.eyebrow{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}.tag{white-space:nowrap;border-right:1px solid #505548;padding-right:12px}.controls{padding:14px 2px 0;gap:20px;flex-wrap:wrap}.binding{gap:7px;font-size:12px;color:var(--muted)}kbd{display:inline-block;padding:3px 6px;border:1px solid #485043;border-bottom-width:2px;border-radius:4px;background:#252e26;color:#e8e6d6;font-size:11px;white-space:nowrap}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0c150fd6;overflow:auto;padding:12px}.overlay[hidden]{display:none}.modal{background:#202b22;border:1px solid #7e876a;box-shadow:5px 5px 0 #0c160ee6;width:min(420px,95%);padding:18px 22px;max-height:100%;overflow:auto;border-radius:5px}.modal h2{font: bold 27px Georgia,serif;letter-spacing:-.8px;margin:5px 0 8px}.modal p{font-size:13px;line-height:1.45;color:#c3cbb9;margin:0 0 12px}.choices{display:grid;gap:5px}.choice{padding:9px 11px;border:1px solid #495747;background:#29362b;border-radius:3px;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;font-weight:600}.choice span{font:11px Consolas,monospace;color:#c4ceb6}.choice.sel{background:#3b422c;border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.choice.dim{color:#a9b1a4}.modal footer{margin-top:12px;color:var(--muted);font:11px Consolas,monospace}.overlay.build{background:#11191044;place-items:center end}.overlay.build .modal{width:min(340px,46%)}body:fullscreen main{width:min(96vw,calc((100svh - 200px)*2.2))}@media(max-width:680px){main{width:96vw;padding:8px 0}.brand small{letter-spacing:1px}.controls{gap:8px 12px}.topbar,.caption{padding-left:9px;padding-right:9px}.modal{padding:10px}.modal h2{font-size:19px}.choice{padding:5px}.modal footer{display:none}.tool{padding:0 7px}}
 .modal p{white-space:pre-line}
+#record-art,.overlay.gramophone .modal footer{display:none}
+.gramophone .modal{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:1fr auto auto 1fr;column-gap:22px;width:min(650px,98%);text-align:center}
+.gramophone .eyebrow{align-self:end}
+.gramophone #record-art{display:block;position:relative;width:78%;aspect-ratio:1.35;margin:12px auto 20px}
+#record-art::before{content:"";position:absolute;right:0;top:0;height:96%;aspect-ratio:1;border-radius:50%;border:2px solid #101513;background:radial-gradient(circle,#181913 2%,var(--gold) 3% 23%,#b56735 24% 26%,transparent 27%),repeating-radial-gradient(circle,#121715 0 2px,#303834 3px,#161917 4px);box-shadow:2px 4px 7px #0d100e77}
+#sleeve{position:absolute;left:0;bottom:0;height:94%;aspect-ratio:1;object-fit:cover;border:4px solid var(--cream);transform:rotate(-5deg);box-shadow:2px 4px 6px #1119}
+.gramophone #panelText{font:bold 16px/1.35 Georgia,serif;color:var(--gold);margin:0}
+.gramophone .panelBody{grid-area:1/2/5/3;border-left:1px solid #495747;padding-left:20px;overflow:auto}
+.gramophone .choice{justify-content:start;padding:8px 12px}
+.gramophone .choice span{order:-1;color:var(--gold);font-size:14px;width:14px}
+.gramophone [aria-pressed=false] span::before{content:"▶"}
+.gramophone [aria-pressed=true] span::before{content:"■"}
+.gramophone [aria-pressed=true]{color:var(--mint);background:#223c2c;border-color:var(--mint)}
+.gramophone [aria-pressed=true] span{color:var(--mint)}
+.gramophone .choice:last-child{margin-top:5px;color:var(--gold)}
 .choice .locked{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .research .modal{width:min(684px,98%);padding:16px 20px}
 .research .modal h2{font-size:24px}
@@ -2283,13 +2298,18 @@ AADxzR+lGc9KPwoAD9KXpSdKOtAAaOtIaKADoaXrSZo5xQIMc0p4pM8elH40CCijNJQMcelIDikpcZoA
 <div class="tools"><button class="tool" id="sound" aria-label="Toggle sound"><svg viewBox="0 0 20 20"><path d="M3 8h3l4-4v12l-4-4H3zM13 7q3 3 0 6m2-9q6 6 0 12"/></svg><span>Sound on</span></button><button class="tool" id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button></div></header>
 <section class="frame" aria-label="Game"><div class="topbar"><div class="place"><i class="lamp"></i><span id="location">Staging yard</span></div><span id="status"></span></div><div class="screen"><canvas id="game" width="990" height="450" aria-label="Udderly Wired game field. Walk with WASD. Press E near a gate to interact."></canvas>
 <div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-<div class="eyebrow" id="panelType"></div><h2 id="panelTitle"></h2><p id="panelText"></p>
+<div class="eyebrow" id="panelType"></div><h2 id="panelTitle"></h2>
+<div id="record-art" aria-hidden="true"><img id="sleeve" alt=""></div>
+<p id="panelText" role="status"></p>
 <div class="panelBody"><div class="choices" id="choices"></div>
 <div id="sample" hidden><canvas id="demo" width="280" height="100"></canvas><p id="detail"></p></div></div>
 <footer><span>↑ ↓ Select &nbsp; · &nbsp; Enter Confirm</span><button id="back">Esc Back</button><button id="confirm" hidden></button></footer></section></div></div>
 <div class="caption"><b class="tag" id="guideTitle">Yard guide</b><span id="guide" role="status"></span></div></section><div class="controls" id="controls"></div>
 <nav id="destinations" aria-label="Walk to"></nav>
-<div id="play-status"><div id="resources"></div><div id="threat"></div></div>
+<div id="play-status">
+  <div><span id="relay-health">Daisy <span id="hearts"></span></span><span id="resources"></span></div>
+  <div id="threat"></div>
+</div>
 <button id="pause" class="tool">Pause</button>
 <div id="move-pad" class="stick" aria-label="Drag to move"><span>Move</span></div>
 <div id="actions">
@@ -2300,19 +2320,19 @@ AADxzR+lGc9KPwoAD9KXpSdKOtAAaOtIaKADoaXrSZo5xQIMc0p4pM8elH40CCijNJQMcelIDikpcZoA
 </main>
 <script defer src="./js/core.js"></script>
 <script defer src="./js/opening.js"></script>
-<script defer src="./js/research.js"></script>
+<script defer src="./js/research.js?v=relay-spawns-1"></script>
 <script defer src="./js/player.js"></script>
-<script defer src="./js/field.js"></script>
+<script defer src="./js/field.js?v=relay-spawns-1"></script>
 <script defer src="./js/arena.js"></script>
 <script defer src="./js/building.js"></script>
 <script defer src="./js/save.js"></script>
 <script defer src="./js/audio.js"></script>
-<script defer src="./js/menus.js"></script>
+<script defer src="./js/menus.js?v=relay-spawns-1"></script>
 <script defer src="./js/drawing.js"></script>
 <script defer src="./js/draw-yard.js"></script>
-<script defer src="./js/draw-field.js"></script>
+<script defer src="./js/draw-field.js?v=relay-spawns-1"></script>
 <script defer src="./js/draw-arena.js"></script>
-<script defer src="./js/hud.js"></script>
+<script defer src="./js/hud.js?v=relay-spawns-1"></script>
 <script defer src="./js/controls.js"></script>
 <script defer src="./js/touch.js"></script>
 <script defer src="./js/game.js"></script>

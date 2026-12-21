@@ -21,7 +21,8 @@ const towers = [{
 }];
 const partsPerRelay = 2, bonusInterval = 3, defeatRetention = .5;
 const defeatPercent = Math.round(defeatRetention * 100) + '%';
-const relayReward = depth => partsPerRelay + Number(depth % bonusInterval === 0);
+const bonusRelay = depth => depth % bonusInterval === 0;
+const relayReward = depth => partsPerRelay + Number(bonusRelay(depth));
 const tierNames = ['I', 'II', 'III'];
 const towerPlans = [
   {costs: [25, 40], attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'A spinning flywheel accelerates sustained bursts.']},

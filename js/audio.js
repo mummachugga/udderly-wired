@@ -1,13 +1,13 @@
 'use strict';
 
 const musicTracks = {
-  opening: './music/main_theme_with_moo.mp3',
-  menu: './music/main_theme_without_intro.mp3',
-  jazz: './music/homebase_theme_jazz.mp3',
-  easy: './music/easy.mp3',
-  medium: './music/mid.mp3',
-  hard: './music/hard.mp3',
-  victory: './music/level_complete.mp3'
+  opening: {title: 'Main Theme · With Moo', src: './music/main_theme_with_moo.mp3'},
+  menu: {title: 'Main Theme · No Intro', src: './music/main_theme_without_intro.mp3'},
+  jazz: {title: 'Home Barn Jazz', src: './music/homebase_theme_jazz.mp3'},
+  easy: {title: 'Easy', src: './music/easy.mp3'},
+  medium: {title: 'Medium', src: './music/mid.mp3'},
+  hard: {title: 'Hard', src: './music/hard.mp3'},
+  victory: {title: 'Level Complete', src: './music/level_complete.mp3'}
 };
 let audioCtx,
   fxGain,
@@ -33,7 +33,9 @@ function audioStart() {
 function syncMusic() {
   if (!music) return;
   let next = levels[field?.diff]?.toLowerCase() ?? 'easy';
-  if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';
+  const player = panel?.type === 'Gramophone';
+  if (player) next = panel.song;
+  else if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';
   else if (mode === 'result') next = field.finished === 'victory' ? 'victory' : '';
   else if (['opening', 'yard', 'title'].includes(mode)) {
     const firstTrack = track === null;
@@ -44,11 +46,20 @@ function syncMusic() {
     track = next;
     music.pause();
     if (musicTracks[next]) {
-      music.src = musicTracks[next];
-      music.loop = next !== 'opening' && next !== 'victory';
-    } else music.removeAttribute('src');
+      music.src = musicTracks[next].src;
+    } else {
+      music.removeAttribute('src');
+      music.load();
+    }
   }
-  if (!music.hasAttribute('src') || document.hidden || settings.mute || panel?.type === 'Paused') music.pause();else if (music.paused && !(next === 'victory' && music.ended)) music.play().catch(() => {});
+  // Closing the player on Home Barn Jazz keeps the song and restores its loop.
+  music.loop = !player && next !== 'opening' && next !== 'victory';
+  if (!next || document.hidden || settings.mute || panel?.type === 'Paused') music.pause();
+  else if (music.paused && !(music.ended && !music.loop)) {
+    music.play().catch(error => {
+      if (error.name !== 'AbortError' && panel?.song === next) selectSong('', next);
+    });
+  }
 }
 function audioLevels() {
   if (fxGain) fxGain.gain.value = settings.mute ? 0 : settings.effects * .045;
@@ -56,6 +67,7 @@ function audioLevels() {
   if (music) music.volume = settings.mute ? 0 : settings.music * .065;
   $('sound').querySelector('span').textContent = settings.mute ? 'Muted' : 'Sound on';
   $('sound').setAttribute('aria-pressed', String(!settings.mute));
+  if (panel?.song) updateSongStatus();
   syncMusic();
 }
 function storePrefs() {
@@ -75,6 +87,7 @@ function sfx(kind) {
     reject: [230, 55, .3, 'sawtooth'],
     crack: [115, 28, .23, 'sawtooth'],
     hit: [170, 64, .12, 'triangle'],
+    shock: [780, 85, .28, 'sawtooth'],
     buy: [340, 640, .12, 'sine']
   };
   const [a, b, d, type] = sounds[kind] || sounds.hit,

@@ -134,9 +134,26 @@ const sheepStats = {
   runner: [12, 62, 4, 4],
   flockling: [8, 69, 2, 2],
   breaker: [56, 39, 9, 0],
+  shocker: [40, 48, 5, 5],
   boss: [270, 33, 13, 0]
 };
-function spawn(f, lane, kind, x = worldWidth - 48) {
+// The ring reaches past the first turret to catch close-packed defenses.
+const shockTrigger = 110, shockRadius = 145, shockDuration = .55, shockDamage = 8;
+const shockWave = wave => wave % 5 === 3 || wave % 5 === 0;
+function waveSpawnRelay(f, lane) {
+  for (let depth = f.held[lane] + 1; depth <= 5; depth++) {
+    if (bonusRelay(depth)) return depth;
+  }
+  return null;
+}
+function waveSpawnX(f, lane) {
+  const depth = waveSpawnRelay(f, lane);
+  return depth === null ? worldWidth - 48 : postX(depth);
+}
+function waveOrigin(f, lane) {
+  return roadName(lane) + ' ' + (waveSpawnRelay(f, lane) ?? 'end');
+}
+function spawn(f, lane, kind, x = waveSpawnX(f, lane)) {
   const [hp] = sheepStats[kind];
   const e = {
     id: ++f.serial,
@@ -174,6 +191,7 @@ function wavePlan(f) {
     at: 2.5 + i * .34
   });
   const assault = f.wave % 5 === 0;
+  if (shockWave(f.wave)) a.push({lane, kind: 'shocker', at: 1.9});
   if (assault || (f.wave >= 4 && f.wave % 2 === 0)) a.unshift({
     lane,
     kind: 'breaker',
@@ -189,15 +207,17 @@ function wavePlan(f) {
     const flank = f.diff === 0 ? lane : (lane + 1) % f.held.length;
     let at = 2;
     if (assault && f.diff === 2) {
-      // Delay the faster flank so its first runner meets the Breaker at the gate.
-      at = Math.max(0, marchTime(f, lane, 'breaker') - marchTime(f, flank, 'runner'));
+      // A pushed-back flank can have the longer trip, even at runner speed.
+      const gap = marchTime(f, lane, 'breaker') - marchTime(f, flank, 'runner');
+      at = Math.max(0, gap);
+      if (gap < 0) a.find(s => s.kind === 'breaker').at = -gap;
     }
     a.push({lane: flank, kind: 'runner', at, count: tier + (assault ? 2 : 0)});
   }
   return a;
 }
 function marchTime(f, lane, kind) {
-  const spawnX = worldWidth - 48;
+  const spawnX = waveSpawnX(f, lane);
   const path = roads(f)[lane];
   let distance = 0;
   for (let i = 1; i < path.length; i++) {
@@ -208,6 +228,7 @@ function marchTime(f, lane, kind) {
   }
   return distance / sheepStats[kind][1];
 }
+const shotLife = .19, sentryPeriod = 1.15, baleFlight = .7;
 function effect(f, kind, x, y, tx = x, ty = y) {
   f.effects.push({
     kind,
@@ -215,7 +236,31 @@ function effect(f, kind, x, y, tx = x, ty = y) {
     y,
     tx,
     ty,
-    life: kind === 'impact' ? .32 : .19
+    life: kind === 'pulse' ? shockDuration : kind === 'impact' ? .32 : shotLife
+  });
+}
+function pulseRadius(life) {
+  return shockRadius * clamp(1 - life / shockDuration, 0, 1);
+}
+function advanceEffects(f, dt) {
+  f.effects = f.effects.filter(e => {
+    const before = e.life;
+    e.life -= dt;
+    if (e.kind === 'pulse') {
+      // Only the moving front hits. A released pulse outlives its Shocker.
+      const inner = pulseRadius(before), outer = pulseRadius(e.life);
+      let hit = false;
+      for (const t of f.towers) {
+        const d = dist(t, e);
+        if (t.hp <= 0 || (inner > 0 && d <= inner) || d > outer) continue;
+        t.hp -= shockDamage;
+        t.shocked = .35;
+        if (t.hp <= 0) say('Shocker destroyed a ' + towers[t.model].name + ' on ' + roadName(t.lane) + ' road.');
+        hit = true;
+      }
+      if (hit) sfx('hit');
+    }
+    return e.life > 0;
   });
 }
 function wound(f, e, damage) {
@@ -226,18 +271,39 @@ function wound(f, e, damage) {
 function nearFarm(f) {
   return f.enemies.filter(e => e.hp > 0 && e.x < 256).sort((a, b) => a.x - b.x);
 }
+// Use the same screen-space pivot for aiming, drawing and launching shots.
+const towerPivot = t => ({x: t.x, y: t.y - 17});
+const sentryPivot = (f, i) => ({x: 78, y: gateY(f) - 29 + i * 5});
+const seedOffset = (t, upper) => t.tier === 1 ? 0 : upper ? -5 : 5;
+function aimAt(pivot, target, angle, cooldown, dt) {
+  const goal = Math.atan2(target.y - pivot.y, target.x - pivot.x);
+  // Traverse the shorter arc between shots, but never delay a ready shot.
+  if (!cooldown || angle == null) return goal;
+  const delta = goal - angle;
+  return angle + clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -dt * 10, dt * 10);
+}
+function muzzle(pivot, angle, reach, offset = 0) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return {x: pivot.x + reach * c - offset * s, y: pivot.y + reach * s + offset * c};
+}
 function defenses(f, dt) {
   const near = nearFarm(f);
+  f.headAim ??= [];
   let previous = null;
   for (let i = 0; i < f.heads; i++) {
     f.headCD[i] = Math.max(0, f.headCD[i] - dt);
     const e = near.find(e => e !== previous && e.hp > 0) || near.find(e => e.hp > 0);
     if (e) {
       previous = e;
+      const pivot = sentryPivot(f, i);
+      if (f.headCD[i] <= sentryPeriod - shotLife) {
+        f.headAim[i] = aimAt(pivot, {x: e.x, y: e.y - 5}, f.headAim[i], f.headCD[i], dt);
+      }
       if (!f.headCD[i]) {
+        const tip = muzzle(pivot, f.headAim[i], 14);
         wound(f, e, 3);
-        effect(f, 'sentry', 78, gateY(f) - 28, e.x, e.y);
-        f.headCD[i] = 1.15;
+        effect(f, 'sentry', tip.x, tip.y, e.x, e.y - 5);
+        f.headCD[i] = sentryPeriod;
       }
     }
   }
@@ -246,9 +312,9 @@ function defenses(f, dt) {
 function fieldTowers(f, dt) {
   for (const t of f.towers) {
     t.cd = Math.max(0, t.cd - dt);
+    if (t.shocked > 0) t.shocked -= dt;
     t.flash = Math.max(0, (t.flash || 0) - dt);
     const flywheel = t.model === 0 && t.tier === 3;
-    if (t.cd && !flywheel) continue;
     const spec = towerSpec(f.learned, t.model, t.tier);
     let target = null;
     for (const e of f.enemies) {
@@ -258,35 +324,43 @@ function fieldTowers(f, dt) {
       t.spin = clamp((t.spin || 0) + dt * (target ? .4 : -.8), 0, 1);
       t.angle = ((t.angle || 0) + t.spin * dt * 11) % (Math.PI * 2);
     }
-    if (t.cd) continue;
+    // Hold the firing pose through the flash, unless another shot is ready.
+    if (t.cd && t.flash) continue;
     if (!target) {
-      t.second = false;
+      if (!t.cd) t.second = false;
       continue;
     }
+    const pivot = towerPivot(t);
+    const aim = {x: target.x, y: target.y - (t.model === 1 ? 0 : 5)};
+    t.aim = aimAt(pivot, aim, t.aim, t.cd, dt);
+    if (t.cd) continue;
     t.cd = spec.period;
-    t.flash = .15;
+    t.flash = shotLife;
     if (t.model === 0) {
       if (t.tier >= 2) {
         t.second = !t.second;
         t.cd = t.second ? .16 : .64 - (t.spin || 0) * .2;
       }
+      const tip = muzzle(pivot, t.aim, 13, seedOffset(t, t.second));
       wound(f, target, spec.damage);
-      effect(f, 'seed', t.x + 13, t.y - (t.second ? 15 : 7), target.x, target.y);
+      effect(f, 'seed', tip.x, tip.y, aim.x, aim.y);
     } else if (t.model === 1) {
       for (const offset of t.tier === 3 ? [-24, 24] : [0]) {
         const x = clamp(target.x + offset, gateX, worldWidth);
         const y = offset ? routeY(f, target.lane, x) : target.y;
-        f.bales.push({x, y, wait: .7, damage: spec.damage, radius: spec.radius, split: t.tier === 3});
+        const from = muzzle(pivot, t.aim, 16, Math.sign(offset) * 9);
+        f.bales.push({x, y, from, wait: baleFlight, damage: spec.damage, radius: spec.radius, split: t.tier === 3});
       }
     } else {
-      let prev = t;
+      let source = muzzle(pivot, t.aim, t.tier === 3 ? 21 : 16);
       const hit = new Set();
       while (target && hit.size < (t.tier === 1 ? 3 : 4)) {
         hit.add(target);
         wound(f, target, spec.damage);
         target.slow = Math.max(target.slow, t.tier === 3 ? 1.7 : 1.1);
-        effect(f, 'coil', prev.x, prev.y, target.x, target.y);
-        prev = target;
+        const prev = target;
+        effect(f, 'coil', source.x, source.y, prev.x, prev.y - 5);
+        source = {x: prev.x, y: prev.y - 5};
         target = f.enemies.find(o => o.hp > 0 && !hit.has(o) && dist(prev, o) < 67);
       }
     }
@@ -313,6 +387,14 @@ function march(f, e, dt) {
   e.slow = Math.max(0, e.slow - dt);
   e.open = Math.max(0, e.open - dt);
   if (e.hp <= 0) return;
+  if (e.kind === 'shocker') {
+    e.pulseCD = Math.max(0, (e.pulseCD || 0) - dt);
+    if (!e.pulseCD && f.towers.some(t => t.hp > 0 && dist(t, e) <= shockTrigger)) {
+      effect(f, 'pulse', e.x, e.y);
+      e.pulseCD = 2.25;
+      sfx('shock');
+    }
+  }
   const heavy = e.kind === 'breaker' || e.kind === 'boss',
     speed = sheepStats[e.kind][1] * (e.slow ? .52 : 1);
   if (e.phase === 'recover') {
@@ -374,6 +456,7 @@ function fieldTick(dt) {
   }
   f.nextWave -= dt;
   if (f.nextWave <= 0) {
+    if (f.wave === 3) say('Shocker incoming! Its electric rings damage nearby turrets. Spread them out.');
     f.pending.push(...wavePlan(f));
     f.wave++;
     f.nextWave = Math.max(8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
@@ -403,6 +486,7 @@ function fieldTick(dt) {
   bolts(f, f.enemies, dt, e => wound(f, e, zapper(f, false).damage));
   defenses(f, dt);
   for (const e of f.enemies) march(f, e, dt);
+  advanceEffects(f, dt);
   f.towers = f.towers.filter(t => t.hp > 0);
   let bossDead = false;
   f.enemies = f.enemies.filter(e => {
@@ -411,7 +495,6 @@ function fieldTick(dt) {
     if (e.kind === 'boss') bossDead = true;
     return false;
   });
-  f.effects = f.effects.filter(e => (e.life -= dt) > 0);
   if (f.farm <= 0 || bossDead) finish(f.farm <= 0 ? 'defeat' : 'victory');
 }
 function startBoss(lane) {

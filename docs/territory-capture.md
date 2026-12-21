@@ -4,7 +4,7 @@ At the next relay on a road, the **E** prompt shows the price and Parts reward. 
 
 ## Make one connected network
 
-The reel is a fixed source. The 3–7 counted nodes are **target sockets in addition to the reel**. A completed cable joins a powered endpoint to a neighboring target. All targets must have a continuous path back to the reel. Branches are valid.
+The reel powers **3–7 target sockets**. A new run rolls socket positions, branches and guarded sockets separately for each road and depth. Retries and checkpoint resumes keep that relay's layout. Every socket has exactly one incoming line from the reel or a lower-numbered socket. Branches can be wired in either order, but they never reconnect. Every dashed line must become a working cable.
 
 1. Press **E** beside the reel or a powered socket that has an available neighbor. Brackets mark the sockets you can reach. Daisy can shoot while carrying the plug.
 2. Walk the plug to a bracketed target. The cable pays out behind Daisy. Its maximum reach is shown around the source. At the limit the line draws taut and Daisy can backtrack or press **Q** to drop it. A dropped cable reels in and can be taken again.
@@ -17,23 +17,23 @@ The reel is a fixed source. The 3–7 counted nodes are **target sockets in addi
 
 ## Pressure by distance
 
-| Relay depth | Scrap | Targets | Guarded sockets | Guards per socket |
+| Relay depth | Scrap | Targets | Number guarded | Guards per socket |
 |---|---:|---:|---|---:|
-| 1 · Pasture | 25 | 3 | 2 | 1 |
-| 2 · Dry pasture | 35 | 4 | 3 | 2 |
-| 3 · Desert | 45 | 5 | 2 and 5 | 3 |
-| 4 · Dominion fringe | 55 | 6 | 1 and 5 | 4 |
-| 5 · Cellar perimeter | 65 | 7 | 2 and 3 | 5 |
+| 1 · Pasture | 25 | 3 | 1 | 1 |
+| 2 · Dry pasture | 35 | 4 | 1 | 2 |
+| 3 · Desert | 45 | 5 | 2 | 3 |
+| 4 · Dominion fringe | 55 | 6 | 2 | 4 |
+| 5 · Cellar perimeter | 65 | 7 | 2 | 5 |
 
-The same depth uses the same layout on every road. The first post has a single chain of sockets. Later posts branch. At depth four, the first socket is guarded. At depth five, each branch has its own group of five guards.
+One pursuer chases Daisy. Its speed rises from 68 to 112 pixels per second across the five depths. After defeat it returns in 5.5 seconds at the first relay and 3.5 seconds at the last. It takes two shots to defeat at depths 1 and 2, then three shots from depth 3 onward.
 
-One pursuer chases Daisy. Defeating it starts a six-second respawn timer. Guards stay near their sockets and wind up before lunging. Both enemy types have 8 HP and take two zapper hits.
+Guards take two shots each. An orange line shows the path of a coming lunge. Sidestep it while firing. Deeper guards wind up faster, lunge farther and recover sooner.
 
 ## Return to the lane
 
 - **Success.** The final connection powers the post, deducts the price and awards 2 Parts, plus 1 extra at the third post. The field resumes with Daisy at the post and more ground available for building.
-- **First and second hits.** Each costs one hit pip and gives Daisy 1.6 seconds of protection. Existing links hold, a carried plug stays in hand and released cables keep working.
-- **Third hit.** Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build or interact. Sheep, towers and the farm continue normally. The stun countdown shows when she can act again. A retry starts the same layout with three hit pips, no completed links and fresh enemies.
+- **First and second hits.** Each costs one heart and gives Daisy 1.6 seconds of protection. Existing links hold, a carried plug stays in hand and released cables keep working.
+- **Third hit.** Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build or interact. Sheep, towers and the farm continue normally. The stun countdown shows when she can act again. A retry starts the same layout with three hearts, no completed links and fresh enemies.
 - **Pause.** Esc suspends the encounter. Resume continues it in place. Leaving for home or the yard discards the attempt and keeps the field checkpoint from relay entry.
 
 Damage resolves before a completed link on the same tick. If the third hit coincides with the last connection, Daisy loses the attempt and keeps her Scrap.
