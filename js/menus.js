@@ -26,6 +26,7 @@ function paintPanel() {
   $('overlay').classList.toggle('research', p.page !== undefined);
   $('overlay').classList.toggle('paused', p.type === 'Paused');
   $('overlay').classList.toggle('gramophone', p.type === 'Gramophone');
+  $('overlay').classList.toggle('battle-board', p.type === 'Home barn');
   $('panelType').textContent = p.type;
   $('panelTitle').textContent = p.title;
   $('panelText').textContent = p.body;
@@ -125,8 +126,8 @@ function enterBattlefield(nextField, saveOnEntry = false) {
 function resumeCheckpoint() {
   enterBattlefield(structuredClone(saved));
 }
-function briefing(diff) {
-  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire at the home barn’s Upgrade Table.';
+function briefing(diff, back) {
+  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire in Blueprints at the home barn.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
   const relayHint = 'Relays start at 25 Scrap. Capture relay ' + bonusInterval + ' for a bonus Part and a longer march for sheep on that road. Capture the relay marked with a diamond to stop a horde.';
   showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' ' + relayHint + ' Rewire all five relays on ' + needed({
@@ -135,31 +136,30 @@ function briefing(diff) {
     label: 'Enter the field',
     note: levels[diff] + ' · ' + (diff + 2) + ' lanes',
     run: () => enterBattlefield(newField(diff), true)
-  }], closePanel);
+  }], back);
 }
 function enterHomeBase(fromLoadGate = false) {
   readSave();
-  barnStations = levels.map((name, diff) => ({
-    name, diff, x: saved ? resumeSign.x + (diff + 1) * 192 : 265 + diff * 230, y: resumeSign.y
-  }));
-  if (saved) barnStations.unshift(resumeSign);
-  barnStations.push(gramophone, upgradeTable);
-  yard = fromLoadGate && saved ? {x: resumeSign.x, y: resumeSign.y + 39} : {x: W / 2, y: 356};
+  yard = fromLoadGate && saved ? barnApproach(battleBoard) : {x: W / 2, y: 356};
   yardWalkDistance = 0;
   switchMode('barn');
   closePanel();
-  if (fromLoadGate && !saved) say(saveReason + '. Choose an unlocked difficulty to start a run.');
+  if (fromLoadGate && !saved) say(saveReason + '. Visit Battle Field to start a run.');
 }
-function selectStation(diff) {
-  if (!unlocked(diff)) {
-    sfx('reject');
-    say(lockMessage(diff));
-    return;
-  }
-  if (!saved) {
-    briefing(diff);
-    return;
-  }
+function battleMenu(sel = 0) {
+  const rows = levels.map((label, diff) => ({
+    label,
+    note: (victories.has(diff) ? '✓ Cleared · ' : '') + (diff + 2) + ' lanes',
+    locked: !unlocked(diff),
+    reason: unlocked(diff) ? '' : lockMessage(diff),
+    run: () => selectDifficulty(diff)
+  }));
+  if (saved) rows.unshift({label: 'Resume', note: saveReason, run: resumeCheckpoint});
+  showPanel('Home barn', battleBoard.name, saved ? 'Resume your checkpoint or choose a difficulty.' : 'Choose a difficulty.',
+    rows, closePanel, {sel});
+}
+function selectDifficulty(diff) {
+  if (!saved) return briefing(diff, () => battleMenu(diff));
   showPanel('Pre-level', 'Resume or start over?', saveReason + '. Starting a new run replaces your checkpoint and forfeits ' + saved.parts + ' carried Parts when you enter the field.', [{
     label: 'Resume checkpoint',
     note: levels[saved.diff],
@@ -167,8 +167,8 @@ function selectStation(diff) {
   }, {
     label: 'Start new run',
     note: levels[diff],
-    run: () => briefing(diff)
-  }], closePanel);
+    run: () => briefing(diff, () => selectDifficulty(diff))
+  }], () => battleMenu(diff + 1));
 }
 function musicPlayer() {
   const rows = Object.entries(musicTracks).map(([song, {title}]) => ({
@@ -194,11 +194,11 @@ function updateSongStatus(unavailable) {
     song ? state + ' · ' + musicTracks[song].title : 'Choose a song';
   setText('panelText', panel.body);
 }
-function tableMenu(sel = 0) {
+function blueprintMenu(sel = 0) {
   const names = ['Daisy', ...towers.map(t => t.name)];
   const message = saved ? 'New research applies to your next run. Resume keeps your departure equipment.' :
     'Capture relays for Parts. Every third post on a lane pays a bonus. Bring home all on victory or ' + defeatPercent + ' on defeat.';
-  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', 'Farm research', message, names.map((name, page) => {
+  showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Farm research', message, names.map((name, page) => {
     const items = researchPages[page];
     const count = items.filter(item => profile.learned.includes(item.key)).length;
     return {label: name, note: count || !page ? count + '/' + items.length + ' learned' : 'Blueprint · ' + items[0].cost + ' Parts',
@@ -222,9 +222,9 @@ function researchPanel(page, sel = 0) {
       }
     };
   });
-  showPanel('Upgrade Table · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : 'Daisy’s Fence Zapper',
+  showPanel('Blueprints · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : 'Daisy’s Fence Zapper',
     page ? 'Learn tiers here. Spend Scrap on each placed tower.' : 'The relay zapper works from the start. The Field adapter enables lane fire.',
-    rows, () => tableMenu(page), {page, sel});
+    rows, () => blueprintMenu(page), {page, sel});
 }
 function describeResearch() {
   const {page, sel, rows} = panel;
@@ -276,7 +276,7 @@ function pauseGame() {
   const relay = mode === 'arena';
   const note = relay ? 'Discard attempt' : 'Save checkpoint';
   let message = relay ? 'Leaving for home or the yard discards this wiring attempt. Resume from the home barn at the relay entrance.' :
-    'Returning home or to the yard saves the battlefield. Use the Resume sign in the home barn to continue here.';
+    'Returning home or to the yard saves the battlefield. Choose Resume at the Battle Field board to continue here.';
   if (touchUI && !relay) {
     const plan = wavePlan(field);
     const lanes = [...new Set(plan.map(p => p.lane))];
@@ -308,11 +308,11 @@ function resultMenu() {
   const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
   const defeat = 'Gerald’s cellar keeps humming. You keep ' + defeatPercent + ' of carried Parts, rounded up.';
   showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
-    label: 'Visit Upgrade Table',
+    label: 'Visit Blueprints',
     run: () => {
       enterHomeBase();
-      yard = {x: upgradeTable.x - 40, y: upgradeTable.y};
-      tableMenu();
+      yard = barnApproach(blueprints);
+      blueprintMenu();
     }
   }, {
     label: 'Home barn',

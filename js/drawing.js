@@ -66,6 +66,17 @@ function sprite(rows, colors, x, y, scale = 2, flip = false) {
   });
   g.restore();
 }
+const heartPixels = [
+  ' oo   oo ', 'ohhrohrro', 'ohrrrrrro', 'orrrrrrro',
+  ' odrrrdo ', '  odrdo  ', '   odo   ', '    o    '
+];
+function drawHearts(hits, x, y) {
+  label('DAISY', x + 32, y, 13);
+  for (let i = 0; i < maxHearts; i++) {
+    const colors = i < hits ? {o: '#ffb6a3', h: '#fff2ca', r: '#f44956', d: '#ba2842'} : {o: '#a38b81'};
+    sprite(heartPixels, colors, x + 70 + i * 32, y + 11, 3);
+  }
+}
 // DaisyMk1's idle pose and four-frame walk share the same foot anchor.
 function cow(p, face = 1, scale = 1, blink = false, frame = 0) {
   if (blink) return;

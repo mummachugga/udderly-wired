@@ -1,5 +1,13 @@
 'use strict';
 
+const maxHearts = 3, hitGrace = 1.6;
+function hitDaisy(state) {
+  if (!state.hits || state.grace > 0) return;
+  state.hits--;
+  state.grace = state.hits ? hitGrace : 0;
+  sfx('hit');
+}
+
 const freshPlayer = (x, y, ax = 1, ay = 0) => ({
   x,
   y,

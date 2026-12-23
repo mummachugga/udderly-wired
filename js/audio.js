@@ -12,6 +12,7 @@ const musicTracks = {
 let audioCtx,
   fxGain,
   music,
+  cluckSound,
   track = null,
   audioActive = false,
   shotSound = -10;
@@ -31,6 +32,7 @@ function audioStart() {
   syncMusic();
 }
 function syncMusic() {
+  if (cluckSound && (mode !== 'barn' || panel || document.hidden || settings.mute)) cluckSound.pause();
   if (!music) return;
   let next = levels[field?.diff]?.toLowerCase() ?? 'easy';
   const player = panel?.type === 'Gramophone';
@@ -63,12 +65,24 @@ function syncMusic() {
 }
 function audioLevels() {
   if (fxGain) fxGain.gain.value = settings.mute ? 0 : settings.effects * .045;
+  if (cluckSound) cluckSound.volume = settings.mute ? 0 : settings.effects * .045;
   // Keep local MP3s on the media element so opening index.html from disk works.
   if (music) music.volume = settings.mute ? 0 : settings.music * .065;
   $('sound').querySelector('span').textContent = settings.mute ? 'Muted' : 'Sound on';
   $('sound').setAttribute('aria-pressed', String(!settings.mute));
   if (panel?.song) updateSongStatus();
   syncMusic();
+}
+function playCluck() {
+  if (settings.mute || !settings.effects) return;
+  if (!cluckSound) {
+    cluckSound = new Audio('./assets/hen.wav');
+    cluckSound.preservesPitch = false;
+  }
+  cluckSound.volume = settings.effects * .045;
+  cluckSound.playbackRate = .9 + Math.random() * .25;
+  cluckSound.currentTime = 0;
+  cluckSound.play().catch(() => {});
 }
 function storePrefs() {
   audioLevels();

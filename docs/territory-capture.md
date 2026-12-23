@@ -13,7 +13,7 @@ The reel powers **3–7 target sockets**. A new run rolls socket positions, bran
 
 **Shoot the guards at the contested socket.** Each guard you defeat nudges the ring toward the target. While any remain, the hostile cable pushes toward the source. Once all are down, the friendly cable advances on its own. The socket counts when the plug latches.
 
-**If Daisy leaves the guards alone**, the OCD cable eventually pushes the meeting point all the way to the source. The friendly lead retracts. Daisy can fetch it and retry that link. Other completed links hold. Each guarded socket summons its ring once per arena attempt, so surviving guards remain on retry and defeated guards stay down. A third hit on Daisy resets the whole arena, including the rings.
+**If Daisy leaves the guards alone**, the OCD cable eventually pushes the meeting point all the way to the source. The friendly lead retracts. Daisy can fetch it and retry that link. Other completed links hold. Each guarded socket summons its ring once per arena attempt, so surviving guards remain on retry and defeated guards stay down. Losing the last heart resets the whole arena, including the rings.
 
 ## Pressure by distance
 
@@ -32,8 +32,8 @@ Guards take two shots each. An orange line shows the path of a coming lunge. Sid
 ## Return to the lane
 
 - **Success.** The final connection powers the post, deducts the price and awards 2 Parts, plus 1 extra at the third post. The field resumes with Daisy at the post and more ground available for building.
-- **First and second hits.** Each costs one heart and gives Daisy 1.6 seconds of protection. Existing links hold, a carried plug stays in hand and released cables keep working.
-- **Third hit.** Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build or interact. Sheep, towers and the farm continue normally. The stun countdown shows when she can act again. A retry starts the same layout with three hearts, no completed links and fresh enemies.
+- **Health.** Daisy brings her remaining hearts and hit protection into the relay and keeps what remains on success. Each nonfatal hit costs one heart and gives her 1.6 seconds of protection. Existing links hold, a carried plug stays in hand and released cables keep working.
+- **Last heart.** Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build, interact or take damage. Sheep, towers and the farm continue normally. She recovers at the post with three hearts. A retry starts the same layout with no completed links and fresh enemies.
 - **Pause.** Esc suspends the encounter. Resume continues it in place. Leaving for home or the yard discards the attempt and keeps the field checkpoint from relay entry.
 
-Damage resolves before a completed link on the same tick. If the third hit coincides with the last connection, Daisy loses the attempt and keeps her Scrap.
+Damage resolves before a completed link on the same tick. If Daisy loses her last heart as the final connection completes, she loses the attempt and keeps her Scrap.

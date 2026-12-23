@@ -33,9 +33,9 @@ Entering a relay keeps the live battlefield in memory. The renderer draws the fr
 
 The browser stores one versioned checkpoint with the player’s banked Parts and research. A run includes the road seed, powered posts, tower positions and tiers, departure research, carried Parts, Scrap, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers and Daisy’s state. Difficulty wins, best times and sound preferences use separate storage entries.
 
-The game saves at run start, before relay entry, after success or failure and when returning home or to the yard from the field. A purchase at the Upgrade Table saves the profile without changing a parked run’s equipment. Victory and defeat save the final deposit and mark the run finished.
+The game saves at run start, before relay entry, after success or failure and when returning home or to the yard from the field. A purchase in Blueprints saves the profile without changing a parked run’s equipment. Victory and defeat save the final deposit and mark the run finished.
 
-Leaving during wiring discards the attempt and preserves the pre-entry checkpoint. **Load Game** opens the home barn. Only a valid, unfinished checkpoint gets a **Resume** sign. Closing the tab can lose play since the last save. If storage is unavailable, the game keeps progress in memory and displays “Progress lasts for this session.”
+Leaving during wiring discards the attempt and preserves the pre-entry checkpoint. **Load Game** opens the home barn. The **Battle Field** board offers **Resume** only for a valid, unfinished checkpoint. Closing the tab can lose play since the last save. If storage is unavailable, the game keeps progress in memory and displays “Progress lasts for this session.”
 
 ## Sound
 
@@ -47,7 +47,7 @@ The `musicTracks` table in [audio.js](../js/audio.js) maps each scene to a recor
 |---|---|
 | Initial game load | `main_theme_with_moo.mp3`, played once |
 | Yard and resting screen after the opening track ends, or after returning from the barn or a run | `main_theme_without_intro.mp3`, looped |
-| Home barn, Upgrade Table and pre-level briefing | `homebase_theme_jazz.mp3`, looped |
+| Home barn, Blueprints and pre-level briefing | `homebase_theme_jazz.mp3`, looped |
 | Easy battlefield and relay enclosures | `easy.mp3`, looped |
 | Medium battlefield and relay enclosures | `mid.mp3`, looped |
 | Hard battlefield and relay enclosures | `hard.mp3`, looped |

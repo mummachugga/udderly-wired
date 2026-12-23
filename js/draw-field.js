@@ -466,8 +466,8 @@ function drawField(hud = true) {
   drawFog(f, c);
   if (overlay?.preview) drawLayer(overlay.preview);
   drawFrontiers(f, next, c);
-  cow(f.player, f.player.ax);
-  if (zapper(f, false)) sight(f.player);
+  cow(f.player, f.player.ax, 1, f.grace > 0 && Math.floor(f.grace * 10) % 2 === 1);
+  if (!f.stun && zapper(f, false)) sight(f.player);
   if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
   if (preview) {
     ring(preview.x, preview.y, preview.range, '#f2d27a', 2);
@@ -476,6 +476,12 @@ function drawField(hud = true) {
   }
   g.restore();
   if (hud) {
+    if (mode !== 'arena') {
+      const x = touchUI ? 10 : 492;
+      rect(x, 10, 164, f.stun ? 56 : 33, '#243228ee');
+      drawHearts(f.hits, x, 27);
+      if (f.stun) label((f.respawnAtBarn ? 'BARN IN ' : 'STUN · ') + f.stun.toFixed(1) + ' s', x + 82, 53, 13, '#ffd283');
+    }
     if (touchUI) {
       g.save();
       g.translate(0, canvas.height - H);
@@ -486,8 +492,7 @@ function drawField(hud = true) {
     }
     const o = fieldObject(), tower = nearbyTower(f);
     const prompt = o ? 'E · ' + promptFor(o) : tower ? 'B · ' + towers[tower.model].name + ' ' + tierNames[tower.tier - 1] : '';
-    if (f.stun > 0) plaque('STUN · ' + f.stun.toFixed(1) + ' s', f.player.x - c.x, f.player.y - c.y + 23, '#ffd283');
-    else if (prompt && !panel) plaque(prompt, f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
+    if (!f.stun && prompt && !panel) plaque(prompt, f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
     fieldHUD(f, next);
   }
 }

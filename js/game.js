@@ -29,7 +29,10 @@ function tick(dt) {
     const stride = Math.hypot(yard.x - previousX, yard.y - previousY);
     yardWalkDistance = stride ? yardWalkDistance + stride : 0;
     if (yard.x !== previousX) yardFacing = Math.sign(yard.x - previousX);
-    if (mode === 'barn') return;
+    if (mode === 'barn') {
+      tickHen(dt);
+      return;
+    }
     if (yard.x < 63 && (yard.y < 205 || yard.y > 282)) yard.x = 63;
     if (yard.x < 15) fade = .001;
     for (let i = 0; i < 3; i++) {

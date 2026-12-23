@@ -4,20 +4,11 @@ function cable(a, b, t, color) {
   line(a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, '#3e4035', 6);
   line(a.x, a.y, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, color, 3);
 }
-const heartPixels = [
-  ' oo   oo ', 'ohhrohrro', 'ohrrrrrro', 'orrrrrrro',
-  ' odrrrdo ', '  odrdo  ', '   odo   ', '    o    '
-];
 function relayStatus(a, status) {
   const y = box.y - 24;
   rect(box.x - 5, y - 16, box.w + 10, 32, '#19291f');
   rect(box.x - 5, y + 14, box.w + 10, 2, '#718060');
-  label('DAISY', box.x + 27, y, 13);
-  for (let i = 0; i < 3; i++) {
-    const full = i < a.hits;
-    const colors = full ? {o: '#ffb6a3', h: '#fff2ca', r: '#f44956', d: '#ba2842'} : {o: '#a38b81'};
-    sprite(heartPixels, colors, box.x + 65 + i * 32, y + 11, 3);
-  }
+  drawHearts(a.hits, box.x - 5, y);
   label(roadName(a.lane).toUpperCase() + ' / ' + depths[a.depth - 1].toUpperCase(), box.x + 159, y, 12, ivory, 'left');
   label(a.links.length + '/' + (a.nodes.length - 1) + ' WIRED', box.x + 395, y, 12, '#c8df8a');
   label(status, box.x + box.w - 10, y, 12, '#ffcf83', 'right');

@@ -242,72 +242,117 @@ function drawGramophone({x, y, name}) {
   g.restore();
   sprite(['  ####','  #  #','  #  #','  # ##','### ##','###   '], {'#': ivory}, x + 37, y - 59, 3);
 }
-function drawStation(station) {
-  const {x, y, diff, name} = station;
-  if (station === gramophone) return drawGramophone(station);
-  if (station === upgradeTable) {
-    oval(x, y, 83, 8, '#321f16aa');
-    for (const dx of [-70, 58]) rect(x + dx, y - 30, 12, 33, '#55331f');
-    rect(x - 80, y - 51, 160, 38, '#3c2a1b');
-    rect(x - 77, y - 48, 154, 32, '#a06433');
-    rect(x - 74, y - 45, 148, 26, '#263e3d');
-    label(name, x, y - 32, 18, '#ffe7a7', 'center', 'Georgia');
-    rect(x - 82, y - 56, 164, 6, '#db9952');
-    for (const dx of [-55, -30, 51]) {
-      rect(x + dx - 5, y - 69, 10, 13, '#43544c');
-      for (let i = 0; i < 3; i++) rect(x + dx - 7, y - 67 + i * 4, 14, 2, honey);
-    }
-    rect(x - 8, y - 64, 38, 8, '#7ba4a5');
-    rect(x - 4, y - 62, 21, 2, ivory);
-    return;
+function drawBlueprints({x, y, name}) {
+  oval(x, y, 83, 8, '#321f16aa');
+  for (const dx of [-70, 58]) rect(x + dx, y - 30, 12, 33, '#55331f');
+  rect(x - 80, y - 51, 160, 38, '#3c2a1b');
+  rect(x - 77, y - 48, 154, 32, '#a06433');
+  rect(x - 74, y - 45, 148, 26, '#263e3d');
+  label(name, x, y - 32, 18, '#ffe7a7', 'center', 'Georgia');
+  rect(x - 82, y - 56, 164, 6, '#db9952');
+  for (const dx of [-55, -30, 51]) {
+    rect(x + dx - 5, y - 69, 10, 13, '#43544c');
+    for (let i = 0; i < 3; i++) rect(x + dx - 7, y - 67 + i * 4, 14, 2, honey);
   }
-  const resume = station === resumeSign;
-  const open = resume || unlocked(diff), cleared = victories.has(diff);
-  const top = y - 84, left = x - 86;
-  const trim = open ? '#edc87a' : '#ae9170';
-  oval(x + 5, y + 3, 84, 7, '#331e1377');
-  for (const dx of [-61, 54]) {
-    rect(x + dx, top + 47, 10, 36, '#53331e');
-    rect(x + dx + 2, top + 50, 3, 31, '#ae7840');
+  rect(x - 8, y - 64, 38, 8, '#7ba4a5');
+  rect(x - 4, y - 62, 21, 2, ivory);
+}
+function drawBattleBoard({x, y, name, height}) {
+  g.save();
+  g.translate(x, y - height);
+  oval(2, height, 87, 8, '#321f16aa');
+  for (const dx of [-73, 61]) {
+    rect(dx, 90, 12, 32, '#432619');
+    rect(dx + 2, 94, 6, 26, '#96502c');
+    rect(dx + 2, 101, 2, 18, '#d38f4d');
   }
-  rect(left, top, 172, 65, '#3e2719');
-  rect(left + 2, top + 2, 168, 60, trim);
-  rect(left + 5, top + 5, 162, 54, resume ? '#394b55' : open ? '#344c3c' : '#493d35');
-  for (const dx of [-76, 74]) rect(x + dx, top + 10, 3, 3, trim);
-  label(name, x, top + 24, 24, '#fff0d1', 'center', 'Georgia');
-  if (!open) {
-    // Brass padlock beside the prerequisite.
-    g.strokeStyle = trim;
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(x - 47, top + 44, 3, Math.PI, 0);
-    g.stroke();
-    rect(x - 52, top + 44, 10, 7, trim);
-    label('Beat ' + levels[diff - 1], x + 9, top + 47, 12, '#f1d8b6');
-  } else if (resume) {
-    label(levels[saved.diff] + ' checkpoint', x, top + 47, 12, '#e7e4cb');
-  } else {
-    label(cleared ? '✓ Cleared' : (diff + 2) + ' lanes', x, top + 47, 12, '#d6e9bf');
+  rect(-92, 0, 184, 100, '#392117');
+  rect(-89, 3, 178, 94, '#aa6235');
+  rect(-89, 3, 178, 3, '#eeb86b');
+  rect(-83, 9, 166, 82, '#13211f');
+  rect(-81, 11, 162, 79, '#203f38');
+  for (const dx of [-87, 84]) {
+    rect(dx, 8, 3, 3, honey);
+    rect(dx, 84, 3, 3, honey);
   }
+  // Chalk tray with two sticks and a felt eraser.
+  rect(-92, 91, 184, 4, '#e4a05b');
+  rect(37, 84, 27, 7, '#372424');
+  rect(37, 84, 27, 3, '#c5804e');
+  rect(-60, 87, 15, 4, ivory);
+  rect(-42, 87, 9, 4, '#ffd26e');
+
+  const chalk = '#f3f4dc', gold = '#ffdb7a';
+  label(name, 0, 26, 21, chalk, 'center', 'Georgia');
+  g.lineCap = 'round';
+  line(-59, 39, 57, 38, chalk, 1);
+  // Two formations and three routes to break through the defense.
+  for (const dx of [-54, -25, 2, 26, 55]) ring(dx, 77, 4, chalk, 2);
+  for (const [u, v] of [[-39, 55], [-10, 60], [15, 49], [32, 50], [62, 58]]) {
+    line(u - 3, v - 3, u + 3, v + 3, gold);
+    line(u - 3, v + 3, u + 3, v - 3, gold);
+  }
+  line(-54, 68, -54, 57, chalk);
+  line(-54, 57, -65, 48, chalk);
+  line(-65, 48, -64, 55, chalk);
+  line(-65, 48, -58, 47, chalk);
+  line(-25, 68, -25, 48, chalk);
+  line(-25, 48, -30, 54, chalk);
+  line(-25, 48, -20, 54, chalk);
+  g.setLineDash([4, 4]);
+  g.strokeStyle = chalk;
+  g.beginPath();
+  g.moveTo(2, 68);
+  g.bezierCurveTo(2, 45, 46, 80, 49, 46);
+  g.stroke();
+  g.setLineDash([]);
+  line(49, 46, 43, 51, chalk);
+  line(49, 46, 52, 53, chalk);
+  g.restore();
+}
+function drawBarnStation(stop) {
+  if (stop === battleBoard) drawBattleBoard(stop);
+  else if (stop === gramophone) drawGramophone(stop);
+  else if (stop === blueprints) drawBlueprints(stop);
+  else if (stop === barnDoor) plaque('↑ Yard', stop.x, stop.y - 42);
+}
+function drawSpotlight(stop) {
+  const {x, y, width, height} = stop;
+  const radius = width / 2 + 36, top = -height - 115;
+  g.save();
+  g.translate(x, y);
+  const beam = g.createLinearGradient(0, top, 0, 0);
+  beam.addColorStop(0, '#ffedaa00');
+  beam.addColorStop(.5, '#ffe99a55');
+  beam.addColorStop(1, '#ffe89422');
+  poly(beam, [[-22, top], [22, top], [radius, 0], [-radius, 0]]);
+  g.scale(radius, 38);
+  const pool = g.createRadialGradient(0, 0, 0, 0, 0, 1.1);
+  pool.addColorStop(0, '#fff6bbbc');
+  pool.addColorStop(.76, '#ffe4837a');
+  pool.addColorStop(1, '#ffd27000');
+  oval(0, 0, 1.1, 1.1, pool);
+  g.restore();
 }
 function drawHomeBase() {
-  const barnArt = $('home-barn');
+  const barnArt = $('home-barn'), stop = barnStop();
   g.drawImage(barnArt, 0, 0, W, H);
-  plaque('↑ Yard', barnDoor.x, barnDoor.y - 42);
-  const drawDaisy = () => cow(yard, yardFacing, 1.5, false, Math.floor(yardWalkDistance / 15) % 4);
-  if (yard.y < barnStations[0].y) drawDaisy();
-  barnStations.forEach(drawStation);
-  if (yard.y >= barnStations[0].y) drawDaisy();
   drawBarnFence(barnArt);
-  const stop = barnStop();
+  rect(0, 0, W, H, '#100e2458');
+  for (const station of barnStations) if (station !== stop) drawBarnStation(station);
+  if (stop) {
+    rect(0, 0, W, H, '#100e2450');
+    drawSpotlight(stop);
+    drawBarnStation(stop);
+  }
+  if (hen.y <= yard.y) drawHen();
+  cow(yard, yardFacing, 1.5, false, Math.floor(yardWalkDistance / 15) % 4);
+  if (hen.y > yard.y) drawHen();
+  drawCluck();
   if (stop && !touchUI) {
-    let prompt;
-    if (stop === barnDoor) prompt = 'E · Return to yard';
-    else if (stop === resumeSign) prompt = 'E · Resume checkpoint';
-    else if (stop === upgradeTable) prompt = 'E · Upgrade Table · ' + profile.parts + ' Parts';
-    else if (stop === gramophone) prompt = 'E · Music Player';
-    else prompt = unlocked(stop.diff) ? 'E · Play ' + stop.name : 'Locked · Beat ' + levels[stop.diff - 1];
-    plaque(prompt, yard.x, yard.y + 22);
+    const action = stop === barnDoor ? 'Return to yard' : stop === gramophone ? 'Music Player' :
+      stop === blueprints ? 'Blueprints · ' + profile.parts + ' Parts' : stop.name;
+    plaque('E · ' + action, yard.x, Math.max(stop.y, yard.y) + 22);
   }
 }
 function drawBarnFence(art) {

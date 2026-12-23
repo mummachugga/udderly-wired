@@ -9,10 +9,10 @@ function use() {
   } else if (mode === 'barn') {
     const stop = barnStop();
     if (stop === barnDoor) returnYard();
-    else if (stop === resumeSign) resumeCheckpoint();
-    else if (stop === upgradeTable) tableMenu();
+    else if (stop === battleBoard) battleMenu();
+    else if (stop === blueprints) blueprintMenu();
     else if (stop === gramophone) musicPlayer();
-    else if (stop) selectStation(stop.diff);
+    else if (dist(yard, hen) <= 65) cluck();
   } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
     const o = fieldObject();
     if (!o) return;
@@ -130,10 +130,12 @@ canvas.addEventListener('pointerdown', e => {
   document.activeElement?.blur?.();
   pointer = pointerAt(e);
   if (mode === 'barn') {
-    const station = barnStations.find(s => Math.abs(pointer.x - s.x) <= 86 && pointer.y >= s.y - 84 && pointer.y <= s.y + 6);
-    const door = Math.abs(pointer.x - barnDoor.x) <= 45 && pointer.y >= 58 && pointer.y <= barnDoor.y;
-    const stop = station || (door ? barnDoor : null);
-    yardGoal = stop ? {x: stop.x, y: stop.y + 12, gate: true} : {
+    const stop = barnStations.find(s => Math.abs(pointer.x - s.x) <= s.width / 2 && pointer.y >= s.y - s.height && pointer.y <= s.y + 6);
+    if (!stop && Math.abs(pointer.x - hen.x) <= 25 && Math.abs(pointer.y - hen.y + 15) <= 23) {
+      cluck();
+      return;
+    }
+    yardGoal = stop ? {...barnApproach(stop), gate: true} : {
       x: clamp(pointer.x, 156, W - 156), y: clamp(pointer.y, barnDoor.y, 386)
     };
     return;
@@ -178,6 +180,7 @@ function focusLost() {
   yardGoal = null;
   if (!panel && (mode === 'field' || mode === 'arena')) pauseGame();
   if (music) music.pause();
+  if (cluckSound) cluckSound.pause();
   if (audioCtx?.state === 'running') audioCtx.suspend().catch(() => {});
   audioActive = false;
 }

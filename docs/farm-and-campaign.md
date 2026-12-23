@@ -34,4 +34,4 @@ After reaching the threshold, walk to the lever just east of any completed lane 
 
 The Bellwether stops to batter nearby towers. Its vanes open periodically on the march and after each swing. It takes full damage while open and only 28% while closed.
 
-Defeat the Bellwether with the farm still standing to win. If both fall on the same tick, the farm’s loss takes priority. Victory records the fastest battlefield time for that difficulty and unlocks the next difficulty, if any. The result screen offers **Visit Upgrade Table**, **Home barn** and **Return to Yard**.
+Defeat the Bellwether with the farm still standing to win. If both fall on the same tick, the farm’s loss takes priority. Victory records the fastest battlefield time for that difficulty and unlocks the next difficulty, if any. The result screen offers **Visit Blueprints**, **Home barn** and **Return to Yard**.

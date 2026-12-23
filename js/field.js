@@ -99,13 +99,17 @@ function nextHorde(f, afterLane = -1) {
   }
   return null;
 }
+const barnSpawn = f => freshPlayer(145, gateY(f) + 38);
 function newField(diff) {
   const f = {
     diff,
     parts: 0,
     learned: [...profile.learned],
     seed: Math.floor(Math.random() * 0x100000000),
-    player: freshPlayer(145, gateY({diff}) + 38),
+    player: barnSpawn({diff}),
+    hits: maxHearts,
+    grace: 0,
+    respawnAtBarn: false,
     held: Array(diff + 2).fill(0),
     farm: 100,
     wall: 0,
@@ -242,13 +246,15 @@ function effect(f, kind, x, y, tx = x, ty = y) {
 function pulseRadius(life) {
   return shockRadius * clamp(1 - life / shockDuration, 0, 1);
 }
-function advanceEffects(f, dt) {
+function advanceEffects(f, dt, previousPlayer = f.player) {
   f.effects = f.effects.filter(e => {
     const before = e.life;
     e.life -= dt;
     if (e.kind === 'pulse') {
       // Only the moving front hits. A released pulse outlives its Shocker.
       const inner = pulseRadius(before), outer = pulseRadius(e.life);
+      // Check both positions so walking into the front can't skip over it.
+      if ((!inner || dist(previousPlayer, e) > inner) && dist(f.player, e) <= outer) hitDaisy(f);
       let hit = false;
       for (const t of f.towers) {
         const d = dist(t, e);
@@ -389,7 +395,8 @@ function march(f, e, dt) {
   if (e.hp <= 0) return;
   if (e.kind === 'shocker') {
     e.pulseCD = Math.max(0, (e.pulseCD || 0) - dt);
-    if (!e.pulseCD && f.towers.some(t => t.hp > 0 && dist(t, e) <= shockTrigger)) {
+    if (!e.pulseCD && ((f.hits && dist(f.player, e) <= shockTrigger) ||
+        f.towers.some(t => t.hp > 0 && dist(t, e) <= shockTrigger))) {
       effect(f, 'pulse', e.x, e.y);
       e.pulseCD = 2.25;
       sfx('shock');
@@ -442,10 +449,18 @@ function march(f, e, dt) {
 function fieldTick(dt) {
   const f = field;
   f.time += dt;
-  const stunned = f.stun > 0;
-  f.stun = Math.max(0, f.stun - dt);
-  if (f.stun < 1e-8) f.stun = 0;
-  if (!stunned) {
+  const previousPlayer = {x: f.player.x, y: f.player.y};
+  if (f.stun > 0) {
+    f.stun -= dt;
+    if (f.stun < 1e-8) {
+      f.stun = 0;
+      if (f.respawnAtBarn) f.player = barnSpawn(f);
+      f.respawnAtBarn = false;
+      f.hits = maxHearts;
+      f.grace = hitGrace;
+    }
+  } else {
+    f.grace = Math.max(0, f.grace - dt);
     move(f.player, 179, dt, 30, worldWidth - 25, 28, fieldHeight(f) - 20);
     aimAndFire(f, dt);
   }
@@ -456,7 +471,7 @@ function fieldTick(dt) {
   }
   f.nextWave -= dt;
   if (f.nextWave <= 0) {
-    if (f.wave === 3) say('Shocker incoming! Its electric rings damage nearby turrets. Spread them out.');
+    if (f.wave === 3) say('Shocker incoming! Its electric rings hit Daisy and nearby turrets.');
     f.pending.push(...wavePlan(f));
     f.wave++;
     f.nextWave = Math.max(8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
@@ -485,8 +500,16 @@ function fieldTick(dt) {
   });
   bolts(f, f.enemies, dt, e => wound(f, e, zapper(f, false).damage));
   defenses(f, dt);
-  for (const e of f.enemies) march(f, e, dt);
-  advanceEffects(f, dt);
+  for (const e of f.enemies) {
+    march(f, e, dt);
+    if (e.hp > 0 && dist(e, f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
+  }
+  advanceEffects(f, dt, previousPlayer);
+  if (!f.hits && !f.stun) {
+    f.stun = 5;
+    f.respawnAtBarn = true;
+    say('Daisy is down. She’ll return to the barn in five seconds.');
+  }
   f.towers = f.towers.filter(t => t.hp > 0);
   let bossDead = false;
   f.enemies = f.enemies.filter(e => {

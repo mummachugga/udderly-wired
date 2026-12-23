@@ -53,7 +53,6 @@ test('wiring all branches accounts for every cable and completes each depth', ()
   for (let depth = 1; depth <= 5; depth++) {
     game.enterRelay(0);
     const a = vm.runInContext('arena', game);
-    a.grace = 100;
     for (const [u, v] of a.edges) {
       const use = i => {
         a.player.x = a.nodes[i].x;
@@ -65,6 +64,7 @@ test('wiring all branches accounts for every cable and completes each depth', ()
       use(v);
       assert.equal(a.guards.length, a.nodes[v].guarded ? depth : 0);
       for (let i = 0; i < 120 && !a.nodes[v].powered; i++) {
+        a.grace = 1; // Isolate wiring without carrying an invalid timer into the checkpoint.
         if (i === 45) for (const guard of a.guards) guard.hp = 0;
         game.arenaTick(DT);
       }
@@ -72,6 +72,7 @@ test('wiring all branches accounts for every cable and completes each depth', ()
     }
     assert.deepEqual(a.links, a.edges);
     assert.equal(f.held[0], depth);
+    assert.ok(game.validField(f));
   }
   assert.equal(f.scrap, 75);
 });
@@ -91,6 +92,145 @@ test('standing still costs a heart, sidestepping the warning avoids the lunge', 
     for (let i = 0; i < 36; i++) game.arenaTick(DT);
     game.moveStick.y = 0;
     assert.equal(a.hits, dodge ? 3 : 2);
+  }
+});
+
+test('lane sheep hurt Daisy on contact and keep marching without targeting her', () => {
+  for (const kind of ['runner', 'flockling', 'breaker', 'shocker', 'boss']) {
+    const f = vm.runInContext('field = newField(0)', game);
+    const e = game.spawn(f, 0, kind, 600);
+    Object.assign(f.player, {x: e.x, y: e.y});
+    game.spawn(f, 0, 'runner', 600);
+    for (let i = 0; i < 30; i++) game.fieldTick(DT);
+    assert.equal(f.hits, 2, kind);
+    assert.equal(e.phase, 'walk');
+    assert.equal(e.target, '');
+    assert.ok(e.x < 600);
+    assert.ok(Math.abs(e.y - game.routeY(f, e.lane, e.x)) < 1e-8);
+    assert.equal(f.farm, 100);
+  }
+});
+
+test('hearts and hit protection carry into a relay, out on success and through a checkpoint', () => {
+  const f = vm.runInContext('field = newField(0)', game);
+  const e = game.spawn(f, 0, 'runner', 600);
+  Object.assign(f.player, {x: e.x, y: e.y});
+  game.fieldTick(DT);
+  game.enterRelay(0);
+  const a = vm.runInContext('arena', game);
+  assert.equal(a.hits, 2);
+  assert.equal(a.grace, f.grace);
+  Object.assign(a.pursuer, {x: a.player.x, y: a.player.y, arrive: 0});
+  game.arenaTick(DT);
+  assert.equal(a.hits, 2);
+  for (let i = 0; i < 100; i++) game.arenaTick(DT);
+  assert.equal(a.hits, 1);
+  assert.equal(f.hits, 2);
+  game.resolveRelay(true);
+  assert.equal(f.hits, 1);
+  assert.equal(f.grace, a.grace);
+  game.readSave();
+  const saved = vm.runInContext('saved', game);
+  assert.equal(saved.hits, 1);
+  assert.equal(saved.grace, a.grace);
+  game.enterRelay(1);
+  assert.equal(vm.runInContext('arena.hits', game), 1);
+});
+
+test('losing the last heart in a relay stuns Daisy at the post for five live seconds', () => {
+  const f = vm.runInContext('field = newField(0)', game);
+  f.hits = 1;
+  game.enterRelay(0);
+  const a = vm.runInContext('arena', game);
+  Object.assign(a.pursuer, {x: a.player.x, y: a.player.y, arrive: 0});
+  game.arenaTick(DT);
+  assert.equal(vm.runInContext('mode', game), 'field');
+  assert.equal(f.stun, 5);
+  assert.equal(f.hits, 0);
+  assert.equal(f.scrap, 60);
+  assert.equal(f.held[0], 0);
+  const post = game.fieldObjects(f).find(o => o.lane === 0);
+  const e = game.spawn(f, 0, 'shocker', post.x);
+  game.effect(f, 'pulse', post.x, post.y);
+  for (let i = 0; i < 299; i++) game.fieldTick(DT);
+  assert.ok(f.stun > 0 && e.x < post.x);
+  assert.equal(f.hits, 0);
+  game.fieldTick(DT);
+  assert.equal(f.stun, 0);
+  assert.equal(f.hits, 3);
+  assert.equal(f.player.x, post.x);
+  assert.equal(f.player.y, post.y);
+  game.enterRelay(0);
+  assert.equal(vm.runInContext('arena.hits', game), 3);
+});
+
+test('a lane knockout waits five live seconds before returning Daisy to her starting point', () => {
+  const f = vm.runInContext('field = newField(2)', game);
+  const start = {...f.player};
+  const e = game.spawn(f, 2, 'runner', 850);
+  Object.assign(f.player, {x: e.x, y: e.y});
+  f.hits = 1;
+  f.learned.push('adapter');
+  game.fieldTick(DT);
+  assert.equal(f.stun, 5);
+  assert.equal(f.hits, 0);
+  game.fire(f);
+  assert.equal(f.shots.length, 0);
+  game.moveStick.x = 1;
+  try {
+    for (let i = 0; i < 120; i++) game.fieldTick(DT);
+    game.checkpoint();
+    game.readSave();
+    const resumed = vm.runInContext('field = saved', game);
+    for (let i = 0; i < 179; i++) game.fieldTick(DT);
+    assert.equal(resumed.player.x, 850);
+    assert.equal(resumed.hits, 0);
+    assert.ok(resumed.enemies[0].x < e.x);
+    game.fieldTick(DT);
+    assert.deepEqual({...resumed.player}, start);
+    assert.equal(resumed.hits, 3);
+    assert.equal(resumed.stun, 0);
+    assert.equal(resumed.scrap, 65);
+    game.fieldTick(DT);
+    assert.ok(resumed.player.x > start.x);
+  } finally {
+    game.moveStick.x = 0;
+  }
+});
+
+test('a Shocker pulses near Daisy without turrets and only hits when the ring crosses her', () => {
+  const f = vm.runInContext('field = newField(0)', game);
+  const e = game.spawn(f, 0, 'shocker', 600);
+  Object.assign(f.player, {x: e.x, y: e.y + 90});
+  game.fieldTick(DT);
+  assert.equal(f.effects[0].kind, 'pulse');
+  assert.equal(f.hits, 3);
+  f.enemies = [];
+  for (let i = 0; i < 19; i++) game.fieldTick(DT);
+  assert.equal(f.hits, 3);
+  game.moveStick.y = -1;
+  game.fieldTick(DT);
+  game.moveStick.y = 0;
+  assert.equal(f.hits, 2);
+  for (let i = 0; i < 120; i++) game.fieldTick(DT);
+  assert.equal(f.hits, 2);
+});
+
+test('older checkpoints get full health or finish their existing stun at the post', () => {
+  for (const stun of [0, 2]) {
+    const f = game.newField(0);
+    f.player.x = 510;
+    f.stun = stun;
+    delete f.hits;
+    delete f.grace;
+    delete f.respawnAtBarn;
+    game.checkpoint(f);
+    game.readSave();
+    const resumed = vm.runInContext('field = saved', game);
+    assert.equal(resumed.hits, stun ? 0 : 3);
+    for (let i = 0; i < 120; i++) game.fieldTick(DT);
+    assert.equal(resumed.hits, 3);
+    assert.equal(resumed.player.x, 510);
   }
 });
 

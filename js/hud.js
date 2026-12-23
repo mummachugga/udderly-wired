@@ -37,16 +37,16 @@ function updateChrome() {
     tag = 'Barn guide';
     const stop = barnStop();
     if (stop === barnDoor) guide = 'Press E to return to the staging yard.';
-    else if (stop === resumeSign) guide = 'Press E to resume your checkpoint, or choose a difficulty sign for a new run.';
-    else if (stop === upgradeTable) guide = 'E · Spend banked Parts on Daisy and tower research.';
+    else if (stop === battleBoard) guide = saved ? 'Press E to resume your checkpoint or choose a difficulty.' : 'Press E to choose a difficulty.';
+    else if (stop === blueprints) guide = 'E · Spend banked Parts on Daisy and tower research.';
     else if (stop === gramophone) guide = 'Press E to listen to the soundtrack.';
-    else if (stop) guide = unlocked(stop.diff) ? stop.name + ' · Defend ' + (stop.diff + 2) + ' lanes. Capture ' + (stop.diff + 1) + ' to reach the Bellwether.' : lockMessage(stop.diff);
-    else guide = 'Choose a difficulty, Gramophone or Upgrade Table. Press E nearby or click to walk over.';
+    else guide = 'Visit Battle Field, Gramophone or Blueprints. Press E in the spotlight or click to walk over.';
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,
       o = fieldObject();
-    if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
+    if (f.respawnAtBarn) guide = 'Daisy returns to the barn in ' + f.stun.toFixed(1) + ' seconds.';
+    else if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
     else if (o) guide = 'E · ' + promptFor(o);
     else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
     else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';

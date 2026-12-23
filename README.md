@@ -6,11 +6,13 @@ After Farmer Gerald dies, his cellar computer takes control of the sheep at Rigg
 
 Open the published game in a phone browser, or open [index.html](index.html) on a desktop to play offline. Keep the [js](js/), [assets](assets/) and [music](music/) folders beside it when copying the game or publishing to GitHub Pages. Tap, click or press a key on the title screen to start the 10-second opening. The Rigg-Li Hatchery logo appears first, followed by two random puns and “UDDER CHAOS IMMINENT.”
 
-Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to a difficulty sign and press **E**, or click the sign. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
+Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to the **Battle Field** chalkboard in the upper right and press **E**, or click the board. A spotlight marks what Daisy can use. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 
 ## Defending the farm
 
-Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets. A third hit sends her back to the field with a five-second stun.
+Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.
+
+**Daisy shares three hearts across the field and relays.** Lane sheep stay on their roads and cost her a heart on contact. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with three hearts.
 
 The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
 
@@ -18,7 +20,7 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s three hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road.
 
-Visit the **Upgrade Table** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
+Visit **Blueprints** in the home barn to spend banked Parts. The 4-Part Field adapter enables short-range lane shots. You can also improve either zapper, learn the Bale Lobber and Fence Coil blueprints, or research tower tiers, damage and range. Purchases carry across difficulties and take effect on your next new run. Resuming a checkpoint restores the research you left with.
 
 **Watch the minimap for sheep in the fog.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 
@@ -26,7 +28,7 @@ The green outline shows where Daisy can build now. Blue stripes show the ground 
 
 **Gold arrows on the minimap show where the next wave starts.** Sheep enter each road at its nearest uncaptured +1 Parts bonus relay. On the current five-post roads, that’s relay 3. Capture it to push new sheep back to the far end of that road. Sheep already marching keep their positions.
 
-**Spread out your turrets.** Starting on wave 3, purple Shockers send out electric rings that cost each turret they cross 8 HP. Watch for their purple markers on the minimap. Four hits can wreck a fresh Seed Spitter.
+**Spread out your turrets.** Starting on wave 3, purple Shockers send out electric rings when Daisy or a turret gets close. A ring costs Daisy one heart and each turret it crosses 8 HP. Watch for their purple markers on the minimap. Four hits can wreck a fresh Seed Spitter.
 
 Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
 
@@ -42,13 +44,13 @@ The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3
 
 ### Phone
 
-Play in portrait or landscape. Tap a sign or its matching button to walk there. Choose **New Game**, **Easy**, then **Enter the field**.
+Play in portrait or landscape. Tap a sign or its matching button to walk there. Choose **New Game**, **Battle Field**, **Easy**, then **Enter the field**.
 
 - Drag **Move** with your left thumb. A short drag lets Daisy inch into position.
 - Drag **Fire** with your right thumb to aim and shoot while moving. You can also press and hold a target on the map. The zapper works inside relays from the start. Lane fire unlocks with the Field adapter.
 - Tap **Build** on powered ground, pick a turret and tap **Build** to confirm. Near a tower the button changes to **Inspect**.
 - Approach a relay and tap **Rewire**. Tap **Take plug** at a powered socket, walk to a marked socket and tap **Release**. **Reel in** cancels a carried cable. The same controls let you use the workshop and cellar lever.
-- Tap **Pause** to see the next wave, resume, or return home or to the yard. Use **Back** to leave a menu. At the Upgrade Table, tap an item to preview it and **Buy** to spend Parts.
+- Tap **Pause** to see the next wave, resume, or return home or to the yard. Use **Back** to leave a menu. In Blueprints, tap an item to preview it and **Buy** to spend Parts.
 
 ### Keyboard and mouse
 
@@ -62,9 +64,9 @@ Play in portrait or landscape. Tap a sign or its matching button to walk there. 
 
 ## Saving and resuming
 
-**Load Game** opens the home barn. If you have a checkpoint, Daisy arrives at the **Resume** sign. Press **E** or click it to continue. You can also walk to an unlocked difficulty sign to start a new run. Your checkpoint is replaced when you confirm **Enter the field**.
+**Load Game** opens the home barn. If you have a checkpoint, Daisy arrives at the **Battle Field** board. Press **E** or click the board, then choose **Resume** to continue. Choosing a difficulty lets you resume or start a new run. Your checkpoint is replaced when you confirm **Enter the field**.
 
-Press **Esc** and choose **Return to Home** to go straight to the home barn’s Resume sign, or **Return to Yard** to visit the staging yard. Both choices save the current battlefield. Leaving an unfinished relay restores its entry checkpoint. The game also saves at run start and on relay entry and return. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
+Press **Esc** and choose **Return to Home** to go straight to the **Battle Field** board, or **Return to Yard** to visit the staging yard. Both choices save the current battlefield. Leaving an unfinished relay restores its entry checkpoint. The game also saves at run start and on relay entry and return. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
 
 ## Design documents
 
@@ -73,7 +75,7 @@ Press **Esc** and choose **Return to Home** to go straight to the home barn’s 
 | [Implementation plan](docs/plan.md) | Which gameplay and release checks should we run after changes? |
 | [Farm and campaign](docs/farm-and-campaign.md) | How do the lanes, landscape and final assault fit together? |
 | [Lane defense](docs/lane-defense.md) | What does Daisy build, what do sheep attack, and what survives a breach? |
-| [Upgrade Table and run progression](docs/upgrade-table-and-run-progression.md) | How do Parts, weapon upgrades, and tower tiers work across runs? |
-| [Territory capture](docs/territory-capture.md) | How does Daisy wire a relay under pressure, and what happens on her third hit? |
+| [Blueprints and run progression](docs/upgrade-table-and-run-progression.md) | How do Parts, weapon upgrades, and tower tiers work across runs? |
+| [Territory capture](docs/territory-capture.md) | How does Daisy wire a relay under pressure, and what happens when she loses her last heart? |
 | [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
 | [Runtime and audio](docs/runtime-and-audio.md) | How does the game freeze the battlefield and which MP3 plays in each scene? |

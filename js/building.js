@@ -53,7 +53,7 @@ function upgradePanel(tower) {
   const research = researchPages[model + 1][tier];
   const locked = tier < 3 && !f.learned.includes(research.key);
   const reason = tier === 3 ? 'Maximum tier reached.' : locked ?
-    'Learn ' + spec.name + ' ' + research.name + ' at the Upgrade Table.' :
+    'Learn ' + spec.name + ' ' + research.name + ' in Blueprints.' :
     f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
   showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
     tower.hp + '/' + spec.hp + ' HP · ' + spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{

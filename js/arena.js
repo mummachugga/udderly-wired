@@ -59,8 +59,8 @@ function createArena(lane, depth) {
     leads: [],
     shots: [],
     guards: [],
-    hits: 3,
-    grace: 0,
+    hits: field.hits,
+    grace: field.grace,
     time: 0,
     pursuer: null,
     respawn: 0
@@ -107,6 +107,7 @@ function usableNode(a) {
 }
 const relayPrice = depth => 25 + (depth - 1) * 10;
 function enterRelay(lane) {
+  if (field.stun > 0) return;
   const depth = field.held[lane] + 1, price = relayPrice(depth);
   if (field.scrap < price) {
     say('Need ' + (price - field.scrap) + ' more Scrap to capture ' + roadName(lane) + ' relay ' + depth + '.');
@@ -188,6 +189,8 @@ function resolveRelay(success) {
     depth
   } = arena;
   const stoppedHorde = success && field.horde?.lane === lane;
+  field.hits = success ? arena.hits : 0;
+  field.grace = success ? arena.grace : 0;
   if (success) {
     field.held[lane] = depth;
     field.pending = field.pending.filter(s => s.lane !== lane || s.relay !== depth);
@@ -268,9 +271,7 @@ function arenaTick(dt) {
     }
   }
   if (!a.grace && [...a.guards, a.pursuer].some(e => e && e.arrive <= 0 && dist(e, p) < 18)) {
-    a.hits--;
-    a.grace = 1.6;
-    sfx('hit');
+    hitDaisy(a);
     if (!a.hits) {
       resolveRelay(false);
       return;

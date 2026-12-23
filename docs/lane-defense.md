@@ -1,6 +1,10 @@
 # Lane defense
 
-Daisy starts with the Seed Spitter blueprint and relies on towers to protect the roads. The **Field adapter** at the home barn’s [Upgrade Table](upgrade-table-and-run-progression.md) lets her use the Fence Zapper in the lanes. The short bolt hits the first sheep in its path. It costs no Scrap and works while moving. Only the farm takes breach damage. Daisy's three-hit health belongs to the relay arena.
+Daisy starts with the Seed Spitter blueprint and relies on towers to protect the roads. The **Field adapter** in [Blueprints](upgrade-table-and-run-progression.md) lets her use the Fence Zapper in the lanes. The short bolt hits the first sheep in its path. It costs no Scrap and works while moving.
+
+**Daisy has three hearts across both maps.** Sheep follow their roads without chasing Daisy or stopping to attack her. Contact costs one heart. After a hit, she blinks for 1.6 seconds and can safely dodge through a crowd. Her remaining hearts and protection carry into a relay and back on success.
+
+Losing the last heart in a lane sends Daisy back to her starting spot beside the barn after five seconds. Losing it inside a relay leaves her stunned at that post for five seconds. Waves and defenses keep going during either countdown. Daisy recovers with three hearts and 1.6 seconds of protection.
 
 ## Build where the shots will count
 
@@ -25,9 +29,9 @@ Each field tower starts at Tier I. Research tiers at home, then press **B** near
 | Runner | Runs past towers with 12 HP. | Deals 4 damage, takes 4 recoil damage and backs up before charging again. |
 | Flockling | Travels with a group but follows its road independently. Starts with 8 HP. | Deals 2 damage and takes 2 recoil damage per hit. |
 | Breaker Ram | Stops to hit towers within reach. Starts with 56 HP. | Deals 9 damage per hit without taking recoil. |
-| Shocker | Purple sheep with a lightning bolt. Emits expanding rings as it marches near turrets. Starts with 40 HP. | Deals 5 damage and takes 5 recoil damage per hit. |
+| Shocker | Purple sheep with a lightning bolt. Emits expanding rings near Daisy or turrets. Starts with 40 HP. | Deals 5 damage and takes 5 recoil damage per hit. |
 
-**Spread out against Shockers.** One joins the primary road on waves 3 and 5 of every five-wave cycle. When it comes within 110 pixels of a turret, it sends out a ring that expands to 145 pixels in 0.55 seconds. Each turret the ring crosses loses 8 HP once. A Shocker can pulse again after 2.25 seconds if a turret is in reach. Killing it prevents future pulses, but a ring already in flight keeps expanding. Turrets keep their remaining HP between waves. Daisy and the barn are safe from rings.
+**Spread out against Shockers.** One joins the primary road on waves 3 and 5 of every five-wave cycle. When it comes within 110 pixels of Daisy or a turret, it sends out a ring that expands to 145 pixels in 0.55 seconds. The moving ring costs Daisy one heart and each turret it crosses 8 HP. The barn is safe. A Shocker can pulse again after 2.25 seconds if Daisy or a turret is in reach. Killing it prevents future pulses, but a ring already in flight keeps expanding. Turrets keep their remaining HP between waves.
 
 The first wave sends one runner down North road after eight seconds of battlefield time. The primary road rotates each wave. A second runner joins from wave 2, and three flocklings join from wave 3. Breakers appear on even waves from wave 4 and on every fifth wave. The preview shows the countdown and enemy counts by road.
 

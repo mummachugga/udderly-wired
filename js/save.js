@@ -82,6 +82,9 @@ function validResearch(keys) {
 }
 function validField(f) {
   if (!f || !integer(f.diff, 0, 2) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
+  if (!integer(f.hits, 0, maxHearts) || !number(f.grace) || f.grace < 0 || f.grace > hitGrace ||
+      typeof f.respawnAtBarn !== 'boolean' || (f.hits === 0) !== (f.stun > 0) ||
+      (f.respawnAtBarn && !f.stun)) return false;
   if (!integer(f.parts, 0, 1e9) || !validResearch(f.learned)) return false;
   if (f.shots?.length && !zapper(f, false)) return false;
   const lane = l => integer(l, 0, f.diff + 1),
@@ -130,6 +133,12 @@ function readSave() {
       f.learned = ['blueprint0', 'blueprint1', 'blueprint2'];
       for (const t of f.towers) t.tier = 1;
     } else throw Error();
+    // Older fields only tracked relay stuns. A stunned Daisy recovers at the post.
+    if (f.hits === undefined) {
+      f.hits = f.stun > 0 ? 0 : maxHearts;
+      f.grace = 0;
+      f.respawnAtBarn = false;
+    }
     if (data.version === 1 || data.version === 2) f.horde = nextHorde(f);
     if (data.version === 1) {
       // Give old checkpoints repeatable roads and keep their progress and equipment.

@@ -1,4 +1,4 @@
-# The Upgrade Table and run progression
+# Blueprints and run progression
 
 Daisy starts with a Seed Spitter blueprint and a working relay zapper. In the field, she can place a tower to defend the barn while she walks east. Inside a relay, she can fire while carrying a plug. Captures earn Parts for permanent upgrades.
 
@@ -6,7 +6,7 @@ The balance goal is a first Easy victory with the starting equipment and one com
 
 ## What a capture is worth
 
-**Scrap** pays for this run’s towers, field upgrades, barn defenses, and relay captures. Daisy starts with 60. A Seed Spitter costs 30 and the first relay costs 25, leaving 5 after both. **Parts** buy permanent research at the home barn. The field HUD shows carried Parts beside Scrap, and the Upgrade Table shows the banked balance.
+**Scrap** pays for this run’s towers, field upgrades, barn defenses, and relay captures. Daisy starts with 60. A Seed Spitter costs 30 and the first relay costs 25, leaving 5 after both. **Parts** buy permanent research at the home barn. The field HUD shows carried Parts beside Scrap, and the Blueprints menu shows the banked balance.
 
 | Event | Parts payout |
 |---|---|
@@ -25,7 +25,7 @@ A direct Easy victory earns 11 Parts from five posts. Taking three posts on the 
 
 Relay and lane shots have separate research paths. Both use the same aiming controls and hit the first target in the bolt’s path. The display shows whether the active weapon is locked, ready or cooling down.
 
-| Weapon | Fresh save | Upgrade Table purchases, in order |
+| Weapon | Fresh save | Purchases in Blueprints, in order |
 |---|---|---|
 | Relay Fence Zapper | Available immediately. Deals 4 damage every 0.24 seconds. | **Steadier coil · 4 Parts** gives 10% more bolt reach. **Fast reset · 8 Parts** reduces the shot interval to 0.21 seconds. |
 | Lane Fence Zapper | Locked until Daisy buys the Field adapter and starts a new run. | **Field adapter · 4 Parts** enables a bolt dealing 3 damage every 0.90 seconds with 100 units of reach. **Long lead · 6 Parts** extends reach to 115. **Rewound coil · 8 Parts** raises damage to 4. |
@@ -34,7 +34,7 @@ On a new run with only the Field adapter, a single shot can stop a runner with 3
 
 ## What the barn sells
 
-Enter the home barn through **New Game** or **Load Game**. Click the **Upgrade Table** or press **E** beside it. Choose Daisy or a tower to see prices, prerequisites and effects. Purchases spend banked Parts immediately and carry across difficulties. They apply to the next new run. A resumed run keeps its original equipment.
+Enter the home barn through **New Game** or **Load Game**. Click **Blueprints** or press **E** beside it. Choose Daisy or a tower to see prices, prerequisites and effects. Purchases spend banked Parts immediately and carry across difficulties. They apply to the next new run. A resumed run keeps its original equipment.
 
 Each tower page has five entries. Its **blueprint** unlocks the model. **Tier II** and **Tier III** unlock individual field upgrades, in order. **Longer reach** and **Extra damage** apply to every tier and can be bought in either order once the blueprint is known.
 
@@ -44,7 +44,7 @@ Each tower page has five entries. Its **blueprint** unlocks the model. **Tier II
 | Bale Lobber | 6 Parts | 6 / 10 Parts | +5 range for 4 Parts. +1 damage per impact for 7 Parts. |
 | Fence Coil | 6 Parts | 6 / 10 Parts | +5 initial targeting range for 4 Parts. +1 damage per sheep struck for 7 Parts. |
 
-A Tier I Seed Spitter has 145 range and deals 3 damage per kernel. Extra damage brings the hit count against a full-health runner down from four to three. Tier II research lets Daisy spend Scrap on a two-kernel burst at a particular tower. The table previews the firing pattern, damage and range.
+A Tier I Seed Spitter has 145 range and deals 3 damage per kernel. Extra damage brings the hit count against a full-health runner down from four to three. Tier II research lets Daisy spend Scrap on a two-kernel burst at a particular tower. The Blueprints menu previews the firing pattern, damage and range.
 
 ## What Daisy builds in the field
 
@@ -58,13 +58,13 @@ Press **B** on powered ground to build a Tier I tower. Near a tower, **B** opens
 
 Researching Seed Spitter III and Bale Lobber II lets Daisy upgrade a Spitter twice and a Lobber once. Each purchase affects only the selected tower. It keeps its position, current HP, and firing cooldown. A wreck loses its field upgrades. A replacement begins at Tier I and benefits from that run’s research. The barn wall and second silo head stay on the field barn’s Scrap menu.
 
-The Upgrade Table and field upgrade panel use the same tower artwork and attack logic as the battlefield. The build preview highlights the sections of road within range.
+Blueprints and the field upgrade panel use the same tower artwork and attack logic as the battlefield. The build preview highlights the sections of road within range.
 
 ## Save and result behavior
 
 - The profile stores banked Parts and research. The checkpoint stores carried Parts, lane ownership, research at departure and each placed tower’s tier. Difficulty unlocks and personal bests persist separately.
 - A successful relay saves the Scrap charge, relay ownership and Parts reward together. Starting an attempt earns nothing. Victory and defeat save the bank deposit and finished run together so reloading cannot pay twice.
-- The result screen lists Parts carried, banked and lost, plus the new bank balance. **Visit Upgrade Table** opens research directly.
+- The result screen lists Parts carried, banked and lost, plus the new bank balance. **Visit Blueprints** opens research directly.
 - Checkpoints from versions 1–3 keep the original firing rules and all three blueprints for that run. Existing towers resume at Tier I and carried Parts start at zero. Further captures earn Parts. The next new run uses the current research system.
 
 ## Playtest and acceptance checks

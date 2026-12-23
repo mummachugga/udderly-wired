@@ -8,14 +8,14 @@ Walk with **WASD** or the **arrow keys**. Press **E** when a prompt appears. You
 
 | Destination | What happens |
 |---|---|
-| New Game | Daisy enters the home barn. Choose a difficulty sign to see the briefing. If a checkpoint exists, choose whether to resume or start over. Only **Enter the field** replaces the checkpoint. |
-| Load Game | Daisy enters the same barn, next to **Resume** if a checkpoint exists. Without a checkpoint, she can still choose a difficulty or visit the Upgrade Table. |
+| New Game | Daisy enters the home barn. Choose a difficulty at **Battle Field** to see the briefing. If a checkpoint exists, choose whether to resume or start over. Only **Enter the field** replaces the checkpoint. |
+| Load Game | Daisy enters the same barn, next to **Battle Field** if a checkpoint exists. Choose **Resume** there to continue. Without a checkpoint, she can still choose a difficulty or visit Blueprints. |
 | Settings | Use ↑ and ↓ to select a row, ← and → to change volume, and Enter to toggle mute or confirm a volume. Changes take effect immediately. Esc returns to the yard. |
 | West exit | Follow the path west to the resting screen. Press Enter or click the canvas to return to the yard. |
 
-In the barn, Easy starts open. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Visit the **Upgrade Table** to spend banked Parts. Use the doorway or **Esc** to return to the yard.
+In the barn, a spotlight marks the station Daisy can use with **E**. The **Battle Field** chalkboard in the upper right offers Easy from the start. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Visit **Blueprints** to spend banked Parts. Use the doorway or **Esc** to return to the yard.
 
-The **Gramophone** stands opposite the Upgrade Table. Click or tap it, or walk over and press **E**, to browse the whole soundtrack. Choose a song to play it once. Choose it again to stop, or pick another song to switch. Use **↑ / ↓** or **W / S** to browse and **Enter** or **Space** to play or stop. **Back to barn** or **Esc** brings back the barn music.
+The **Gramophone** stands opposite Blueprints. Click or tap it, or walk over and press **E**, to browse the whole soundtrack. Choose a song to play it once. Choose it again to stop, or pick another song to switch. Use **↑ / ↓** or **W / S** to browse and **Enter** or **Space** to play or stop. **Back to barn** or **Esc** brings back the barn music.
 
 ## Combat controls
 
@@ -29,7 +29,7 @@ The **Gramophone** stands opposite the Upgrade Table. Click or tap it, or walk o
 | Q | — | Reel in a carried plug. |
 | Esc | Pause or back out of a panel. | Pause or back out of a panel. |
 
-The relay zapper works from the first run. Buy the **Field adapter** for 4 Parts at the Upgrade Table to enable lane shots on new runs.
+The relay zapper works from the first run. Buy the **Field adapter** for 4 Parts in Blueprints to enable lane shots on new runs.
 
 Moving the mouse or clicking aims toward the pointer. Daisy keeps tracking that point as she or the camera moves. An arrow key switches to keyboard aim. Hold two adjacent arrows to aim diagonally. The sight initially points east in the field and toward the first socket inside a relay.
 
@@ -39,7 +39,7 @@ Hold left-click or Space to repeat fire. In a relay, mouse fire requires the poi
 
 Use ↑ and ↓ to select, Enter to confirm and Esc to go back. You can also click a choice. The battlefield pauses while you inspect a tower, preview a build or shop at the barn.
 
-**Resume** continues a paused fight. **Return to Home** places Daisy by the home barn’s Resume sign. **Return to Yard** takes her to the gates. Both exits save the current field. During a relay they discard the wiring attempt and keep the checkpoint from just before entry.
+**Resume** continues a paused fight. **Return to Home** places Daisy by the **Battle Field** board. **Return to Yard** takes her to the gates. Both exits save the current field. During a relay they discard the wiring attempt and keep the checkpoint from just before entry.
 
 ## Reading the screen
 

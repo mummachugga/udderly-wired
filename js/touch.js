@@ -131,13 +131,14 @@ function touchScene() {
   if (shell.dataset.scene === mode) return;
   shell.dataset.scene = mode;
   shell.classList.toggle('combat', mode === 'arena' || mode === 'field');
-  const stops = mode === 'yard' ? gates : mode === 'barn' ? [...barnStations, barnDoor] : [];
+  const stops = mode === 'yard' ? gates : mode === 'barn' ? barnStations : [];
   $('destinations').replaceChildren(...stops.map(stop => {
     const button = document.createElement('button');
-    button.textContent = stop.name || 'Yard';
-    if (stop.diff !== undefined && !unlocked(stop.diff)) button.className = 'locked';
+    button.textContent = stop.name;
     button.onclick = () => {
-      if (!panel) yardGoal = {x: stop.x, y: stop.y + 12, gate: true};
+      if (panel) return;
+      const target = mode === 'barn' ? barnApproach(stop) : {x: stop.x, y: stop.y + 12};
+      yardGoal = {...target, gate: true};
     };
     return button;
   }));
@@ -147,11 +148,7 @@ function touchScene() {
 function touchGuide(guide) {
   touchScene();
   if (mode === 'yard') return 'Tap a sign or a button to walk there.';
-  if (mode === 'barn') {
-    const stop = barnStop();
-    if (stop?.diff !== undefined) return guide;
-    return 'Tap a difficulty, the Gramophone or the Upgrade Table.';
-  }
+  if (mode === 'barn') return 'Tap Battle Field, Gramophone or Blueprints.';
   if (mode === 'title') return 'Tap to return to the yard.';
   const primary = $('use'), secondary = $('secondary');
   if (mode === 'field') {

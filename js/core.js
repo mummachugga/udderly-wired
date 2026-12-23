@@ -46,12 +46,13 @@ const gates = [{
 }];
 const levels = ['Easy', 'Medium', 'Hard'],
   depths = ['Pasture', 'Dry pasture', 'Desert', 'Dominion fringe', 'Cellar perimeter'];
-let barnStations = [];
-const resumeSign = {name: 'Resume', x: 207, y: 268};
-const upgradeTable = {name: 'Upgrade Table', x: 718, y: 368};
-const gramophone = {name: 'Gramophone', x: W - upgradeTable.x, y: upgradeTable.y};
-const barnDoor = {x: W / 2, y: 154};
-const barnStop = () => dist(yard, barnDoor) <= 48 ? barnDoor : closest(yard, barnStations, 48);
+const battleBoard = {name: 'Battle Field', x: 734, y: 204, width: 184, height: 122};
+const blueprints = {name: 'Blueprints', x: 718, y: 346, width: 164, height: 70};
+const gramophone = {name: 'Gramophone', x: W - blueprints.x, y: blueprints.y, width: 156, height: 88};
+const barnDoor = {name: 'Yard', x: W / 2, y: 154, width: 90, height: 96};
+const barnStations = [battleBoard, gramophone, blueprints, barnDoor];
+const barnStop = () => closest(yard, barnStations, 48);
+const barnApproach = stop => ({x: stop.x, y: stop.y + 39});
 
 let chromeMode = '',
   yardGoal = null,
