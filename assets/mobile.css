@@ -238,3 +238,109 @@
   .touch #destinations button { min-height:clamp(34px,14dvh,52px); font-size:13px }
   .touch .topbar { font-size:10px; padding:0 }
 }
+
+/* Keep the selected item, its price and Buy in view while browsing. */
+.research .modal {
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  height:min(100%, 442px);
+  overflow:hidden;
+}
+.research .panelBody { min-height:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+.research .choices { overflow-y:auto; align-content:start; padding-right:4px }
+.research #sample { overflow-y:auto; overscroll-behavior:contain }
+.research #detail { font-size:14px; line-height:1.38 }
+.research .choice { gap:5px }
+.market .modal { width:min(740px,98%); background:#282723; border-color:#ca9456 }
+.market .eyebrow, .market h2 { color:#ffda8e }
+.market .choices { grid-area:1/2 }
+.market #sample { grid-area:1/1; background:#392431; border-color:#95533e }
+.market #detail { color:#ffe7c4 }
+.modal footer #confirm:enabled { background:var(--gold); color:#292414; font-weight:bold; border-color:#fff0a9 }
+.modal footer #confirm:disabled { color:#cac2ad }
+.ledger .modal { background:#edd6a4; border:5px double #895733; color:#38212a }
+.ledger .modal p { font:17px/1.5 Georgia,serif; color:#573128 }
+.ledger .eyebrow, .ledger .modal footer, .ledger .modal footer button { color:#7c3c25; background:none }
+.ledger .choice { background:#f6e8bf; border-color:#bc945f }
+.ledger .choice.sel { background:#ffefbe; border-color:#934024; box-shadow:inset 4px 0 #934024 }
+.ledger .choice span { color:#8b3424 }
+#abilities { display:none }
+.touch .combat #abilities:has(button:not([hidden])) {
+  grid-area:abilities; display:flex; gap:5px; justify-content:center;
+}
+.touch #abilities button {
+  flex:1; background:#273e3c; border:1px solid #88b9a9; border-radius:6px;
+  color:#ceffdd; font:bold 13px/1.15 "Segoe UI",sans-serif; min-height:42px;
+  padding:3px; touch-action:none;
+}
+.touch .combat #relay-health { display:inline-block; margin-right:6px }
+.touch #battery:not(:empty) { display:inline-block; font-size:12px; color:#a6dfeb }
+.touch #play-status > div:first-child { display:inline }
+.touch .combat #play-status { display:block; align-self:center; line-height:1.25 }
+.touch #battery:not(:empty)::before { content:' · ' }
+.touch #hearts { letter-spacing:1px; font-size:1.25em }
+.touch .research .modal { width:min(740px,100%); height:min(100%,500px) }
+.touch .research .choices { min-height:0; padding-right:0 }
+.touch .research .choice { font-size:13px }
+.touch .research .panelBody { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.touch .research #detail { padding:7px; margin:0; font-size:13px }
+.touch #portrait { max-height:118px; object-fit:contain; background:#392431 }
+@media (orientation:portrait) {
+  .touch #game-shell.combat:not([hidden]) {
+    grid-template-areas:"tools tools pause" "stats stats stats" "screen screen screen" "guide guide guide" "abilities abilities abilities" "move actions fire";
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+  }
+  .touch .combat:has(.build:not([hidden])) #abilities { visibility:hidden }
+}
+@media (orientation:landscape) {
+  .touch #game-shell.combat:not([hidden]) {
+    grid-template-areas:"tools stats actions" "pause screen actions" "abilities screen fire" "move screen fire" "move guide fire";
+    grid-template-rows:auto minmax(44px,1fr) auto auto auto;
+  }
+  .touch .combat #abilities { flex-direction:column; align-self:start }
+  .touch #abilities button { min-height:clamp(31px,10dvh,44px); font-size:12px }
+  .touch .combat #play-status { font-size:clamp(11px,1.6vw,14px) }
+}
+@media (max-width:620px) and (orientation:portrait) {
+  .touch .research .modal { height:min(100%,740px) }
+  .touch .research .panelBody { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) }
+  .touch .research #sample { grid-area:1/1; max-height:36dvh }
+  .touch .research .choices { grid-area:2/1 }
+  .touch .research #demo { max-height:88px; object-fit:contain; background:#172319 }
+}
+@media (max-height:450px) {
+  .touch .research .modal { padding:7px 10px }
+  .touch .research .modal h2 { font-size:19px; margin:2px 0 }
+  .touch .research .modal #panelText { font-size:12px; margin-bottom:5px }
+  .touch .research #portrait { max-height:clamp(50px,18dvh,86px) }
+  .touch .research #detail { font-size:12px; line-height:1.22 }
+  .touch .research .modal footer { padding:4px 0 0; margin:0; bottom:0; background:none }
+  .touch .research .modal footer button { min-height:36px }
+}
+
+.market .choices { scrollbar-color:#ca9456 #352925; scrollbar-width:thin }
+.market .choice { padding-block:6px }
+.market .modal footer { background:none }
+.touch [data-scene=barn] #destinations:has(#visit-bram) { align-items:stretch }
+@media (max-height:350px) and (orientation:landscape) {
+  .touch { --pad:clamp(84px, 30dvh, 105px) }
+  .touch .combat #abilities { gap:3px }
+  .touch .combat #abilities button { min-height:30px }
+}
+
+@media (orientation:portrait) and (max-height:690px) {
+  .touch .market #portrait { max-height:13dvh }
+  .touch .market #detail { line-height:1.24; font-size:12px }
+  .touch .market #sample { height:36dvh }
+}
+.touch #resources { display:inline-block }
+
+body:not(.touch) .market #sample { container-type:size }
+body:not(.touch) .market #portrait {
+  height:clamp(44px, calc(100cqh - 144px), 135px);
+  background:#392431;
+  object-fit:contain;
+}
+@container (max-height:220px) {
+  .market #detail { padding:6px 8px 0; margin-bottom:4px; font-size:12px; line-height:1.25 }
+}

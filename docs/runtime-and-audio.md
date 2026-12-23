@@ -1,6 +1,6 @@
 # Runtime and audio
 
-Ship `index.html` with `js/`, `assets/logo.png` and `music/`. The HTML contains the CSS and embedded images. All file paths are relative to the page so the game runs from disk and under a GitHub Pages project URL.
+Ship `index.html` with `js/`, `assets/` and `music/`. The HTML contains the CSS and embedded images. All file paths are relative to the page so the game runs from disk and under a GitHub Pages project URL.
 
 ## Script order
 
@@ -8,10 +8,10 @@ The classic scripts in [index.html](../index.html) use `defer` to run in documen
 
 | Area | Files in [js/](../js/) |
 |---|---|
-| Opening, input and menus | `opening.js`, `controls.js`, `menus.js`, `hud.js` |
-| Movement, lane defense and relay capture | `player.js`, `field.js`, `arena.js` |
+| Opening, input and menus | `opening.js`, `controls.js`, `menus.js`, `hud.js`, `touch.js`, `story.js` |
+| Movement, lane defense and relay capture | `player.js`, `field.js`, `arena.js`, `abilities.js` |
 | Tower placement, upgrades and research | `building.js`, `research.js` |
-| Canvas artwork and scenes | `drawing.js`, `draw-yard.js`, `draw-field.js`, `draw-arena.js` |
+| Canvas artwork and scenes | `drawing.js`, `draw-gear.js`, `hen.js`, `draw-yard.js`, `draw-field.js`, `draw-arena.js` |
 | Checkpoints, preferences and sound | `save.js`, `audio.js` |
 
 ## Clocks and state ownership
@@ -33,7 +33,7 @@ Entering a relay keeps the live battlefield in memory. The renderer draws the fr
 
 The browser stores one versioned checkpoint with the player’s banked Parts and research. A run includes the road seed, powered posts, tower positions and tiers, departure research, carried Parts, Scrap, farm and wall HP, barn upgrades, enemies, pending spawns, shots, timers and Daisy’s state. Difficulty wins, best times and sound preferences use separate storage entries.
 
-The game saves at run start, before relay entry, after success or failure and when returning home or to the yard from the field. A purchase in Blueprints saves the profile without changing a parked run’s equipment. Victory and defeat save the final deposit and mark the run finished.
+The game saves at run start, before relay entry, after success or failure and when returning home or to the yard from the field. Purchases, conversations and ledger reads update the profile without changing a parked run’s equipment. The run tracks drops, cooldowns, the active flock and spent abilities. Chuck saves on throw and landing. A battery rescue in a relay updates the saved field immediately so discarding the attempt cannot recharge it. Victory and defeat save the final deposit and mark the run finished.
 
 Leaving during wiring discards the attempt and preserves the pre-entry checkpoint. **Load Game** opens the home barn. The **Battle Field** board offers **Resume** only for a valid, unfinished checkpoint. Closing the tab can lose play since the last save. If storage is unavailable, the game keeps progress in memory and displays “Progress lasts for this session.”
 

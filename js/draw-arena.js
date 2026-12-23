@@ -97,7 +97,7 @@ function drawArena() {
   }
   if (a.pursuer) sheep(a.pursuer, a.time, a.pursuer.x > a.player.x);
   shots(a.shots);
-  cow(a.player, a.player.ax, 1, a.grace > 0 && Math.floor(a.grace * 10) % 2 === 1);
+  drawDaisy(a);
   sight(a.player);
   const use = usableNode(a);
   if (!touchUI && use >= 0) plaque(a.reel < 0 ? 'E · Take plug' : 'E · Release', clamp(a.player.x, 59, box.w - 60), clamp(a.player.y + 33, 34, box.h - 18));

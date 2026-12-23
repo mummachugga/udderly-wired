@@ -71,10 +71,11 @@ const heartPixels = [
   ' odrrrdo ', '  odrdo  ', '   odo   ', '    o    '
 ];
 function drawHearts(hits, x, y) {
-  label('DAISY', x + 32, y, 13);
+  const maxHearts = stat(field,'cardio');
+  label('DAISY', x + 26, y, 12);
   for (let i = 0; i < maxHearts; i++) {
     const colors = i < hits ? {o: '#ffb6a3', h: '#fff2ca', r: '#f44956', d: '#ba2842'} : {o: '#a38b81'};
-    sprite(heartPixels, colors, x + 70 + i * 32, y + 11, 3);
+    sprite(heartPixels, colors, x + 62 + i * (maxHearts > 4 ? 17 : 25), y + 8, maxHearts > 4 ? 1.7 : 2.4);
   }
 }
 // DaisyMk1's idle pose and four-frame walk share the same foot anchor.

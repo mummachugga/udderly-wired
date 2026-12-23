@@ -107,7 +107,8 @@ function newField(diff) {
     learned: [...profile.learned],
     seed: Math.floor(Math.random() * 0x100000000),
     player: barnSpawn({diff}),
-    hits: maxHearts,
+    hits: stat(profile,'cardio'),
+    ...startingGear(profile),
     grace: 0,
     respawnAtBarn: false,
     held: Array(diff + 2).fill(0),
@@ -234,14 +235,16 @@ function marchTime(f, lane, kind) {
 }
 const shotLife = .19, sentryPeriod = 1.15, baleFlight = .7;
 function effect(f, kind, x, y, tx = x, ty = y) {
-  f.effects.push({
+  const e = {
     kind,
     x,
     y,
     tx,
     ty,
     life: kind === 'pulse' ? shockDuration : kind === 'impact' ? .32 : shotLife
-  });
+  };
+  f.effects.push(e);
+  return e;
 }
 function pulseRadius(life) {
   return shockRadius * clamp(1 - life / shockDuration, 0, 1);
@@ -254,7 +257,7 @@ function advanceEffects(f, dt, previousPlayer = f.player) {
       // Only the moving front hits. A released pulse outlives its Shocker.
       const inner = pulseRadius(before), outer = pulseRadius(e.life);
       // Check both positions so walking into the front can't skip over it.
-      if ((!inner || dist(previousPlayer, e) > inner) && dist(f.player, e) <= outer) hitDaisy(f);
+      if ((!inner || dist(previousPlayer, e) > inner) && dist(f.player, e) <= outer) hitDaisy(f, 'pulse');
       let hit = false;
       for (const t of f.towers) {
         const d = dist(t, e);
@@ -317,7 +320,9 @@ function defenses(f, dt) {
 }
 function fieldTowers(f, dt) {
   for (const t of f.towers) {
-    t.cd = Math.max(0, t.cd - dt);
+    const boosted = Math.min(dt, t.boost || 0);
+    t.cd = Math.max(0, t.cd - dt - boosted * .5);
+    if (boosted) t.boost -= boosted;
     if (t.shocked > 0) t.shocked -= dt;
     t.flash = Math.max(0, (t.flash || 0) - dt);
     const flywheel = t.model === 0 && t.tier === 3;
@@ -393,11 +398,12 @@ function march(f, e, dt) {
   e.slow = Math.max(0, e.slow - dt);
   e.open = Math.max(0, e.open - dt);
   if (e.hp <= 0) return;
+  if (e.hypnotized) return followChuck(f, e, dt);
   if (e.kind === 'shocker') {
     e.pulseCD = Math.max(0, (e.pulseCD || 0) - dt);
     if (!e.pulseCD && ((f.hits && dist(f.player, e) <= shockTrigger) ||
         f.towers.some(t => t.hp > 0 && dist(t, e) <= shockTrigger))) {
-      effect(f, 'pulse', e.x, e.y);
+      effect(f, 'pulse', e.x, e.y).source = e.id;
       e.pulseCD = 2.25;
       sfx('shock');
     }
@@ -449,6 +455,8 @@ function march(f, e, dt) {
 function fieldTick(dt) {
   const f = field;
   f.time += dt;
+  f.boostCD = f.boostCD <= dt + 1e-8 ? 0 : f.boostCD - dt;
+  advanceChuck(f, dt);
   const previousPlayer = {x: f.player.x, y: f.player.y};
   if (f.stun > 0) {
     f.stun -= dt;
@@ -456,7 +464,7 @@ function fieldTick(dt) {
       f.stun = 0;
       if (f.respawnAtBarn) f.player = barnSpawn(f);
       f.respawnAtBarn = false;
-      f.hits = maxHearts;
+      f.hits = stat(f,'cardio');
       f.grace = hitGrace;
     }
   } else {
@@ -484,6 +492,7 @@ function fieldTick(dt) {
         f.pending.push({lane, relay, kind: 'flockling', at: i * .48});
       }
       f.horde = nextHorde(f, lane);
+      if (queueStory('horde')) f.saveAfterTick = true;
       say('Horde released at ' + roadName(lane) + ' relay ' + relay + '!');
     }
   }
@@ -502,10 +511,11 @@ function fieldTick(dt) {
   defenses(f, dt);
   for (const e of f.enemies) {
     march(f, e, dt);
-    if (e.hp > 0 && dist(e, f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
+    if (!e.hypnotized && e.hp > 0 && dist(e, f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
   }
   advanceEffects(f, dt, previousPlayer);
   if (!f.hits && !f.stun) {
+    previewAbility = '';
     f.stun = 5;
     f.respawnAtBarn = true;
     say('Daisy is down. She’ll return to the barn in five seconds.');
@@ -514,10 +524,16 @@ function fieldTick(dt) {
   let bossDead = false;
   f.enemies = f.enemies.filter(e => {
     if (e.hp > 0) return true;
-    f.scrap += 2;
+    dropScrap(f, e);
     if (e.kind === 'boss') bossDead = true;
     return false;
   });
+  advanceDash(f, dt);
+  collectScrap(f, dt);
+  if (f.saveAfterTick) {
+    delete f.saveAfterTick;
+    if (f.farm > 0 && !bossDead) checkpoint();
+  }
   if (f.farm <= 0 || bossDead) finish(f.farm <= 0 ? 'defeat' : 'victory');
 }
 function startBoss(lane) {

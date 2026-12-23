@@ -311,7 +311,9 @@ function drawBattleBoard({x, y, name, height}) {
   g.restore();
 }
 function drawBarnStation(stop) {
-  if (stop === battleBoard) drawBattleBoard(stop);
+  if (stop === bram) drawBram(stop);
+  else if (stop === ledger) drawLedger(stop);
+  else if (stop === battleBoard) drawBattleBoard(stop);
   else if (stop === gramophone) drawGramophone(stop);
   else if (stop === blueprints) drawBlueprints(stop);
   else if (stop === barnDoor) plaque('↑ Yard', stop.x, stop.y - 42);
@@ -348,9 +350,9 @@ function drawHomeBase() {
   if (hen.y <= yard.y) drawHen();
   cow(yard, yardFacing, 1.5, false, Math.floor(yardWalkDistance / 15) % 4);
   if (hen.y > yard.y) drawHen();
-  drawCluck();
+  if (speech) drawBramSpeech(); else drawCluck();
   if (stop && !touchUI) {
-    const action = stop === barnDoor ? 'Return to yard' : stop === gramophone ? 'Music Player' :
+    const action = stop === bram && speech && !speech.idle ? 'Continue' : stop === barnDoor ? 'Return to yard' : stop === gramophone ? 'Music Player' :
       stop === blueprints ? 'Blueprints · ' + profile.parts + ' Parts' : stop.name;
     plaque('E · ' + action, yard.x, Math.max(stop.y, yard.y) + 22);
   }
@@ -364,4 +366,133 @@ function drawBarnFence(art) {
   }
   for (const left of [306, 433, 560]) timber(705, 383, 109, 47, left, 127);
   for (const center of [433, 560]) timber(685, 374, 20, 57, center - 10);
+}
+
+// Bram's gold ear tag and rust scarf are visible at both scales.
+const bramFace = [
+  '         kkkk  kkkk         ',
+  '      kkkhhhskkhhsskk       ',
+  '     khhsssssbbssbbbsk      ',
+  '   kkhsssssbbbbbbbbsbbkk    ',
+  '  khhssbbbbbkkkbbbbbbbbbk   ',
+  '  khssbbbkkkssskkbbkkbbbk   ',
+  ' kkssbbbkhssbbbbbkksbkbbkk  ',
+  'kbbkkbbkhsbbbkbbbbbkkbbkbkk ',
+  'ksssbkkssbbkkkbbkkbbbbksssbk',
+  ' kmbsskkbbktttkktkkbbkssmmk ',
+  '  kmmmkbkktttttttttkkbmmmk  ',
+  '   kkkkktkkkktttkkkktkkkk   ',
+  '    kykktwwyktdtwwyktk      ',
+  '    kykktkykttdtkkkttk      ',
+  '     k ktttttddtttttdk      ',
+  '       kdtddmmmmdtdddk      ',
+  '        kddmlllmmdddk       ',
+  '         kmmkmmkmmkk        ',
+  '         kdmmmmmmmdk        ',
+  '       krrkddkkdddkrk       ',
+  '      kroorrkkkkkrork       ',
+  '     krrrrooooorrrrdkk      ',
+  '    khsbkrrrrrrroddbbbk     ',
+  '   khssbbkkkyykkorbbbbbk    ',
+  '   kssbbbbkywwykrrkbbbbk    ',
+  '   kbbbbbbkyyyykrrkbbbbk    ',
+  '    kbbbbbbkkkkbrrkbbbk     ',
+  '     kkkbbbbbbbbkbkkkk      '
+];
+const wool = {k:'#140f20', b:'#262439', s:'#403b54', h:'#666179', t:'#614653', d:'#402c3c',
+  m:'#ab7066', l:'#da9682', w:'#fff5ce', y:'#ffc458', r:'#a33128', o:'#ec6b33'};
+function lantern(x,y) {
+  const light = g.createRadialGradient(x,y,2,x,y,42);
+  light.addColorStop(0,'#ffbc4177');
+  light.addColorStop(1,'#f8962c00');
+  oval(x,y,42,42,light);
+  ring(x,y-13,5,'#372434',3);
+  rect(x-8,y-11,16,23,'#382234');
+  rect(x-6,y-7,12,15,'#f7942d');
+  rect(x-3,y-6,6,13,'#fff1a0');
+  rect(x-9,y+9,18,2,honey);
+}
+function drawPortrait() {
+  const prev = g;
+  g = $('portrait').getContext('2d');
+  rect(0,0,280,112,'#392130');
+  for (let x = 0; x < 280; x += 23) {
+    rect(x,0,20,112,'#543036');
+    rect(x,0,2,112,'#633438');
+    rect(x+12,19+x%34,1,31,'#442639');
+  }
+  for (let i = 0; i < 4; i++) oval(140,73,108-i*15,92-i*13,'#ff934724');
+  line(42,0,42,37,'#241c26',4);
+  lantern(42,51);
+  sprite(bramFace,wool,140,120,4);
+  for (const [x,y] of [[227,65],[207,32],[253,77],[234,17]]) {
+    rect(x-3,y,7,1,honey);
+    rect(x,y-3,1,7,honey);
+  }
+  g = prev;
+}
+function drawBram({x,y}) {
+  oval(x,y,82,9,'#31183199');
+  const watch = barnStop() === bram || speech && !speech.idle;
+  const right = watch ? yard.x >= x : yardTime % 11 < 2;
+  for (const dx of [-16,9]) rect(x+dx,y-16,8,16,'#241b29');
+  sprite(bramFace,wool,x,y-7,2,!right);
+  if (!speech) {
+    rect(x-84,y-106,168,38,'#351826');
+    rect(x-81,y-103,162,32,'#633828');
+    label('NO REFUNDS. NO QUESTIONS.',x,y-94,10,'#f9d28d');
+    label('NO SHEARING.',x,y-80,11,'#ffd59b');
+  }
+  line(x-56,y-68,x-56,y-44,'#40202c',3);
+  lantern(x-56,y-30);
+  for (const dx of [33,47,61]) {
+    rect(x+dx,y-37,8,22,'#2b2733');
+    for (let i=0; i<3; i++) rect(x+dx-2,y-36+i*5,12,3,i===1 ? '#96d0c9' : '#c48549');
+  }
+  rect(x+25,y-24,52,25,'#412228');
+  for (let i=0; i<3; i++) rect(x+27,y-22+i*7,48,6,'#ac6537');
+  line(x+28,y-2,x+74,y-21,'#df9652',4);
+  plaque('Bram',x,y-3,honey);
+}
+function drawLedger({x,y}) {
+  oval(x,y,62,7,'#30182699');
+  for (const dx of [-48,40]) rect(x+dx,y-25,9,27,'#442327');
+  rect(x-56,y-39,112,26,'#472028');
+  rect(x-53,y-35,106,19,'#97542f');
+  rect(x-58,y-42,116,6,'#edac5b');
+  ring(x-40,y-47,8,'#7fd4bd',3);
+  line(x-41,y-40,x-23,y-45,'#365547',2);
+  for (const side of [-1,1]) {
+    g.save();
+    g.translate(x,y-40);
+    g.scale(side,1);
+    for (let j=Math.min(4,profile.lore.length); j>=0; j--)
+      poly(j ? '#b78a54' : '#ffebb1',[[0,0],[26+j,-3+j],[24,-22],[0,-18]]);
+    for (let i=0; i<Math.min(4,profile.lore.length); i++) line(5,-5-i*3,20,-7-i*3,'#8e6849',1);
+    g.restore();
+  }
+  line(x+34,y-42,x+47,y-62,'#ffbf36',4);
+  rect(x+45,y-64,5,4,'#f38474');
+  label('Lore',x,y-25,16,ivory,'center','Georgia');
+  if (profile.unread.length) {
+    oval(x+56,y-57,10,10,'#ffcb53');
+    label('!',x+56,y-56,15,'#492328');
+  }
+}
+function drawBramSpeech() {
+  const lines = [''];
+  for (const word of speech.text.split(' ')) {
+    if (lines.at(-1).length + word.length > 35) lines.push('');
+    lines[lines.length-1] += word + ' ';
+  }
+  const bottom = 106, top = bottom - 22 - 18*lines.length;
+  poly('#fff1cf',[[245,bottom-5],[267,bottom-5],[252,bottom+11]]);
+  rect(109,top-3,336,bottom-top+6,'#281929');
+  rect(112,top,330,bottom-top,'#fff1cf');
+  let letters = speech.idle ? Infinity : Math.floor(speech.elapsed * speech.text.length);
+  lines.forEach((s,i) => {
+    label(s.slice(0,Math.max(0,letters)),126,top+17+18*i,14,'#341929','left');
+    letters -= s.length;
+  });
+  if (!speech.idle && speech.elapsed >= 1.32 && Math.floor((speech.elapsed-1.32)*3)%2 === 0) label('▼',428,bottom-11,14,'#a33b22');
 }

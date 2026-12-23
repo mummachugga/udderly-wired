@@ -33,7 +33,8 @@ Guards take two shots each. An orange line shows the path of a coming lunge. Sid
 
 - **Success.** The final connection powers the post, deducts the price and awards 2 Parts, plus 1 extra at the third post. The field resumes with Daisy at the post and more ground available for building.
 - **Health.** Daisy brings her remaining hearts and hit protection into the relay and keeps what remains on success. Each nonfatal hit costs one heart and gives her 1.6 seconds of protection. Existing links hold, a carried plug stays in hand and released cables keep working.
-- **Last heart.** Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build, interact or take damage. Sheep, towers and the farm continue normally. She recovers at the post with three hearts. A retry starts the same layout with no completed links and fresh enemies.
+- **Emergency Battery.** Once per run it intercepts a lethal hit without disrupting wiring. Leaving the relay keeps it spent.
+- **Last heart.** Without a charged battery, Daisy returns to the post and keeps her Scrap. For five seconds of live field time she cannot move, shoot, build, interact or take damage. Sheep, towers and the farm continue normally. She recovers at the post with her full heart capacity. A retry starts the same layout with no completed links and fresh enemies.
 - **Pause.** Esc suspends the encounter. Resume continues it in place. Leaving for home or the yard discards the attempt and keeps the field checkpoint from relay entry.
 
 Damage resolves before a completed link on the same tick. If Daisy loses her last heart as the final connection completes, she loses the attempt and keeps her Scrap.

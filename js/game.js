@@ -31,6 +31,7 @@ function tick(dt) {
     if (yard.x !== previousX) yardFacing = Math.sign(yard.x - previousX);
     if (mode === 'barn') {
       tickHen(dt);
+      tickBram(dt);
       return;
     }
     if (yard.x < 63 && (yard.y < 205 || yard.y > 282)) yard.x = 63;

@@ -12,7 +12,7 @@ const game = vm.createContext({
   sfx() {}, resetTouch() {}, updateChrome() {},
   moveStick: {x: 0, y: 0}, fireStick: {id: null}
 });
-for (const name of ['core', 'research', 'player', 'field', 'arena', 'save']) {
+for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field', 'arena', 'save']) {
   const filename = path.join(__dirname, '..', 'js', name + '.js');
   vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
 }

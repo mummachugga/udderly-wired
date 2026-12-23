@@ -32,7 +32,7 @@ function audioStart() {
   syncMusic();
 }
 function syncMusic() {
-  if (cluckSound && (mode !== 'barn' || panel || document.hidden || settings.mute)) cluckSound.pause();
+  if (cluckSound && (!['barn','field'].includes(mode) || panel || document.hidden || settings.mute)) cluckSound.pause();
   if (!music) return;
   let next = levels[field?.diff]?.toLowerCase() ?? 'easy';
   const player = panel?.type === 'Gramophone';
@@ -95,7 +95,16 @@ function sfx(kind) {
   const t = audioCtx.currentTime;
   if (kind === 'zap' && t - shotSound < .09) return;
   if (kind === 'zap') shotSound = t;
+  // Charge, discharge and a short monitor beep.
+  if (kind === 'rescue') {
+    tone(t, 210, 1380, .32, 'sine');
+    tone(t + .32, 820, 45, .12, 'sawtooth');
+    tone(t + .51, 940, 940, .13, 'sine');
+    return;
+  }
   const sounds = {
+    dash: [190, 42, .16, 'triangle'],
+    scrap: [1400, 2100, .075, 'sine'],
     zap: [280, 60, .07, 'sawtooth'],
     lock: [560, 930, .15, 'square'],
     reject: [230, 55, .3, 'sawtooth'],
@@ -104,8 +113,10 @@ function sfx(kind) {
     shock: [780, 85, .28, 'sawtooth'],
     buy: [340, 640, .12, 'sine']
   };
-  const [a, b, d, type] = sounds[kind] || sounds.hit,
-    o = audioCtx.createOscillator(),
+  tone(t, ...(sounds[kind] || sounds.hit));
+}
+function tone(t, a, b, d, type) {
+  const o = audioCtx.createOscillator(),
     v = audioCtx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(a, t);

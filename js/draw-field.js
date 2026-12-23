@@ -231,6 +231,7 @@ function fogOfWar(f) {
       });
     }
   });
+  let opacity;
   const canvas = cacheDrawing(w, h, () => {
     g.filter = 'blur(15px)';
     g.drawImage(light, 0, 0);
@@ -245,9 +246,10 @@ function fogOfWar(f) {
       data[j + 2] = 57 + mist;
       data[j + 3] = maxAlpha * alpha * alpha * (3 - 2 * alpha);
     }
+    opacity = data;
     g.putImageData(pixels, 0, 0);
   });
-  fieldFog = {field: f, key, canvas, texture};
+  fieldFog = {field: f, key, canvas, texture, opacity};
   return canvas;
 }
 // Work at the fog's half resolution, with one extra cell for odd camera offsets.
@@ -265,11 +267,21 @@ const daisyGlow = cacheDrawing(glowRadius, glowRadius, () => {
   glow.addColorStop(1, '#ffcb6700');
   rect(0, 0, r * 2, r * 2, glow);
 });
+function revealRadius(f) {
+  return glowRadius * (owns(f,'goggles') ? stat(f,'lens') : 1);
+}
+function visibleOnMap(f, e) {
+  if (f.diff !== 2 || dist(e,f.player) <= revealRadius(f)) return true;
+  const fog = fogOfWar(f);
+  const pixel = Math.floor(e.y/2) * fog.width + Math.floor(e.x/2);
+  return fieldFog.opacity[pixel*4+3] < 255;
+}
 function drawFog(f, c) {
+  const radius = revealRadius(f);
   const ctx = fogView.getContext('2d');
   const x = Math.floor(c.x / 2), y = Math.floor(c.y / 2);
-  const left = Math.round((f.player.x - glowRadius) / 2) - x;
-  const top = Math.round((f.player.y - glowRadius) / 2) - y;
+  const left = Math.round((f.player.x - radius) / 2) - x;
+  const top = Math.round((f.player.y - radius) / 2) - y;
   // Start fresh so the trail closes behind Daisy. Tint only the mist, then
   // cut through it without affecting ground already lit by a relay.
   ctx.save();
@@ -277,10 +289,10 @@ function drawFog(f, c) {
   ctx.drawImage(fogOfWar(f), -x, -y);
   ctx.globalCompositeOperation = 'source-atop';
   ctx.globalAlpha = .5;
-  ctx.drawImage(daisyGlow, left, top);
+  ctx.drawImage(daisyGlow, left, top, radius, radius);
   ctx.globalCompositeOperation = 'destination-out';
   ctx.globalAlpha = .92;
-  ctx.drawImage(daisyGlow, left, top);
+  ctx.drawImage(daisyGlow, left, top, radius, radius);
   ctx.restore();
   g.drawImage(fogView, x * 2, y * 2, fogView.width * 2, fogView.height * 2);
 }
@@ -448,7 +460,9 @@ function drawField(hud = true) {
     const tip = muzzle(pivot, f.headAim?.[i] || 0, 14);
     line(pivot.x, pivot.y, tip.x, tip.y, '#bdc7ad', 3);
   }
+  drawDrops(f);
   drawDefenses(f);
+  drawChuck(f);
   let preview;
   if (panel?.site) {
     const p = panel.site, model = panel.tower?.model ?? panel.rows[panel.sel].model;
@@ -466,7 +480,13 @@ function drawField(hud = true) {
   drawFog(f, c);
   if (overlay?.preview) drawLayer(overlay.preview);
   drawFrontiers(f, next, c);
-  cow(f.player, f.player.ax, 1, f.grace > 0 && Math.floor(f.grace * 10) % 2 === 1);
+  drawDaisy(f);
+  drawAbilityPreview(f);
+  for (const e of f.effects) if (e.kind === 'credit') {
+    const y = e.y-29-(.65-e.life)*38;
+    label('+'+e.value,e.x+1,y+1,15,'#351c15');
+    label('+'+e.value,e.x,y,15,'#ffdf69');
+  }
   if (!f.stun && zapper(f, false)) sight(f.player);
   if (f.stun > 0) label('✦', f.player.x, f.player.y - 38, 19, '#fff1ac');
   if (preview) {
@@ -476,8 +496,8 @@ function drawField(hud = true) {
   }
   g.restore();
   if (hud) {
-    if (mode !== 'arena') {
-      const x = touchUI ? 10 : 492;
+    if (mode !== 'arena' && !touchUI) {
+      const x = 492;
       rect(x, 10, 164, f.stun ? 56 : 33, '#243228ee');
       drawHearts(f.hits, x, 27);
       if (f.stun) label((f.respawnAtBarn ? 'BARN IN ' : 'STUN · ') + f.stun.toFixed(1) + ' s', x + 82, 53, 13, '#ffd283');
@@ -497,7 +517,10 @@ function drawField(hud = true) {
   }
 }
 function drawDefenses(f) {
-  for (const t of f.towers) towerDraw(t);
+  for (const t of f.towers) {
+    towerDraw(t);
+    if (t.boost) drawPower(t,f.time);
+  }
   for (const b of f.bales) {
     ring(b.x, b.y, b.radius ?? 40, '#e4b459', 2);
     const u = b.wait / baleFlight;
@@ -506,12 +529,14 @@ function drawDefenses(f) {
     bale(x, y, b.split ? .4 : b.radius === 55 ? .68 : .48);
   }
   for (const e of f.enemies) {
-    sheep(e, f.time);
+    sheep(e, f.time, !e.hypnotized || e.x > f.chuck.x);
+    if (e.hypnotized) label('◎',e.x,e.y-30,17,'#fff87b');
     if (e.slow > 0) label('ϟ', e.x - 12, e.y - 20, 15, '#acffff');
     if (e.phase === 'swing') label('!', e.x, e.y - 29, 15, '#fff3ae');
   }
   shots(f.shots);
   for (const e of f.effects) {
+    if (e.kind === 'credit') continue;
     if (e.kind === 'pulse') {
       const r = pulseRadius(e.life);
       ring(e.x, e.y, r, '#6f3fb8aa', 8);
@@ -600,6 +625,7 @@ function drawOverview(f, plan, viewWidth) {
     }
   });
   for (const e of f.enemies) {
+    if (!visibleOnMap(f,e)) continue;
     const shocker = e.kind === 'shocker';
     rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' || shocker ? 6 : 3, 4, shocker ? '#d7a1ff' : '#f39379');
   }

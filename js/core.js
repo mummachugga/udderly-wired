@@ -50,7 +50,10 @@ const battleBoard = {name: 'Battle Field', x: 734, y: 204, width: 184, height: 1
 const blueprints = {name: 'Blueprints', x: 718, y: 346, width: 164, height: 70};
 const gramophone = {name: 'Gramophone', x: W - blueprints.x, y: blueprints.y, width: 156, height: 88};
 const barnDoor = {name: 'Yard', x: W / 2, y: 154, width: 90, height: 96};
-const barnStations = [battleBoard, gramophone, blueprints, barnDoor];
+const bram = {name: 'Bram', x: 256, y: 191, width: 170, height: 105};
+const ledger = {name: 'Lore', x: 535, y: 283, width: 112, height: 63};
+const barnStations = [battleBoard, bram, gramophone, blueprints, ledger, barnDoor];
+let speech = null, previewAbility = '', chuckAim = null;
 const barnStop = () => closest(yard, barnStations, 48);
 const barnApproach = stop => ({x: stop.x, y: stop.y + 39});
 
@@ -69,6 +72,8 @@ function clearInputs() {
 function switchMode(next) {
   clearInputs();
   yardGoal = null;
+  speech = null;
+  previewAbility = '';
   mode = next;
   notice = '';
   noticeTime = 0;

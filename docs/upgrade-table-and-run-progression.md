@@ -21,16 +21,17 @@ Each lane tracks completed posts separately. For example, North 1, Orchard 1 and
 
 A direct Easy victory earns 11 Parts from five posts. Taking three posts on the second lane brings that to 18. The player can weigh those 7 extra Parts against the Scrap cost and the risk of losing the farm while still in the field. The cellar still opens after one completed lane on Easy, two on Medium, and three on Hard.
 
-## Daisy’s two weapon paths
+## Daisy’s equipment
 
-Relay and lane shots have separate research paths. Both use the same aiming controls and hit the first target in the bolt’s path. The display shows whether the active weapon is locked, ready or cooling down.
+Buy equipment from Bram, then choose **Daisy’s equipment** at Blueprints. The relay zapper is available immediately with 4 damage every 0.24 seconds and about 245 reach. The **Field Adapter Gun** costs 4 Parts and enables lane shots with 3 damage every 0.90 seconds and 100 reach. Both weapons use these independent upgrade lines.
 
-| Weapon | Fresh save | Purchases in Blueprints, in order |
+| Research | Rank I | Rank II |
 |---|---|---|
-| Relay Fence Zapper | Available immediately. Deals 4 damage every 0.24 seconds. | **Steadier coil · 4 Parts** gives 10% more bolt reach. **Fast reset · 8 Parts** reduces the shot interval to 0.21 seconds. |
-| Lane Fence Zapper | Locked until Daisy buys the Field adapter and starts a new run. | **Field adapter · 4 Parts** enables a bolt dealing 3 damage every 0.90 seconds with 100 units of reach. **Long lead · 6 Parts** extends reach to 115. **Rewound coil · 8 Parts** raises damage to 4. |
+| High Voltage | 5 Parts for +1 damage | 10 Parts for +2 total damage |
+| Extended Barrel | 4 Parts for +15% reach | 8 Parts for +30% total reach |
+| Hair Trigger | 5 Parts for +15% fire rate | 10 Parts for +30% total fire rate |
 
-On a new run with only the Field adapter, a single shot can stop a runner with 3 HP left. A full-health runner takes four hits, about 2.7 seconds from the first hit. With Rewound coil, three hits suffice. When lane fire is locked, the first attempt to shoot gives a hint about the Field adapter.
+A full-health runner takes four base lane hits or three with High Voltage I. An 8 HP guard still takes two relay hits at either rank. See [Bram and Daisy](bram-and-daisy-progression.md) for the rest of the catalog. The current build keeps Cable Extender out of the shop and uses Chuck’s fixed landing group. Winning Hard with all 20 relays reveals a 30-Part Udder Chaos preview. Purchases remain disabled until the difficulty is playable.
 
 ## What the barn sells
 
@@ -65,6 +66,7 @@ Blueprints and the field upgrade panel use the same tower artwork and attack log
 - The profile stores banked Parts and research. The checkpoint stores carried Parts, lane ownership, research at departure and each placed tower’s tier. Difficulty unlocks and personal bests persist separately.
 - A successful relay saves the Scrap charge, relay ownership and Parts reward together. Starting an attempt earns nothing. Victory and defeat save the bank deposit and finished run together so reloading cannot pay twice.
 - The result screen lists Parts carried, banked and lost, plus the new bank balance. **Visit Blueprints** opens research directly.
+- Version 5 keeps the Field Adapter Gun and tower purchases from version 4. Retired weapon ranks are discarded without a refund.
 - Checkpoints from versions 1–3 keep the original firing rules and all three blueprints for that run. Existing towers resume at Tier I and carried Parts start at zero. Further captures earn Parts. The next new run uses the current research system.
 
 ## Playtest and acceptance checks
@@ -72,7 +74,7 @@ Blueprints and the field upgrade panel use the same tower artwork and attack log
 | Play situation | What to verify |
 |---|---|
 | Fresh save, direct Easy route | Build a Spitter, win the first guarded relay, and defeat the Bellwether using only starting equipment and one lane. Watch what the player chooses to do between building and reaching the relay. |
-| First purchases | A loss after three captures on one lane banks 4 of 7 Parts. The player can afford the lane adapter, Spitter II research, or a relay reach upgrade. Ask which purchase they want and what they expect it to change. |
+| First purchases | A loss after three captures on one lane banks 4 of 7 Parts. The player can afford the Field Adapter Gun or Spitter II research. Ask which purchase they want and what they expect it to change. |
 | Lane choice | Compare a direct run with a detour to the third relay on another lane. Watch whether players notice the bonus before committing, and whether they still choose the cellar when the farm is under pressure. |
 | Tower specialization | Start with Spitter III, Lobber II, and the Spitter damage improvement. Build two Spitters. Upgrade one twice and the Lobber once. Check the costs, distinct silhouettes, unchanged tier of the second Spitter, and the damage improvement on both. |
 | Weapon balance | Try the wounded-runner rescue, a fresh pack with the fully researched lane gun, and a guarded socket with the base relay gun. Tune the lane shot if holding fire lets Daisy routinely abandon tower placement. |

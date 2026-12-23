@@ -39,8 +39,10 @@ function updateChrome() {
     if (stop === barnDoor) guide = 'Press E to return to the staging yard.';
     else if (stop === battleBoard) guide = saved ? 'Press E to resume your checkpoint or choose a difficulty.' : 'Press E to choose a difficulty.';
     else if (stop === blueprints) guide = 'E · Spend banked Parts on Daisy and tower research.';
+    else if (stop === bram) guide = speech && !speech.idle ? 'E · Continue     Esc · Leave conversation' : 'E · Talk to Bram and browse equipment.';
+    else if (stop === ledger) guide = 'E · Read Daisy’s ledger.';
     else if (stop === gramophone) guide = 'Press E to listen to the soundtrack.';
-    else guide = 'Visit Battle Field, Gramophone or Blueprints. Press E in the spotlight or click to walk over.';
+    else guide = 'Talk to Bram, visit Lore or choose a station. Press E in the spotlight or click to walk over.';
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,
@@ -63,14 +65,23 @@ function updateChrome() {
     tag = 'Field report';
     guide = field.finished === 'victory' ? 'Server link disconnected.' : 'The farm has fallen.';
   }
+  if (previewAbility) guide = (previewAbility === 'chuck' ? 'Aim with mouse or arrows · C to throw Chuck' : boostTargets(field).length + ' working turrets · R to boost') + ' · Esc to cancel';
   if (touchUI) guide = touchGuide(guide);
+  if (!touchUI && (mode === 'field' || mode === 'arena')) {
+    const gear = ['dash','chuck','overclock'].filter(k => owns(field,k) && (mode === 'field' || k === 'dash'))
+      .map(k => ({dash:'Shift ', chuck:'C ', overclock:'R '}[k]) + abilityLabel(field,k));
+    if (owns(field,'battery')) gear.push(batteryStatus(field));
+    if (gear.length) setText('status', [status, ...gear, sessionOnly ? 'Session only' : ''].filter(Boolean).join(' · '));
+  }
   if (panel?.type === 'Gramophone') guide = 'Choose a song to play it. Choose it again to stop.';
   if (panel?.type === 'Build turret') {
     const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
     guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';
   }
   setText('guideTitle', tag);
-  setText('guide', !panel && noticeTime > 0 ? notice : guide);
+  const showNotice = !panel && !previewAbility && noticeTime > 0;
+  const talking = touchUI && speech && !speech.idle;
+  setText('guide', showNotice ? (talking ? guide + ' · ' : '') + notice : guide);
   const help = panel ? 'panel' : mode;
   if (chromeMode === help) return;
   chromeMode = help;

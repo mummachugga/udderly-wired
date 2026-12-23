@@ -1,14 +1,14 @@
 'use strict';
 
 const hen = {
-  x: 292, y: 218, facing: 1, target: null, speed: 0, stride: 0,
+  x: 394, y: 232, facing: 1, target: null, speed: 0, stride: 0,
   wait: .95, pecks: 2, callIn: 2.8, bubble: 0, voice: -1
 };
 const henCalls = ['Cluck?', 'A-coodle-doo!', 'Chaw chee chaw!', 'Coo coo ca-cha!', 'Ka-kaw!', 'Cluck.'];
 const peckTime = .34;
 
 function cluck() {
-  if (hen.bubble > .55) return;
+  if (speech || hen.bubble > .55) return;
   hen.target = null;
   hen.pecks = 0;
   hen.wait = 1.55;
@@ -77,8 +77,8 @@ const henHead = [
   ' kwwwek  ', ' kwwwwkyk', ' kcwwkyyk', ' kcckrkk ', '  k krk  ', '     k   '
 ];
 
-function drawHen() {
-  const {x, y, facing, target, stride, wait, pecks, bubble} = hen;
+function drawHen(bird = hen) {
+  const {x, y, facing, target, stride, wait, pecks, bubble} = bird;
   const phase = stride * Math.PI / 9;
   const step = target ? Math.sin(phase) : 0;
   const dip = !target && wait < pecks * peckTime ?

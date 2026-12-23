@@ -1,10 +1,25 @@
 'use strict';
 
-const maxHearts = 3, hitGrace = 1.6;
-function hitDaisy(state) {
-  if (!state.hits || state.grace > 0) return;
+const hitGrace = 1.6;
+function hitDaisy(state, source = 'contact') {
+  if (!state.hits || state.grace > 0 || field.dashTime) return;
+  if (state.hits === 1 && owns(field,'battery') && !field.batterySpent) {
+    field.batterySpent = true;
+    state.hits = stat(field,'cell');
+    state.grace = stat(field,'surge');
+    state.rescueFlash = .6;
+    sfx('rescue');
+    // Keep the relay entrance position and health on rollback, but spend the cell now.
+    if (state === arena) checkpoint();
+    else field.saveAfterTick = true;
+    return;
+  }
   state.hits--;
   state.grace = state.hits ? hitGrace : 0;
+  if (!state.hits) {
+    recordKnockout(state === arena, source);
+    if (state === field) field.saveAfterTick = true;
+  }
   sfx('hit');
 }
 
@@ -16,7 +31,7 @@ const freshPlayer = (x, y, ax = 1, ay = 0) => ({
   cd: 0
 });
 
-function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
+function movement(arrows = false) {
   let x = +keys.has('KeyD') - +keys.has('KeyA'),
     y = +keys.has('KeyS') - +keys.has('KeyW');
   if (arrows) {
@@ -25,7 +40,22 @@ function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
   }
   x += moveStick.x;
   y += moveStick.y;
-  const n = Math.max(1, Math.hypot(x, y));
+  return {x, y};
+}
+function move(p, speed, dt, x1, x2, y1, y2, arrows = false) {
+  let {x,y} = movement(arrows);
+  if (!arrows && field.dashTime) {
+    x = field.dx;
+    y = field.dy;
+    speed = 350;
+    dt = Math.min(dt, field.dashTime);
+  }
+  const length = Math.hypot(x,y);
+  const n = Math.max(1,length);
+  if (!arrows && length) {
+    p.faceX = x / length;
+    p.faceY = y / length;
+  }
   if (x || y) {
     p.x = clamp(p.x + x / n * speed * dt, x1, x2);
     p.y = clamp(p.y + y / n * speed * dt, y1, y2);
@@ -54,17 +84,17 @@ function aim(p) {
     p.ay = dy / n;
   }
 }
-function fire(state) {
+function fire(state, overflow = 0) {
   const p = state.player;
-  if (p.cd > 0 || state === field && field.stun > 0) return;
+  if (previewAbility || p.cd > 0 || state === field && field.stun > 0) return;
   const weapon = zapper(field, state === arena);
   if (!weapon) {
-    if (!field.fireHint) say('Lane fire needs the Field adapter at the home barn. ' + (touchUI ? 'Tap Build to place a turret.' : 'Press B to build.'));
+    if (!field.fireHint) say('Lane fire needs the Field Adapter Gun from Bram. ' + (touchUI ? 'Tap Build to place a turret.' : 'Press B to build.'));
     field.fireHint = true;
     return;
   }
   aim(p);
-  p.cd = weapon.period;
+  p.cd = weapon.period - overflow;
   state.shots.push({
     x: p.x,
     y: p.y,
@@ -75,9 +105,13 @@ function fire(state) {
   sfx('zap');
 }
 function aimAndFire(state, dt) {
-  state.player.cd = Math.max(0, state.player.cd - dt);
+  state.rescueFlash = Math.max(0, (state.rescueFlash || 0) - dt);
+  // Carry the fractional frame into repeated shots so upgrades retain their rate.
+  const cd = state.player.cd;
+  const overflow = cd > 0 ? Math.max(0, dt - cd) : 0;
+  state.player.cd = cd <= dt + 1e-8 ? 0 : cd - dt;
   aim(state.player);
-  if (keys.has('Space') || fireStick.id !== null || firePointer !== null && (mode === 'field' || inArena(pointer))) fire(state);
+  if (keys.has('Space') || fireStick.id !== null || firePointer !== null && (mode === 'field' || inArena(pointer))) fire(state, overflow);
 }
 function bolts(state, targets, dt, onHit) {
   state.shots = state.shots.filter(s => {

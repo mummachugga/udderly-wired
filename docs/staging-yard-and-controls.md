@@ -13,7 +13,7 @@ Walk with **WASD** or the **arrow keys**. Press **E** when a prompt appears. You
 | Settings | Use ↑ and ↓ to select a row, ← and → to change volume, and Enter to toggle mute or confirm a volume. Changes take effect immediately. Esc returns to the yard. |
 | West exit | Follow the path west to the resting screen. Press Enter or click the canvas to return to the yard. |
 
-In the barn, a spotlight marks the station Daisy can use with **E**. The **Battle Field** chalkboard in the upper right offers Easy from the start. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Visit **Blueprints** to spend banked Parts. Use the doorway or **Esc** to return to the yard.
+In the barn, a spotlight marks the station Daisy can use with **E**. The **Battle Field** chalkboard in the upper right offers Easy from the start. A win on Easy unlocks Medium and a win on Medium unlocks Hard. Talk to **Bram** for equipment, visit **Blueprints** for research and open **Lore** to reread stories. Use the doorway or **Esc** to return to the yard.
 
 The **Gramophone** stands opposite Blueprints. Click or tap it, or walk over and press **E**, to browse the whole soundtrack. Choose a song to play it once. Choose it again to stop, or pick another song to switch. Use **↑ / ↓** or **W / S** to browse and **Enter** or **Space** to play or stop. **Back to barn** or **Esc** brings back the barn music.
 
@@ -26,10 +26,12 @@ The **Gramophone** stands opposite Blueprints. Click or tap it, or walk over and
 | Left-click or Space | Fire with the Field adapter. | Fire even while carrying a plug. |
 | E | Use the barn workshop, a frontier post or a cellar lever. | Take a plug from a powered source or release it at a bracketed socket. |
 | B | Build on powered ground or inspect a nearby tower. | — |
-| Q | — | Reel in a carried plug. |
+| Shift | Dash with protection. | Dash within cable reach. |
+| C or R | Preview Chuck or Overclock. Repeat to commit or press Esc to cancel. | — |
+| Q | Cancel ability preview. | Reel in a carried plug. |
 | Esc | Pause or back out of a panel. | Pause or back out of a panel. |
 
-The relay zapper works from the first run. Buy the **Field adapter** for 4 Parts in Blueprints to enable lane shots on new runs.
+The relay zapper works from the first run. Buy the **Field Adapter Gun** for 4 Parts from Bram to enable lane shots on new runs.
 
 Moving the mouse or clicking aims toward the pointer. Daisy keeps tracking that point as she or the camera moves. An arrow key switches to keyboard aim. Hold two adjacent arrows to aim diagonally. The sight initially points east in the field and toward the first socket inside a relay.
 
@@ -45,4 +47,4 @@ Use ↑ and ↓ to select, Enter to confirm and Esc to go back. You can also cli
 
 The battlefield shows farm and wall HP, Scrap, carried Parts, lane zapper status and the next wave by road. The overview marks enemies and the gathering horde. A nearby **E** prompt identifies the interaction. **B** still controls construction.
 
-The relay display shows Daisy’s three hearts, connected sockets, cable status and the zapper cooldown. Watch the moving ring where the cables meet and the guard count under each contested socket.
+The relay display shows Daisy’s hearts, connected sockets, cable status and the zapper cooldown. Watch the moving ring where the cables meet and the guard count under each contested socket.

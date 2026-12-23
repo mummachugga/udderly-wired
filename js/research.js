@@ -29,14 +29,77 @@ const towerPlans = [
   {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales hit adjacent patches along the road.']},
   {costs: [35, 50], attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
 ];
+// Ranks share a prerequisite only within their own line. The same table drives
+// the stat previews, the price of each rank and the combat values.
+const equipment = [
+  {key: 'adapter', name: 'Field Adapter Gun', cost: 4, both: true,
+    detail: 'Shoot in lanes. Research improves both guns. Lane 3 damage / 0.90s / 100 reach. Relay 4 / 0.24s / 245.',
+    remark: "“Gerald called it a fencing tool. Stand clear.”",
+    lines: [
+      ['voltage', 'High Voltage', [5,10], [3,4,5], n => n + ' lane · ' + (n + 1) + ' relay damage'],
+      ['barrel', 'Extended Barrel', [4,8], [1,1.15,1.30], n => Math.round(100*n) + ' lane · ' + Math.round(244.8*n) + ' relay reach'],
+      ['trigger', 'Hair Trigger', [5,10], [1,1.15,1.30], n => (.9/n).toFixed(3) + 's lane · ' + (.24/n).toFixed(3) + 's relay interval']
+    ]},
+  {key: 'dash', name: 'Dash', cost: 6, both: true,
+    detail: 'Dash 70 units with 0.20s of protection. One charge every 5s.',
+    remark: "“The trick is to stop before the fence.”",
+    lines: [
+      ['quick','Quick Hooves',[5],[5,4], n => n + 's recharge'],
+      ['stride','Extended Stride',[7],[.2,.25], n => (350*n) + ' units · ' + n + 's protected'],
+      ['double','Double Down',[12],[1,2], n => n + (n === 1 ? ' charge' : ' charges')]
+    ]},
+  {key: 'magnet', name: 'Scrap Magnet', cost: 6,
+    detail: 'Collect Scrap from 90 units away instead of 32.',
+    remark: "“Keep it away from the gramophone.”",
+    lines: [['pull','Stronger Pull',[4,8],[90,130,175], n => n + ' pickup radius']]},
+  {key: 'goggles', name: 'Night Vision Goggles', cost: 6,
+    detail: 'See 25% farther through fog, including on the minimap.',
+    remark: "“Some things look better in the dark.”",
+    lines: [['lens','Wide Lens',[4,8],[1.25,1.5,1.75], n => n + '× visibility']]},
+  {key: 'monitor', name: 'Heart Monitor', cost: 8, both: true,
+    detail: 'Unlocks heart upgrades at Blueprints. Start with three until you research more.',
+    remark: "“Gerald wore this once. Worked perfectly until it didn’t.”",
+    lines: [['cardio','Cardiovascular',[5,10,15],[3,4,5,6], n => n + ' hearts']]},
+  {key: 'chuck', name: 'Chuck', cost: 10,
+    detail: 'Throw once per run. Hypnotize ordinary sheep within 180 units for 8s.',
+    remark: "“He’s agreed to this.”" + '  Chuck · “Cluck?”  Bram · “Mostly.”',
+    lines: [['loud','Loudmouth',[6,10,15],[180,230,280,340], n => n + ' hypnosis radius']]},
+  {key: 'overclock', name: 'Overclock', cost: 12,
+    detail: 'Nearby towers fire 50% faster. Radius 160 · 5s boost · 30s cooldown.',
+    remark: "“If you smell toast, take a step back.”",
+    lines: [
+      ['circuit','Wider Circuit',[5],[160,210], n => n + ' radius'],
+      ['reserve','Reserve Capacitor',[8],[5,7], n => n + 's boost'],
+      ['rapid','Rapid Reset',[10],[30,24], n => n + 's cooldown']
+    ]},
+  {key: 'battery', name: 'Emergency Battery', cost: 12, both: true,
+    detail: 'Survive one lethal hit per run. Restore one heart with 2s protection.',
+    remark: "“I checked the contacts twice. Please come back.”",
+    lines: [
+      ['cell','Extra Cell',[6],[1,2], n => n + (n === 1 ? ' heart restored' : ' hearts restored')],
+      ['surge','Surge Protection',[8],[2,3], n => n + 's protection']
+    ]}
+];
+const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, detail: 'Secret difficulty · Coming soon.', remark: "“You were never supposed to find this.”"};
+const stats = new Map();
+for (const item of equipment) {
+  item.ranks = item.lines.flatMap(([id, name, costs, values, format]) => {
+    stats.set(id, values);
+    return costs.map((cost, i) => ({
+      key: id + (i + 1), requires: i ? id + i : item.key, cost, id,
+      name: name + (costs.length > 1 ? ' ' + tierNames[i] : ''),
+      detail: format(values[i]) + ' → ' + format(values[i + 1]), format
+    }));
+  });
+}
+const owns = (f, key) => f.learned.includes(key);
+function stat(f, id) {
+  const values = stats.get(id);
+  for (let i = values.length - 1; i > 0; i--) if (owns(f, id + i)) return values[i];
+  return values[0];
+}
 const researchPages = [
-  [
-    {key: 'adapter', name: 'Field adapter', cost: 4, detail: 'Unlock lane shots · 3 damage every 0.90s · range 100.'},
-    {key: 'lead', name: 'Long lead', cost: 6, requires: 'adapter', detail: 'Lane shot range increases from 100 to 115.'},
-    {key: 'rewind', name: 'Rewound coil', cost: 8, requires: 'lead', detail: 'Lane shots deal 4 damage instead of 3.'},
-    {key: 'steady', name: 'Steadier coil', cost: 4, detail: 'Relay shots travel 10% farther.'},
-    {key: 'reset', name: 'Fast reset', cost: 8, requires: 'steady', detail: 'Relay firing interval drops from 0.24s to 0.21s.'}
-  ],
+  equipment,
   ...towerPlans.map((plan, model) => {
     const blueprint = 'blueprint' + model;
     return [
@@ -51,8 +114,12 @@ const researchPages = [
     ];
   })
 ];
-const researchByKey = new Map(researchPages.flat().map(item => [item.key, item]));
-let profile = {parts: 0, learned: ['blueprint0']};
+const researchByKey = new Map([...researchPages.flat(), ...equipment.flatMap(item => item.ranks)].map(item => [item.key, item]));
+function newProfile() {
+  return {parts: 0, learned: ['blueprint0'], counts: {field: 0, relay: 0, defeats: 0, throws: 0},
+    pending: ['intro'], heard: [], lore: [], unread: [], eligible: false};
+}
+let profile = newProfile();
 function towerSpec(learned, model, tier) {
   const base = towers[model];
   return {
@@ -64,11 +131,11 @@ function towerSpec(learned, model, tier) {
   };
 }
 function zapper(f, relay) {
-  const learned = f.learned;
-  if (relay || f.legacy) return {
-    damage: 4, period: learned.includes('reset') ? .21 : .24,
-    life: .51 * (learned.includes('steady') ? 1.1 : 1)
+  if (!relay && !f.legacy && !owns(f, 'adapter')) return null;
+  const inside = relay || f.legacy;
+  return {
+    damage: stat(f, 'voltage') + Number(!!inside),
+    period: (inside ? .24 : .9) / stat(f, 'trigger'),
+    life: (inside ? .51 : 100 / 480) * stat(f, 'barrel')
   };
-  if (!learned.includes('adapter')) return null;
-  return {damage: learned.includes('rewind') ? 4 : 3, period: .9, life: (learned.includes('lead') ? 115 : 100) / 480};
 }

@@ -57,7 +57,7 @@ try {
 
 function checkpoint(run = field) {
   memorySave = JSON.stringify({
-    version: 4,
+    version: 5,
     profile,
     field: run
   });
@@ -80,12 +80,32 @@ function validResearch(keys) {
     return item && (!item.requires || keys.includes(item.requires));
   });
 }
+function validProfile(p) {
+  if (!integer(p?.parts, 0, 1e9) || !validResearch(p.learned) ||
+      !['field','relay','defeats','throws'].every(k => integer(p.counts?.[k], 0, 1e9)) ||
+      typeof p.eligible !== 'boolean') return false;
+  return ['pending','heard','lore','unread'].every(k => Array.isArray(p[k]) &&
+    new Set(p[k]).size === p[k].length && p[k].every(id => Object.hasOwn(stories, id))) &&
+    p.unread.every(id => p.lore.includes(id)) && p.lore.every(id => stories[id][1]);
+}
+function validGear(f) {
+  const c = f.chuck;
+  return typeof f.batterySpent === 'boolean' && typeof f.chuckSpent === 'boolean' &&
+    (!c || (f.chuckSpent && point(c) && point(c.from) && number(c.flight) && c.flight >= 0 && c.flight <= .45 &&
+      number(c.remaining) && c.remaining >= -.8 && c.remaining <= 8)) &&
+    integer(f.charges, 0, owns(f,'dash') ? stat(f,'double') : 0) &&
+    allNum(f,['dashTime','dx','dy','recharge','boostCD']) && f.dashTime >= 0 && f.dashTime <= .25 &&
+    f.recharge >= 0 && f.recharge <= 5 && f.boostCD >= 0 && f.boostCD <= 30 &&
+    Array.isArray(f.drops) && f.drops.every(d => point(d) && integer(d.value,2,1e9) &&
+      d.value % 2 === 0 && number(d.age) && d.age >= 0);
+}
 function validField(f) {
   if (!f || !integer(f.diff, 0, 2) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
-  if (!integer(f.hits, 0, maxHearts) || !number(f.grace) || f.grace < 0 || f.grace > hitGrace ||
+  if (!validResearch(f.learned) || !validGear(f)) return false;
+  if (!integer(f.hits, 0, stat(f,'cardio')) || !number(f.grace) || f.grace < 0 || f.grace > 3 ||
       typeof f.respawnAtBarn !== 'boolean' || (f.hits === 0) !== (f.stun > 0) ||
       (f.respawnAtBarn && !f.stun)) return false;
-  if (!integer(f.parts, 0, 1e9) || !validResearch(f.learned)) return false;
+  if (!integer(f.parts, 0, 1e9)) return false;
   if (f.shots?.length && !zapper(f, false)) return false;
   const lane = l => integer(l, 0, f.diff + 1),
     list = (k, fn) => Array.isArray(f[k]) && f[k].every(o => o && fn(o));
@@ -100,9 +120,9 @@ function validField(f) {
     if (!point(t) || t.x < 0 || t.x > worldWidth || t.y < 0 || t.y > fieldHeight(f) ||
         !lane(t.lane) || typeof t.id !== 'string' || !t.id || ids.has(t.id)) return false;
     ids.add(t.id);
-    return integer(t.model, 0, 2) && integer(t.tier, 1, 3) && f.learned.includes(researchPages[t.model + 1][t.tier - 1].key) &&
+    return (t.boost === undefined || number(t.boost) && t.boost >= 0 && t.boost <= 7) && integer(t.model, 0, 2) && integer(t.tier, 1, 3) && f.learned.includes(researchPages[t.model + 1][t.tier - 1].key) &&
       allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= towers[t.model].hp;
-  }) && list('enemies', e => point(e) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
+  }) && list('enemies', e => point(e) && (!e.hypnotized || (e.kind !== 'boss' && f.chuck?.remaining > 0)) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
     (s.count === undefined || integer(s.count, 1, 1e9)) &&
     (s.relay === undefined || (integer(s.relay, 1, 5) && s.relay === f.held[s.lane] + 1 && s.kind === 'flockling'))) && list('shots', s => point(s) && allNum(s, ['vx', 'vy', 'life'])) && list('bales', b => point(b) && number(b.wait)) && list('effects', e => point(e) && allNum(e, ['life', 'tx', 'ty']) && typeof e.kind === 'string');
 }
@@ -123,9 +143,17 @@ function readSave() {
   try {
     const data = JSON.parse(raw);
     const f = data.field;
-    if (data.version === 4) {
-      if (!integer(data.profile?.parts, 0, 1e9) || !validResearch(data.profile.learned)) throw Error();
+    if (data.version === 5) {
+      if (!validProfile(data.profile)) throw Error();
       profile = data.profile;
+      if (f === null) return;
+    } else if (data.version === 4) {
+      // Retired split weapon ranks do not participate in shared research.
+      const retained = keys => keys.filter(key => !['lead','rewind','steady','reset'].includes(key));
+      data.profile.learned = retained(data.profile.learned);
+      if (f) f.learned = retained(f.learned);
+      if (!integer(data.profile?.parts, 0, 1e9) || !validResearch(data.profile.learned)) throw Error();
+      profile = {...newProfile(), ...data.profile};
       if (f === null) return;
     } else if (integer(data.version, 1, 3)) {
       f.legacy = true;
@@ -133,9 +161,10 @@ function readSave() {
       f.learned = ['blueprint0', 'blueprint1', 'blueprint2'];
       for (const t of f.towers) t.tier = 1;
     } else throw Error();
+    if (data.version < 5) Object.assign(f, startingGear(f));
     // Older fields only tracked relay stuns. A stunned Daisy recovers at the post.
     if (f.hits === undefined) {
-      f.hits = f.stun > 0 ? 0 : maxHearts;
+      f.hits = f.stun > 0 ? 0 : stat(f,'cardio');
       f.grace = 0;
       f.respawnAtBarn = false;
     }

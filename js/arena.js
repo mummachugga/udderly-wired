@@ -113,6 +113,7 @@ function enterRelay(lane) {
     say('Need ' + (price - field.scrap) + ' more Scrap to capture ' + roadName(lane) + ' relay ' + depth + '.');
     return;
   }
+  field.dashTime = 0;
   checkpoint();
   arena = createArena(lane, depth);
   aimInput = 'keys';
@@ -189,9 +190,11 @@ function resolveRelay(success) {
     depth
   } = arena;
   const stoppedHorde = success && field.horde?.lane === lane;
+  field.dashTime = 0;
   field.hits = success ? arena.hits : 0;
   field.grace = success ? arena.grace : 0;
   if (success) {
+    queueStory('wire');
     field.held[lane] = depth;
     field.pending = field.pending.filter(s => s.lane !== lane || s.relay !== depth);
     if (stoppedHorde) field.horde = nextHorde(field, lane);
@@ -230,7 +233,7 @@ function arenaTick(dt) {
   aimAndFire(a, dt);
   const enemies = [...a.guards, ...(a.pursuer ? [a.pursuer] : [])];
   bolts(a, enemies, dt, e => {
-    e.hp -= 4;
+    e.hp -= zapper(field, true).damage;
     if (e.hp <= 0 && e.kind === 'guard') {
       for (const c of a.leads) if (c.to === e.node && c.phase === 'contest') c.t = Math.min(.91, c.t + .14);
       sfx('lock');
@@ -271,12 +274,13 @@ function arenaTick(dt) {
     }
   }
   if (!a.grace && [...a.guards, a.pursuer].some(e => e && e.arrive <= 0 && dist(e, p) < 18)) {
-    hitDaisy(a);
+    hitDaisy(a, 'relay');
     if (!a.hits) {
       resolveRelay(false);
       return;
     }
   }
+  advanceDash(field, dt);
   a.leads = a.leads.filter(c => {
     if (c.phase === 'retract') {
       c.t -= dt * 1.35;

@@ -23,7 +23,9 @@ function paintPanel() {
   if (!p) return;
   $('overlay').classList.toggle('build', !!p.site);
   $('overlay').classList.toggle('left', !!p.site && p.site.x - camera().x > canvas.width * (touchUI ? .5 : .55));
-  $('overlay').classList.toggle('research', p.page !== undefined);
+  $('overlay').classList.toggle('research', p.page !== undefined || !!p.market);
+  $('overlay').classList.toggle('market', !!p.market);
+  $('overlay').classList.toggle('ledger', !!p.ledger);
   $('overlay').classList.toggle('paused', p.type === 'Paused');
   $('overlay').classList.toggle('gramophone', p.type === 'Gramophone');
   $('overlay').classList.toggle('battle-board', p.type === 'Home barn');
@@ -34,7 +36,7 @@ function paintPanel() {
     const spec = towerSpec(field.learned, p.rows[p.sel].model, 1);
     $('panelText').textContent = p.rows[p.sel].reason || spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + field.scrap + ' Scrap available.';
   }
-  $('confirm').hidden = !touchUI || (p.page === undefined && p.type !== 'Build turret');
+  $('confirm').hidden = !p.market && p.page === undefined && !(touchUI && p.type === 'Build turret');
   if (!$('confirm').hidden) {
     $('confirm').disabled = !!p.rows[p.sel].reason;
     $('confirm').textContent = p.page === undefined ? 'Build' : 'Buy';
@@ -59,7 +61,7 @@ function paintPanel() {
     b.append(side);
     if (r.adjust) side.className = 'volume';
     b.onpointermove = e => {
-      if (e.pointerType === 'touch' || !$('confirm').hidden || panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
+      if (p.pinned || e.pointerType === 'touch' || touchUI && !$('confirm').hidden || panel !== p || i === p.sel || (!e.movementX && !e.movementY)) return;
       p.sel = i;
       describeResearch();
       for (const [idx, el] of [...$('choices').children].entries()) el.classList.toggle('sel', idx === i);
@@ -67,7 +69,10 @@ function paintPanel() {
     b.onclick = e => {
       p.sel = i;
       if (!$('confirm').hidden) {
-        paintPanel();
+        p.pinned = true;
+        for (const [idx, el] of [...$('choices').children].entries()) el.classList.toggle('sel', idx === i);
+        describeResearch();
+        if (p.type === 'Build turret') paintPanel();
         updateChrome();
       } else if (r.adjust && side.contains(e.target)) {
         const box = side.getBoundingClientRect();
@@ -78,13 +83,13 @@ function paintPanel() {
   });
   describeResearch();
   const selected = $('choices').children[p.sel];
-  if (!touchUI && selected) selected.scrollIntoView({block: 'nearest'});
+  if (selected && (!touchUI || p.market || p.page !== undefined)) selected.scrollIntoView({block: 'nearest'});
 }
 function choose() {
   const r = panel.rows[panel.sel];
   if (r.reason) {
     sfx('reject');
-    if (panel.page !== undefined || panel.tower) return;
+    if (panel.market || panel.page !== undefined || panel.tower) return;
     panel.body = r.reason;
     paintPanel();
   } else r.run();
@@ -101,7 +106,8 @@ function backPanel() {
   if (back) back();else closePanel();
 }
 function leaveLevel() {
-  if (mode === 'field' && !field.finished) checkpoint();
+  if (mode === 'arena') field.dashTime = 0;
+  if (field && !field.finished) checkpoint();
   field = null;
   arena = null;
 }
@@ -127,7 +133,7 @@ function resumeCheckpoint() {
   enterBattlefield(structuredClone(saved));
 }
 function briefing(diff, back) {
-  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Unlock lane fire in Blueprints at the home barn.';
+  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire. Walk near dropped Scrap to collect it.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
   const relayHint = 'Relays start at 25 Scrap. Capture relay ' + bonusInterval + ' for a bonus Part and a longer march for sheep on that road. Capture the relay marked with a diamond to stop a horde.';
   showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' ' + relayHint + ' Rewire all five relays on ' + needed({
@@ -194,55 +200,91 @@ function updateSongStatus(unavailable) {
     song ? state + ' · ' + musicTracks[song].title : 'Choose a song';
   setText('panelText', panel.body);
 }
+const purchaseHint = 'Applies to new runs on every difficulty. Resume keeps your original loadout.';
+function buy(item) {
+  if (item === chaos || owns(profile,item.key) || profile.parts < item.cost ||
+      (item.requires && !owns(profile,item.requires))) return false;
+  profile.parts -= item.cost;
+  profile.learned.push(item.key);
+  if (equipment.includes(item)) queueStory('purchase');
+  if (equipment.every(gear => owns(profile,gear.key))) queueStory('debt');
+  checkpoint(saved);
+  sfx('buy');
+  return true;
+}
+function priceRow(item, refresh, market = false) {
+  const known = owns(profile,item.key), missing = item.requires && !owns(profile,item.requires);
+  const reason = item === chaos ? 'Preview only. No Parts will be spent.' :
+    known ? market ? 'Owned · Upgrade at Blueprints.' : 'Already learned.' :
+    missing ? equipment.some(gear => gear.key === item.requires) ? 'Visit Bram to buy this equipment.' :
+      'Requires ' + researchByKey.get(item.requires).name + '.' :
+    profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
+  return {label: item.name, item, reason,
+    note: known ? market ? 'Owned' : 'Learned' : item.cost + ' Parts',
+    run() { if (buy(item)) refresh(); }};
+}
+function marketMenu(sel = 0) {
+  const stock = profile.eligible ? [...equipment, chaos] : equipment;
+  showPanel('Bram · ' + profile.parts + ' Parts banked', "Bram's Black Market", purchaseHint,
+    stock.map((item, i) => priceRow(item, () => marketMenu(i), true)), closePanel, {sel, market: true});
+}
 function blueprintMenu(sel = 0) {
-  const names = ['Daisy', ...towers.map(t => t.name)];
-  const message = saved ? 'New research applies to your next run. Resume keeps your departure equipment.' :
-    'Capture relays for Parts. Every third post on a lane pays a bonus. Bring home all on victory or ' + defeatPercent + ' on defeat.';
-  showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Farm research', message, names.map((name, page) => {
+  const names = ['Daisy’s equipment', ...towers.map(t => t.name)];
+  showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Farm research', purchaseHint, names.map((name, page) => {
     const items = researchPages[page];
-    const count = items.filter(item => profile.learned.includes(item.key)).length;
-    return {label: name, note: count || !page ? count + '/' + items.length + ' learned' : 'Blueprint · ' + items[0].cost + ' Parts',
-      run: () => researchPanel(page)};
+    const count = items.filter(item => owns(profile,item.key)).length;
+    return {label: name, note: count || !page ? count + '/' + items.length + (page ? ' learned' : ' owned') : 'Blueprint · ' + items[0].cost + ' Parts',
+      run: () => page ? researchPanel(page) : equipmentMenu()};
   }), closePanel, {sel});
 }
-function researchPanel(page, sel = 0) {
-  const rows = researchPages[page].map((item, index) => {
-    const known = profile.learned.includes(item.key);
-    const missing = item.requires && !profile.learned.includes(item.requires);
-    const reason = known ? 'Already learned.' : missing ? 'Requires ' + researchByKey.get(item.requires).name + '.' :
-      profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
-    return {
-      label: item.name, note: known ? 'Learned' : item.cost + ' Parts', locked: !known && missing, reason,
-      run: () => {
-        profile.parts -= item.cost;
-        profile.learned.push(item.key);
-        checkpoint(saved);
-        sfx('buy');
-        researchPanel(page, index);
-      }
-    };
-  });
-  showPanel('Blueprints · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : 'Daisy’s Fence Zapper',
-    page ? 'Learn tiers here. Spend Scrap on each placed tower.' : 'The relay zapper works from the start. The Field adapter enables lane fire.',
-    rows, () => blueprintMenu(page), {page, sel});
+function equipmentMenu(sel = 0) {
+  showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Daisy’s equipment', purchaseHint,
+    equipment.map((item,i) => ({
+      label: item.name,
+      note: owns(profile,item.key) ? item.ranks.filter(r => owns(profile,r.key)).length + '/' + item.ranks.length + ' learned' : 'Visit Bram',
+      run: () => researchPanel(0, 0, i)
+    })), () => blueprintMenu(), {sel});
+}
+function researchPanel(page, sel = 0, index = 0) {
+  const gear = equipment[index];
+  const items = page ? researchPages[page] : gear.ranks;
+  const rows = items.map((item, i) => priceRow(item, () => researchPanel(page, i, index)));
+  showPanel('Blueprints · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : gear.name,
+    page || owns(profile,gear.key) ? purchaseHint : 'Preview only · Visit Bram to buy the ' + gear.name + '.',
+    rows, () => page ? blueprintMenu(page) : equipmentMenu(index), {page, sel});
 }
 function describeResearch() {
-  const {page, sel, rows} = panel;
-  $('sample').hidden = page === undefined && !panel.tower;
+  const {page, sel, rows, market} = panel;
+  $('sample').hidden = !market && page === undefined && !panel.tower;
+  $('portrait').hidden = !market;
   if (panel.tower) $('demo').hidden = false;
-  if (page === undefined) return;
-  const item = researchPages[page][sel];
-  const model = page - 1;
+  if (!market && page === undefined) return;
+  const {item, reason} = rows[sel];
   $('demo').hidden = !page;
   let detail = item.detail;
-  if (page) {
-    const tier = item.tier || 1;
+  if (market) {
+    const worlds = item === chaos ? 'Battle Field' : item.both ? 'Lanes + relays' : 'Lanes';
+    detail = worlds + ' · ' + detail + '\n' + item.remark;
+    drawPortrait();
+  } else if (page) {
+    const model = page - 1, tier = item.tier || 1;
     const learned = [...profile.learned, item.key];
     const spec = towerSpec(learned, model, tier);
-    detail += '\nRange ' + spec.range + ' · ' + spec.damage + ' damage';
+    const currentTier = item.tier && !owns(profile,item.key) ? Math.max(1,tier-1) : tier;
+    const current = towerSpec(profile.learned, model, currentTier);
+    const change = (a,b) => a === b ? b : a + ' → ' + b;
+    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage';
     panel.demo = makeDemo(model, tier, learned);
+  } else {
+    const gear = equipment.find(g => g.ranks.includes(item));
+    const current = (owns(profile,gear.key) ? 'Current · ' : 'After purchase · ') + item.format(stat(profile,item.id));
+    detail = current + '\n' + item.name + ' · ' + detail;
+    if (item.id === 'voltage') detail += '\nAn 8 HP guard still takes two shots.';
   }
-  $('detail').textContent = detail + '\n' + (rows[sel].reason || 'Buy for ' + item.cost + ' Parts.');
+  $('sample').scrollTop = 0;
+  $('detail').textContent = detail + '\n' + (reason || 'Buy for ' + item.cost + ' Parts.');
+  $('confirm').disabled = !!reason;
+  $('confirm').textContent = reason ? rows[sel].note : 'Buy · ' + item.cost + ' Parts';
 }
 function settingsPanel(sel = 0) {
   const adjust = (key, step) => {
@@ -325,6 +367,8 @@ function resultMenu() {
 function finish(result) {
   if (field.finished) return;
   field.finished = result;
+  field.drops = [];
+  recordResult(field);
   field.deposit = result === 'victory' ? field.parts : Math.ceil(field.parts * defeatRetention);
   profile.parts += field.deposit;
   if (result === 'victory') recordVictory(field.diff, field.time);

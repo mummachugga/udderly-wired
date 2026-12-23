@@ -1,10 +1,10 @@
 # Lane defense
 
-Daisy starts with the Seed Spitter blueprint and relies on towers to protect the roads. The **Field adapter** in [Blueprints](upgrade-table-and-run-progression.md) lets her use the Fence Zapper in the lanes. The short bolt hits the first sheep in its path. It costs no Scrap and works while moving.
+Daisy starts with the Seed Spitter blueprint and relies on towers to protect the roads. [Bram’s Field Adapter Gun](upgrade-table-and-run-progression.md) lets her use the Fence Zapper in the lanes. The short bolt hits the first sheep in its path. It costs no Scrap and works while moving.
 
-**Daisy has three hearts across both maps.** Sheep follow their roads without chasing Daisy or stopping to attack her. Contact costs one heart. After a hit, she blinks for 1.6 seconds and can safely dodge through a crowd. Her remaining hearts and protection carry into a relay and back on success.
+**Daisy starts with three hearts across both maps.** Sheep follow their roads without chasing Daisy or stopping to attack her. Contact costs one heart. After a hit, she blinks for 1.6 seconds and can safely dodge through a crowd. Her remaining hearts and protection carry into a relay and back on success.
 
-Losing the last heart in a lane sends Daisy back to her starting spot beside the barn after five seconds. Losing it inside a relay leaves her stunned at that post for five seconds. Waves and defenses keep going during either countdown. Daisy recovers with three hearts and 1.6 seconds of protection.
+Losing the last heart in a lane sends Daisy back to her starting spot beside the barn after five seconds. Losing it inside a relay leaves her stunned at that post for five seconds. Waves and defenses keep going during either countdown. Daisy recovers with her full heart capacity and 1.6 seconds of protection.
 
 ## Build where the shots will count
 
@@ -12,7 +12,7 @@ Stand on powered ground and press **B** to build at Daisy's feet. Preview a mode
 
 A solid green boundary marks powered building ground. Blue hatching previews the additional ground from the nearest frontier relay, identified by lane and number. Where two distinct roads run close together, the boundary between their territories falls halfway between them. Where the roads share a stretch, either lane can power it. Turret fire can reach across every territory boundary.
 
-**Scrap** pays for field towers, barn equipment and relay captures. Daisy starts with 60 Scrap and earns 1 per live battlefield second and 2 per defeated lane sheep. The five relay depths cost 25, 35, 45, 55 and 65 Scrap on each lane. A Seed Spitter leaves enough for the first capture. A Bale Lobber leaves Daisy 10 Scrap short. Arena sheep give no Scrap.
+**Scrap** pays for field towers, barn equipment and relay captures. Daisy starts with 60 Scrap and earns 1 per live battlefield second. Each defeated lane sheep drops 2 Scrap. Walk within 32 units to collect it, or buy the Scrap Magnet for a larger pickup radius. The five relay depths cost 25, 35, 45, 55 and 65 Scrap on each lane. A Seed Spitter leaves enough for the first capture. A Bale Lobber leaves Daisy 10 Scrap short. Arena sheep give no Scrap.
 
 | Field tower | Cost | Behavior and placement |
 |---|---:|---|

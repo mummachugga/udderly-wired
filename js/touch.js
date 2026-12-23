@@ -75,9 +75,13 @@ function actionButton(id, action) {
   };
 }
 actionButton('pause', pauseGame);
-actionButton('use', use);
+actionButton('dash', dash);
+actionButton('chuck', () => ability('chuck'));
+actionButton('overclock', () => ability('overclock'));
+actionButton('use', () => previewAbility ? ability(previewAbility) : use());
 actionButton('secondary', () => {
-  if (mode === 'arena') cancelCable();
+  if (previewAbility) previewAbility = '';
+  else if (mode === 'arena') cancelCable();
   else if (field.stun <= 0) buildPanel();
 });
 
@@ -135,8 +139,11 @@ function touchScene() {
   $('destinations').replaceChildren(...stops.map(stop => {
     const button = document.createElement('button');
     button.textContent = stop.name;
+    if (stop === bram) button.id = 'visit-bram';
     button.onclick = () => {
       if (panel) return;
+      if (speech && !speech.idle && stop === bram) return talkToBram();
+      speech = null;
       const target = mode === 'barn' ? barnApproach(stop) : {x: stop.x, y: stop.y + 12};
       yardGoal = {...target, gate: true};
     };
@@ -148,9 +155,26 @@ function touchScene() {
 function touchGuide(guide) {
   touchScene();
   if (mode === 'yard') return 'Tap a sign or a button to walk there.';
-  if (mode === 'barn') return 'Tap Battle Field, Gramophone or Blueprints.';
+  if (mode === 'barn') {
+    const talking = speech && !speech.idle;
+    setText('visit-bram', !talking ? 'Bram' : speech.elapsed < 1 ? 'Show line' : speech.elapsed < 1.32 ? '…' : 'Continue ▸');
+    return talking ? speech.text.slice(0, Math.floor(speech.text.length * speech.elapsed)) : 'Tap a station or its button to walk there.';
+  }
   if (mode === 'title') return 'Tap to return to the yard.';
   const primary = $('use'), secondary = $('secondary');
+  if (mode === 'field' || mode === 'arena') {
+    const f = field, hp = (arena || f).hits, max = stat(f,'cardio');
+    setText('hearts', '♥'.repeat(hp) + '♡'.repeat(max - hp));
+    $('hearts').setAttribute('aria-label', hp + ' of ' + max + ' hearts');
+    setText('battery', batteryStatus(f));
+    for (const key of ['dash','chuck','overclock']) {
+      const button = $(key);
+      button.hidden = !owns(f,key) || mode === 'arena' && key !== 'dash';
+      if (button.hidden) continue;
+      button.disabled = !!f.stun || (key === 'dash' ? !f.charges || !!f.dashTime : key === 'chuck' ? f.chuckSpent : !!f.boostCD);
+      setText(key, abilityLabel(f,key));
+    }
+  }
   if (mode === 'field') {
     const f = field, o = fieldObject(), h = f.horde;
     setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · Wall ' + Math.ceil(f.wall) + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
@@ -163,6 +187,13 @@ function touchGuide(guide) {
     const locked = !zapper(f, false);
     $('fire-pad').classList.toggle('locked', locked);
     setText('fire-label', locked ? 'Locked' : 'Fire');
+    if (previewAbility) {
+      primary.disabled = false;
+      setText('use', previewAbility === 'chuck' ? 'Throw' : 'Boost');
+      setText('secondary','Cancel');
+      const count = boostTargets(f).length;
+      return previewAbility === 'chuck' ? 'Tap the field to aim, then Throw.' : count + (count === 1 ? ' turret' : ' turrets') + ' in range. Tap Boost to activate.';
+    }
     if (f.stun > 0) return guide;
     if (o) return promptFor(o);
     if (nearbyTower(f)) return 'Tap Inspect to upgrade or build nearby.';
@@ -178,8 +209,6 @@ function touchGuide(guide) {
     setText('fire-label', 'Fire');
     const contest = a.leads.some(c => c.phase === 'contest');
     const state = carrying ? 'Carrying' : contest ? 'Contested' : a.leads.some(c => c.phase === 'advance') ? 'Connecting' : a.leads.length ? 'Reeling in' : 'Ready';
-    setText('hearts', '♥'.repeat(a.hits) + '♡'.repeat(3 - a.hits));
-    $('hearts').setAttribute('aria-label', a.hits + ' of 3 hearts');
     setText('resources', roadName(a.lane) + ' ' + a.depth + '  ·  ' + a.links.length + '/' + (a.nodes.length - 1) + ' wired');
     setText('threat', state + '  ·  Zapper ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'ready'));
     if (contest) return guide;

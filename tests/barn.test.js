@@ -12,7 +12,7 @@ function barnGame() {
     document: {...element, getElementById: () => element}, window: element,
     structuredClone, touchUI: false, resetTouch() {}, updateChrome() {}, syncMusic() {}, sfx() {}, playCluck() {}
   });
-  for (const name of ['core', 'research', 'player', 'field', 'save', 'menus', 'hen', 'controls']) {
+  for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field', 'save', 'menus', 'hen', 'controls']) {
     const filename = path.join(__dirname, '..', 'js', name + '.js');
     vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
   }
@@ -54,7 +54,7 @@ test('the Battle Field board is the only run station and respects difficulty loc
   const run = barnGame();
   run('enterHomeBase()');
   assert.equal(run('barnStop()'), null);
-  assert.deepEqual(Array.from(run('barnStations'), s => s.name), ['Battle Field', 'Gramophone', 'Blueprints', 'Yard']);
+  assert.deepEqual(Array.from(run('barnStations'), s => s.name), ['Battle Field', 'Bram', 'Gramophone', 'Blueprints', 'Lore', 'Yard']);
   assert.ok(run('barnStations.every(s => { yard = barnApproach(s); return barnStop() === s; })'));
   run('yard = barnApproach(battleBoard); use()');
   assert.deepEqual(Array.from(run('panel.rows'), r => r.label), ['Easy', 'Medium', 'Hard']);

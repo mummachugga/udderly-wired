@@ -8,7 +8,10 @@ function use() {
     if (gate === gates[2]) settingsPanel();
   } else if (mode === 'barn') {
     const stop = barnStop();
-    if (stop === barnDoor) returnYard();
+    if (stop === bram) return talkToBram();
+    speech = null;
+    if (stop === ledger) loreMenu();
+    else if (stop === barnDoor) returnYard();
     else if (stop === battleBoard) battleMenu();
     else if (stop === blueprints) blueprintMenu();
     else if (stop === gramophone) musicPlayer();
@@ -43,7 +46,7 @@ $('opening-entry').addEventListener('click', e => {
 
 $('back').onclick = backPanel;
 
-const gameKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyB', 'KeyE', 'KeyQ', 'Escape', 'Enter']);
+const gameKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyR', 'KeyB', 'KeyE', 'KeyQ', 'Escape', 'Enter']);
 window.addEventListener('keydown', e => {
   audioStart();
   if (mode === 'opening') {
@@ -62,6 +65,7 @@ window.addEventListener('keydown', e => {
     const p = panel;
     const code = p.type === 'Gramophone' ? ({KeyW: 'ArrowUp', KeyS: 'ArrowDown', Space: 'Enter'}[e.code] || e.code) : e.code;
     if (code === 'Escape') backPanel();else if (code === 'Enter') choose();else if (code === 'ArrowDown' || code === 'ArrowUp') {
+      p.pinned = false;
       p.sel = (p.sel + (code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;
       paintPanel();
       updateChrome();
@@ -78,6 +82,20 @@ window.addEventListener('keydown', e => {
       syncMusic();
     }
     return;
+  }
+  if (mode === 'barn' && speech && !speech.idle) {
+    if (e.code === 'Escape') { speech = null; return; }
+    if (e.code === 'Enter') return talkToBram();
+  }
+  if (mode === 'field' || mode === 'arena') {
+    if (e.code.startsWith('Shift')) return dash();
+    if (e.code === 'KeyC') return ability('chuck');
+    if (e.code === 'KeyR') return ability('overclock');
+    if (previewAbility) {
+      if (['Escape','KeyQ'].includes(e.code)) { previewAbility = ''; return; }
+      if (['Enter','Space'].includes(e.code)) return ability(previewAbility);
+      if (['KeyB','KeyE'].includes(e.code)) previewAbility = '';
+    }
   }
   if (mode === 'barn' && e.code === 'Escape') {
     returnYard();
@@ -102,6 +120,7 @@ window.addEventListener('keydown', e => {
   if (mode === 'field' || mode === 'arena') {
     const state = mode === 'field' ? field : arena;
     if (e.code.startsWith('Arrow')) {
+      chuckAim = null;
       aimInput = 'keys';
       aim(state.player);
     }
@@ -131,6 +150,8 @@ canvas.addEventListener('pointerdown', e => {
   pointer = pointerAt(e);
   if (mode === 'barn') {
     const stop = barnStations.find(s => Math.abs(pointer.x - s.x) <= s.width / 2 && pointer.y >= s.y - s.height && pointer.y <= s.y + 6);
+    if (speech && !speech.idle && (stop === bram || pointer.x >= 110 && pointer.x <= 445 && pointer.y <= 105)) return talkToBram();
+    if (stop !== bram || speech?.idle) speech = null;
     if (!stop && Math.abs(pointer.x - hen.x) <= 25 && Math.abs(pointer.y - hen.y + 15) <= 23) {
       cluck();
       return;
@@ -162,6 +183,16 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (mode === 'field' && (!touchUI || pointer.y < canvas.height - overviewHeight) || mode === 'arena' && inArena(pointer)) {
+    if (previewAbility) {
+      if (touchUI && previewAbility === 'chuck') {
+        const c = camera();
+        chuckAim = {x: clamp(pointer.x + c.x,0,worldWidth), y: clamp(pointer.y + c.y,0,fieldHeight(field))};
+      } else {
+        aimInput = 'mouse';
+        ability(previewAbility);
+      }
+      return;
+    }
     aimInput = 'mouse';
     firePointer = e.pointerId;
     canvas.setPointerCapture?.(e.pointerId);
