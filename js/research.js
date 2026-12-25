@@ -42,7 +42,7 @@ const equipment = [
     ]},
   {key: 'dash', name: 'Dash', cost: 6, both: true,
     detail: 'Dash 70 units with 0.20s of protection. One charge every 5s.',
-    remark: "“The trick is to stop before the fence.”",
+    remark: "“You could replace Dasher the Reindeer some day.”",
     lines: [
       ['quick','Quick Hooves',[5],[5,4], n => n + 's recharge'],
       ['stride','Extended Stride',[7],[.2,.25], n => (350*n) + ' units · ' + n + 's protected'],
@@ -50,7 +50,7 @@ const equipment = [
     ]},
   {key: 'magnet', name: 'Scrap Magnet', cost: 6,
     detail: 'Collect Scrap from 90 units away instead of 32.',
-    remark: "“Keep it away from the gramophone.”",
+    remark: "“Trash seems to find its way to you.”",
     lines: [['pull','Stronger Pull',[4,8],[90,130,175], n => n + ' pickup radius']]},
   {key: 'goggles', name: 'Night Vision Goggles', cost: 6,
     detail: 'See 25% farther through fog, including on the minimap.',
@@ -62,11 +62,11 @@ const equipment = [
     lines: [['cardio','Cardiovascular',[5,10,15],[3,4,5,6], n => n + ' hearts']]},
   {key: 'chuck', name: 'Chuck', cost: 10,
     detail: 'Throw once per run. Hypnotize ordinary sheep within 180 units for 8s.',
-    remark: "“He’s agreed to this.”" + '  Chuck · “Cluck?”  Bram · “Mostly.”',
+    remark: "Bram: “He’s agreed to this.”\nChuck: “Cluck?”\nBram: “Mostly.”",
     lines: [['loud','Loudmouth',[6,10,15],[180,230,280,340], n => n + ' hypnosis radius']]},
   {key: 'overclock', name: 'Overclock', cost: 12,
     detail: 'Nearby towers fire 50% faster. Radius 160 · 5s boost · 30s cooldown.',
-    remark: "“If you smell toast, take a step back.”",
+    remark: "“Don’t mistake this for a normal clock, it can’t tell time.”",
     lines: [
       ['circuit','Wider Circuit',[5],[160,210], n => n + ' radius'],
       ['reserve','Reserve Capacitor',[8],[5,7], n => n + 's boost'],
@@ -74,11 +74,22 @@ const equipment = [
     ]},
   {key: 'battery', name: 'Emergency Battery', cost: 12, both: true,
     detail: 'Survive one lethal hit per run. Restore one heart with 2s protection.',
-    remark: "“I checked the contacts twice. Please come back.”",
+    remark: "“Make sure the battery is in the right way.”",
     lines: [
       ['cell','Extra Cell',[6],[1,2], n => n + (n === 1 ? ' heart restored' : ' hearts restored')],
       ['surge','Surge Protection',[8],[2,3], n => n + 's protection']
-    ]}
+    ]},
+  {key: 'insurance', name: 'Bovine Life Insurance', cost: 8,
+    detail: 'Cover the first lane rescue each run. Later rescues cost 5, 10, then 15 farm HP each.',
+    remark: "“Too bad Gerald didn’t have this.”",
+    lines: [
+      ['coverage', ['Extended Coverage', 'Premium Coverage'], [10,15], [1,2,3],
+        n => n + (n === 1 ? ' free rescue' : ' free rescues') + ' per run']
+    ]},
+  {key: 'fencer', name: 'Fencer', cost: 10,
+    detail: 'Raise the fence limit from 1 to 3 per lane. Each fence needs its own captured relay and 35 Scrap.',
+    remark: '“Good fences make excellent delays.”',
+    lines: []}
 ];
 const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, detail: 'Secret difficulty · Coming soon.', remark: "“You were never supposed to find this.”"};
 const stats = new Map();
@@ -87,7 +98,7 @@ for (const item of equipment) {
     stats.set(id, values);
     return costs.map((cost, i) => ({
       key: id + (i + 1), requires: i ? id + i : item.key, cost, id,
-      name: name + (costs.length > 1 ? ' ' + tierNames[i] : ''),
+      name: Array.isArray(name) ? name[i] : name + (costs.length > 1 ? ' ' + tierNames[i] : ''),
       detail: format(values[i]) + ' → ' + format(values[i + 1]), format
     }));
   });

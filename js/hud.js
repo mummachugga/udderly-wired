@@ -4,6 +4,13 @@ function promptFor(o) {
   if (!o) return '';
   if (o.type === 'barn') return 'Barn workshop';
   const lane = roadName(o.lane);
+  if (o.type === 'fence') {
+    const b = fenceAt(field, o.lane, o.depth);
+    const count = laneFenceCount(field, o.lane), limit = fenceLimit(field);
+    const action = b ? 'Fence · ' + b.hp + '/' + fenceHP + ' HP' :
+      count >= limit ? 'Fence limit reached' : 'Build fence · ' + fenceCost + ' Scrap';
+    return action + ' · ' + lane + ' ' + o.depth;
+  }
   if (o.type === 'post') {
     const depth = field.held[o.lane] + 1;
     const reward = bonusRelay(depth) ? partsPerRelay + ' + 1 bonus' : partsPerRelay;

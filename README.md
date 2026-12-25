@@ -14,6 +14,12 @@ Enter the field with 60 Scrap. Stand on powered ground and press **B** to previe
 
 **Daisy starts with three hearts shared across the field and relays.** Lane sheep stay on their roads and cost her a heart on contact. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
 
+**Lane rescues cost farm HP.** The first costs 5, the second 10 and every later rescue 15. The cost comes straight out of the farm, bypassing defenses. Farm HP cannot be restored during a run. If it reaches zero, you lose. Check the warning under Daisy’s hearts before taking a risk. Relay knockouts cost no farm HP.
+
+**Build fences at captured relays.** Press **E** or tap **Fence** at a powered post. Each fence costs 35 Scrap, has 40 HP and holds sheep in place while your towers fire. Breakers deal 18 damage per hit and the Bellwether smashes a fence in one blow. When a fence falls, return to a powered post to build a replacement. The barn only sells a second silo head.
+
+Daisy can have one standing fence per lane. Buy **Fencer** from Bram for 10 Parts to raise the limit to three per lane on future runs. Each captured relay has space for one fence. With four captured relays, choose which three to defend.
+
 The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
 
 **Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. A fallen farm banks half, rounded up. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
@@ -27,6 +33,8 @@ Each new run shuffles socket positions and guard assignments on every road. Foll
 Talk to **Bram** in the upper-left corner of the home barn. Press **E** or tap him to hear a greeting. Wait for the arrow and continue to the Black Market. Select an item, then press **Enter** or **Buy**. The 4-Part Field Adapter Gun enables lane fire. Bram also sells Dash, Scrap Magnet, Night Vision Goggles, Heart Monitor, Chuck, Overclock and Emergency Battery.
 
 **Blueprints** handles equipment upgrades and tower research. The Heart Monitor opens research for up to six hearts. The gun opens shared damage, range and fire-rate upgrades for both weapons. Purchases spend banked Parts immediately and apply across difficulties on your next new run. Resume keeps the original loadout.
+
+**Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
 Visit **Lore** to reread discoveries. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
 
@@ -73,6 +81,7 @@ Play in portrait or landscape. Tap a sign or its matching button to walk there. 
 | Throw Chuck | C to preview. Aim with mouse or arrows, then click or press C again to throw once per run. Esc cancels. |
 | Overclock | R to preview nearby towers, then R again to boost them. Esc cancels. |
 | Build or upgrade | B on powered ground to build, or near a tower to inspect it and spend Scrap on a researched tier. Choose Build nearby for a separate tower. |
+| Build or inspect a fence | E at a captured relay, then choose Build fence or check its remaining HP. |
 | Use a gate, relay or plug | E near the object. Q reels in a carried plug. |
 | Pause or navigate panels | Esc to pause or go back. Arrows to choose. Enter to confirm. |
 

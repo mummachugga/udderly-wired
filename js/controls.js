@@ -19,6 +19,7 @@ function use() {
   } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
     const o = fieldObject();
     if (!o) return;
+    if (o.type === 'fence') return fencePanel(o);
     if (o.type === 'barn') barnPanel();else if (o.type === 'post') enterRelay(o.lane);else if (done(field) >= needed(field) && field.bossLane < 0) showPanel('Cellar lever', 'Disconnect the cellar?', 'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.', [{
       label: 'Throw the lever',
       run: () => {

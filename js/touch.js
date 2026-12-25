@@ -167,6 +167,9 @@ function touchGuide(guide) {
     setText('hearts', '♥'.repeat(hp) + '♡'.repeat(max - hp));
     $('hearts').setAttribute('aria-label', hp + ' of ' + max + ' hearts');
     setText('battery', batteryStatus(f));
+    const rescue = mode === 'field' ? nextRescue(f) : null;
+    setText('rescue', rescue?.status ?? '');
+    $('rescue').classList.toggle('lethal', !!rescue?.lethal);
     for (const key of ['dash','chuck','overclock']) {
       const button = $(key);
       button.hidden = !owns(f,key) || mode === 'arena' && key !== 'dash';
@@ -177,12 +180,14 @@ function touchGuide(guide) {
   }
   if (mode === 'field') {
     const f = field, o = fieldObject(), h = f.horde;
-    setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · Wall ' + Math.ceil(f.wall) + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
+    const defenses = f.wall ? 'Wall ' + Math.ceil(f.wall) : 'Fences ' + f.fences.length;
+    setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
     setText('threat', (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's' +
       (h ? '  ·  Horde ' + roadName(h.lane) + ' ' + (f.held[h.lane] + 1) + ' in ' + Math.ceil(h.remaining) + 's' : f.bossLane >= 0 ? '  ·  Bellwether' : ''));
     primary.disabled = !o || f.stun > 0;
     secondary.disabled = f.stun > 0;
-    setText('use', !o ? 'Use' : o.type === 'barn' ? 'Workshop' : o.type === 'post' ? 'Rewire\n' + relayPrice(f.held[o.lane] + 1) + ' Scrap' : 'Lever');
+    setText('use', !o ? 'Use' : o.type === 'barn' ? 'Workshop' : o.type === 'fence' ? 'Fence' :
+      o.type === 'post' ? 'Rewire\n' + relayPrice(f.held[o.lane] + 1) + ' Scrap' : 'Lever');
     setText('secondary', nearbyTower(f) ? 'Inspect' : 'Build');
     const locked = !zapper(f, false);
     $('fire-pad').classList.toggle('locked', locked);

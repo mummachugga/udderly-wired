@@ -215,7 +215,7 @@ function buy(item) {
 function priceRow(item, refresh, market = false) {
   const known = owns(profile,item.key), missing = item.requires && !owns(profile,item.requires);
   const reason = item === chaos ? 'Preview only. No Parts will be spent.' :
-    known ? market ? 'Owned · Upgrade at Blueprints.' : 'Already learned.' :
+    known ? market ? (item.ranks.length ? 'Owned · Upgrade at Blueprints.' : 'Owned · No further upgrades.') : 'Already learned.' :
     missing ? equipment.some(gear => gear.key === item.requires) ? 'Visit Bram to buy this equipment.' :
       'Requires ' + researchByKey.get(item.requires).name + '.' :
     profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
@@ -241,8 +241,13 @@ function equipmentMenu(sel = 0) {
   showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Daisy’s equipment', purchaseHint,
     equipment.map((item,i) => ({
       label: item.name,
-      note: owns(profile,item.key) ? item.ranks.filter(r => owns(profile,r.key)).length + '/' + item.ranks.length + ' learned' : 'Visit Bram',
-      run: () => researchPanel(0, 0, i)
+      note: !owns(profile,item.key) ? 'Visit Bram' : !item.ranks.length ? 'Owned' :
+        item.ranks.filter(r => owns(profile,r.key)).length + '/' + item.ranks.length + ' learned',
+      run: () => item.ranks.length ? researchPanel(0, 0, i) :
+        showPanel('Daisy’s equipment', item.name, item.detail, [{
+          label: 'Back to equipment', note: owns(profile,item.key) ? 'Fully equipped' : 'Visit Bram',
+          run: () => equipmentMenu(i)
+        }], () => equipmentMenu(i))
     })), () => blueprintMenu(), {sel});
 }
 function researchPanel(page, sel = 0, index = 0) {
@@ -348,7 +353,8 @@ function resultMenu() {
     (next ? next + ' is open in the home barn.' : 'Hard cleared.') + ' Field time ' + clockTime(field.time) +
     ' · ' + levels[field.diff] + ' personal best ' + clockTime(bestTimes.get(field.diff)) + '.' : '';
   const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
-  const defeat = 'Gerald’s cellar keeps humming. You keep ' + defeatPercent + ' of carried Parts, rounded up.';
+  const defeat = (field.rescueDefeat ? 'Daisy’s rescue used the last of the farm’s HP.' : 'Gerald’s cellar keeps humming.') +
+    ' You keep ' + defeatPercent + ' of carried Parts, rounded up.';
   showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
     label: 'Visit Blueprints',
     run: () => {

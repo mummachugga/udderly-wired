@@ -57,7 +57,7 @@ try {
 
 function checkpoint(run = field) {
   memorySave = JSON.stringify({
-    version: 5,
+    version: 7,
     profile,
     field: run
   });
@@ -99,13 +99,26 @@ function validGear(f) {
     Array.isArray(f.drops) && f.drops.every(d => point(d) && integer(d.value,2,1e9) &&
       d.value % 2 === 0 && number(d.age) && d.age >= 0);
 }
+function validFences(f) {
+  const limit = fenceLimit(f);
+  if (!Array.isArray(f.fences) || f.fences.length > limit * f.held.length) return false;
+  const occupied = f.held.map(() => new Set());
+  for (const b of f.fences) {
+    if (!b || !integer(b.lane, 0, f.held.length - 1) || !integer(b.depth, 1, f.held[b.lane]) ||
+        !integer(b.hp, 1, fenceHP)) return false;
+    const sites = occupied[b.lane];
+    if (sites.size >= limit || sites.has(b.depth)) return false;
+    sites.add(b.depth);
+  }
+  return true;
+}
 function validField(f) {
   if (!f || !integer(f.diff, 0, 2) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
-  if (!validResearch(f.learned) || !validGear(f)) return false;
+  if (!validResearch(f.learned) || !validGear(f) || !validFences(f)) return false;
   if (!integer(f.hits, 0, stat(f,'cardio')) || !number(f.grace) || f.grace < 0 || f.grace > 3 ||
       typeof f.respawnAtBarn !== 'boolean' || (f.hits === 0) !== (f.stun > 0) ||
       (f.respawnAtBarn && !f.stun)) return false;
-  if (!integer(f.parts, 0, 1e9)) return false;
+  if (!integer(f.parts, 0, 1e9) || !integer(f.laneKnockouts, 0, 1e9)) return false;
   if (f.shots?.length && !zapper(f, false)) return false;
   const lane = l => integer(l, 0, f.diff + 1),
     list = (k, fn) => Array.isArray(f[k]) && f[k].every(o => o && fn(o));
@@ -143,7 +156,7 @@ function readSave() {
   try {
     const data = JSON.parse(raw);
     const f = data.field;
-    if (data.version === 5) {
+    if (integer(data.version, 5, 7)) {
       if (!validProfile(data.profile)) throw Error();
       profile = data.profile;
       if (f === null) return;
@@ -162,6 +175,8 @@ function readSave() {
       for (const t of f.towers) t.tier = 1;
     } else throw Error();
     if (data.version < 5) Object.assign(f, startingGear(f));
+    if (data.version < 6) f.laneKnockouts = 0;
+    if (data.version < 7) f.fences = [];
     // Older fields only tracked relay stuns. A stunned Daisy recovers at the post.
     if (f.hits === undefined) {
       f.hits = f.stun > 0 ? 0 : stat(f,'cardio');

@@ -19,7 +19,9 @@ function relayEquipment(f) {
     for (let lane = 0; lane < f.held.length; lane++) {
       for (let d = 1; d <= 6; d++) {
         const x = d === 6 ? postX(5) + 95 : postX(d);
-        sites.push({x, y: routeY(f, lane, x) - 18});
+        const y = routeY(f, lane, x);
+        sites.push({x, y: y - 18});
+        if (d <= 5) sites.push({x, y});
       }
     }
     equipmentCache.set(f, sites);
@@ -80,6 +82,8 @@ function buildPanel(placeOnly = false) {
   if (tower && !placeOnly) return upgradePanel(tower);
   const issue = placementIssue(f, p);
   if (issue) {
+    const site = fieldObject();
+    if (site?.type === 'fence' && !placeOnly) return fencePanel(site);
     say(issue);
     return;
   }
@@ -112,20 +116,37 @@ function buildPanel(placeOnly = false) {
     site: p
   });
 }
-function barnPanel() {
+function fencePanel({lane, depth}) {
   const f = field;
-  showPanel('Barn equipment', 'Silo workshop', 'The permanent sentry covers every approach. Balance ' + f.scrap + ' Scrap.', [{
-    label: 'Barn wall',
-    note: f.wall > 0 ? 'Installed' : '45 Scrap',
-    reason: f.wall > 0 ? 'Wall still standing · ' + f.wall + ' HP' : f.scrap < 45 ? 'Need ' + (45 - f.scrap) + ' more Scrap.' : '',
+  const current = fenceAt(f, lane, depth), count = laneFenceCount(f, lane), limit = fenceLimit(f);
+  const name = roadName(lane) + ' relay ' + depth;
+  const reason = current ? 'One fence per relay. Rebuild here if it breaks.' :
+    count >= limit ? (limit === 1 ? 'Lane full. Bram’s Fencer raises the limit to three.' : 'This lane already has three fences.') :
+    f.scrap < fenceCost ? 'Need ' + (fenceCost - f.scrap) + ' more Scrap.' : '';
+  const capacity = count + '/' + limit + ' fences on this road. ';
+  const unlock = f.held[lane] < limit ? 'Each new relay opens another site. ' : '';
+  showPanel(name + ' · ' + f.scrap + ' Scrap', 'Relay fence',
+    capacity + unlock + (reason ||
+      'Block sheep here with a ' + fenceHP + ' HP fence. Breakers hit twice as hard. The Bellwether breaks it in one blow.'), [{
+    label: current ? 'Fence standing' : 'Build fence',
+    note: current ? current.hp + '/' + fenceHP + ' HP' : fenceCost + ' Scrap',
+    reason,
     run: () => {
-      f.scrap -= 45;
-      f.wall = 40;
+      const site = fieldObject();
+      if (reason || site?.type !== 'fence' || site.lane !== lane || site.depth !== depth ||
+          fenceAt(f, lane, depth) || laneFenceCount(f, lane) >= limit || f.scrap < fenceCost) return;
+      f.scrap -= fenceCost;
+      f.fences.push({lane, depth, hp: fenceHP});
+      checkpoint();
       closePanel();
       sfx('buy');
-      say('Shared barn wall installed · 40 HP');
+      say(name + ' fenced · ' + fenceHP + ' HP');
     }
-  }, {
+  }, {label: 'Leave', run: closePanel}], closePanel, {sel: reason ? 1 : 0});
+}
+function barnPanel() {
+  const f = field;
+  showPanel('Barn equipment', 'Silo workshop', 'The sentry covers every road. Build fences at captured relays. Balance ' + f.scrap + ' Scrap.', [{
     label: 'Second silo head',
     note: f.heads === 2 ? 'Installed' : '60 Scrap',
     reason: f.heads === 2 ? 'Both sentry heads are installed.' : f.scrap < 60 ? 'Need ' + (60 - f.scrap) + ' more Scrap.' : '',

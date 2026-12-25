@@ -153,6 +153,172 @@ test('battery saves active wiring once, rollback retains spent cell and normal r
   assert.ok(r('field.hits===2 && field.grace===3 && field.batterySpent && !profile.counts.field'));
 });
 
+test('old checkpoints keep their last barn wall and charge once per knockout across resumes', () => {
+  const r = game();
+  r(`start();const old=JSON.parse(memorySave);old.version=6;old.field.wall=40;delete old.field.fences;
+     localStorage.setItem(SAVE,JSON.stringify(old));reload();field.nextWave=60`);
+  assert.equal(r('field.fences.length'),0);
+  assert.equal(r('field.wall'),40);
+  for (const [i, cost] of [5,10,15,15].entries()) {
+    const before = r('field.farm');
+    assert.equal(r('nextRescue(field).cost'),cost);
+    r("field.hits=1;field.grace=0;hitDaisy(field);frames(1);reload()");
+    assert.equal(r('field.laneKnockouts'),i+1);
+    assert.equal(r('field.stun'),5);
+    r('frames(300)');
+    assert.equal(r('field.farm'),before-cost);
+    assert.equal(r('field.wall'),40);
+  }
+  r("breach(field,spawn(field,0,'runner',gateX))");
+  assert.ok(r('field.wall===36 && field.farm===55'));
+  r("field.wall=2;breach(field,field.enemies[0])");
+  assert.ok(r('!field.wall && field.farm===53'));
+});
+
+test('one fence per lane by default, built and rebuilt only at a captured relay', () => {
+  const r=game();
+  r('start();barnPanel()');
+  assert.deepEqual(Array.from(r('panel.rows'),row=>row.label),['Second silo head']);
+  r('closePanel()');
+  assert.ok(r("!fieldObjects(field).some(o=>o.type==='fence')"));
+  r('enterRelay(0);resolveRelay(true);use()');
+  assert.ok(r("panel.title==='Relay fence' && field.scrap===35 && !panel.rows[0].reason"));
+  r('choose();reload()');
+  assert.ok(r('field.scrap===0 && field.fences.length===1 && fenceAt(field,0,1).hp===40'));
+  r('field.scrap=200;use()');
+  assert.match(r('panel.rows[0].reason'),/One fence per relay/);
+  r('choose();enterRelay(0);resolveRelay(true);use()');
+  assert.match(r('panel.rows[0].reason'),/Fencer/);
+  r('choose();enterRelay(1);resolveRelay(true);buildPanel();choose()');
+  assert.ok(r('field.fences.length===2 && field.scrap===105 && fenceAt(field,1,1)'));
+  r("strikeFence(field,spawn(field,1,'boss',postX(1)+15),fenceAt(field,1,1));use();choose()");
+  assert.ok(r('field.fences.length===2 && fenceAt(field,1,1).hp===40 && field.scrap===70'));
+});
+
+test('Fencer unlocks three distinct sites per lane on new runs and never supplies free fences', () => {
+  const r=game();
+  r(`profile.parts=10;start();returnYard();
+     const index=equipment.findIndex(g=>g.key==='fencer');marketMenu(index);choose();reload()`);
+  assert.ok(r("profile.parts===0 && owns(profile,'fencer') && fenceLimit(field)===1"));
+  r('equipmentMenu(index);choose()');
+  assert.ok(r('panel.rows.length && panel.title==="Fencer"'));
+  r('start(2);field.scrap=2000');
+  for (let lane=0;lane<4;lane++) {
+    for (let depth=1;depth<=4;depth++) {
+      r('enterRelay('+lane+');resolveRelay(true);use()');
+      const before=r('field.scrap');
+      assert.equal(r('!!panel.rows[0].reason'),depth===4);
+      r('choose()');
+      assert.equal(r('field.scrap'),before-(depth===4?0:35));
+      assert.equal(r('laneFenceCount(field,'+lane+')'),Math.min(depth,3));
+      if (depth===1) {
+        r('use()');
+        assert.match(r('panel.rows[0].reason'),/One fence per relay/);
+        r('choose()');
+      }
+    }
+  }
+  r('reload()');
+  assert.ok(r('field.fences.length===12 && validField(field)'));
+  r('start();field.scrap=25;enterRelay(0);resolveRelay(true);use()');
+  assert.match(r('panel.rows[0].reason'),/35 more Scrap/);
+  assert.ok(r('!field.fences.length && fenceLimit(field)===3'));
+});
+
+test('sheep attack their own lane fence, resume mid-swing and march onward after it falls', () => {
+  const r=game();
+  r(`start(1);enterRelay(0);resolveRelay(true);use();choose();
+     field.player=barnSpawn(field);field.nextWave=90;
+     const x=postX(1);
+     spawn(field,0,'runner',x+24);spawn(field,1,'runner',x+24);spawn(field,0,'runner',x-1);
+     frames(24);checkpoint();reload()`);
+  assert.ok(r("field.enemies[0].phase==='swing' && field.enemies[1].phase==='walk' && field.enemies[2].phase==='walk'"));
+  r('frames(30);checkpoint();reload()');
+  assert.ok(r('field.fences[0].hp===36 && field.farm===100 && field.enemies[0].x>x && field.enemies[1].x<x'));
+  r('field.fences[0].hp=4;frames(110)');
+  assert.ok(r('!field.fences.length && field.enemies[0].x<x && field.farm===100'));
+});
+
+test('Breakers double their fence damage, Bellwethers break fences in one swing and neither hits the farm', () => {
+  for (const [kind, hp] of [['breaker',22],['boss',0]]) {
+    const r=game();
+    r(`start();enterRelay(0);resolveRelay(true);use();choose();field.player=barnSpawn(field);
+       spawn(field,0,'${kind}',postX(1)+17);frames(70)`);
+    assert.equal(r('field.fences[0]?.hp ?? 0'),hp);
+    assert.ok(r('field.farm===100 && field.enemies[0].phase==="recover"'));
+  }
+});
+
+test('checkpoint validation rejects duplicate, over-limit, unpowered and damaged-beyond-repair fences', () => {
+  const r=game();
+  r('start();field.held[0]=2;field.fences=[{lane:0,depth:1,hp:40}]');
+  assert.ok(r('validField(field)'));
+  r('field.fences.push({lane:0,depth:2,hp:40})');
+  assert.equal(r('validField(field)'),false);
+  r("field.fences.pop();field.learned.push('fencer')");
+  for(const extra of [{lane:0,depth:1,hp:40},{lane:1,depth:1,hp:40},
+    {lane:0,depth:0,hp:40},{lane:0,depth:3,hp:40},{lane:0,depth:2,hp:0},{lane:0,depth:2,hp:41}]) {
+    r('field.fences.push('+JSON.stringify(extra)+')');
+    assert.equal(r('validField(field)'),false);
+    r('field.fences.pop()');
+  }
+});
+
+test('Bram and sequential Blueprint purchases cover the first one, two or three rescues of each new run', () => {
+  const r = game();
+  r(`profile.parts=33;
+    const policy = equipment.findIndex(item=>item.key==='insurance');
+    equipmentMenu(policy);choose()`);
+  assert.deepEqual(Array.from(r('panel.rows'),row=>row.label),['Extended Coverage','Premium Coverage']);
+  assert.ok(r('panel.rows[0].reason && panel.rows[1].reason'));
+  r('marketMenu(policy);choose()');
+  assert.equal(r('profile.parts'),25);
+  assert.ok(r("owns(profile,'insurance') && !buy(researchByKey.get('coverage2'))"));
+  for (let level=1;level<=3;level++) {
+    if (level>1) {
+      r('returnYard();equipmentMenu(policy);choose();panel.sel='+(level-2)+';choose();reload()');
+      assert.equal(r('nextRescue(field).cost'),10);
+    }
+    r('start();field.nextWave=60');
+    for (let free=level;free>0;free--) {
+      assert.equal(r('nextRescue(field).free'),free);
+      r('field.grace=0;field.hits=1;hitDaisy(field);frames(1);reload();frames(300)');
+      assert.equal(r('field.farm'),100);
+    }
+    assert.equal(r('nextRescue(field).cost'),5);
+    r('field.grace=0;field.hits=1;hitDaisy(field);frames(1);reload()');
+    assert.ok(r('field.farm===95 && nextRescue(field).cost===10'));
+  }
+  assert.equal(r('profile.parts'),0);
+});
+
+test('battery protection and relay knockouts never use lane coverage', () => {
+  const r = game();
+  r(`gear('battery','insurance');start();field.hits=1;hitDaisy(field);frames(1);reload();
+    field.grace=0;enterRelay(0);Object.assign(arena.pursuer,{...arena.player,arrive:0});frames(1)`);
+  assert.ok(r('field.batterySpent && field.stun===5 && !field.respawnAtBarn && profile.counts.relay===1'));
+  r('frames(300)');
+  assert.ok(r('!field.laneKnockouts && nextRescue(field).free===1 && field.farm===100'));
+});
+
+test('a lethal rescue warns, ends the run and pays the normal defeat reward', () => {
+  const r = game();
+  r('start();field.farm=5;field.parts=5;field.wall=40;field.hits=1');
+  assert.ok(r('nextRescue(field).lethal'));
+  r("effect(field,'pulse',field.player.x,field.player.y);frames(1);readSave()");
+  assert.ok(r("field.finished==='defeat' && !field.farm && field.wall===40 && !saved"));
+  assert.ok(r('profile.parts===3 && profile.counts.defeats===1 && panel.body.includes("rescue")'));
+});
+
+test('old runs start with zero lane knockouts and malformed counters are rejected', () => {
+  const r = game();
+  r(`start();const data=JSON.parse(memorySave);data.version=5;delete data.field.laneKnockouts;
+    localStorage.setItem(SAVE,JSON.stringify(data));reload()`);
+  assert.equal(r('nextRescue(field).cost'),5);
+  r('field.laneKnockouts=-1;checkpoint();readSave()');
+  assert.equal(r('saved'),null);
+});
+
 test('Chuck cancels pulses and swings, reverses only the landing group, preserves lane and freeze state', () => {
   const r = game();
   r(`gear('chuck','loud1','loud2','loud3');start(1);

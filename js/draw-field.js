@@ -415,6 +415,24 @@ function drawFrontiers(f, next, c) {
     label(name, labelX, labelY, size, gathering ? '#ffba90' : '#b6e6fb');
   });
 }
+function drawRelayFence(f, b) {
+  const x = postX(b.depth), y = Math.round(routeY(f, b.lane, x));
+  const damaged = b.hp <= fenceHP * .3;
+  oval(x + 3, y + 4, 11, 19, '#22332055');
+  for (const offset of [-10, -3]) {
+    if (damaged && offset === -10) continue;
+    line(x - 6, y - 15 + offset, x + 6, y + 18 + offset, '#503322', 7);
+    line(x - 6, y - 16 + offset, x + 6, y + 17 + offset, '#d99a52', 4);
+  }
+  for (const i of [-1, 0, 1]) {
+    const px = x + 6 * i, py = y + 16 * i;
+    rect(px - 4, py - 16, 8, 20, '#49311f');
+    rect(px - 3, py - 15, 5, 17, '#b4713c');
+    rect(px - 3, py - 15, 6, 3, '#ffe0a1');
+    rect(px - 3, py - 9, 6, 3, damaged ? '#ff805c' : '#88d2ba');
+  }
+  health(x, y + 24, b.hp / fenceHP, 30);
+}
 function drawField(hud = true) {
   const f = field,
     c = camera();
@@ -461,6 +479,7 @@ function drawField(hud = true) {
     line(pivot.x, pivot.y, tip.x, tip.y, '#bdc7ad', 3);
   }
   drawDrops(f);
+  for (const barrier of f.fences) drawRelayFence(f, barrier);
   drawDefenses(f);
   drawChuck(f);
   let preview;
@@ -498,9 +517,13 @@ function drawField(hud = true) {
   if (hud) {
     if (mode !== 'arena' && !touchUI) {
       const x = 492;
-      rect(x, 10, 164, f.stun ? 56 : 33, '#243228ee');
+      rect(x, 10, 164, 56, '#243228ee');
       drawHearts(f.hits, x, 27);
       if (f.stun) label((f.respawnAtBarn ? 'BARN IN ' : 'STUN · ') + f.stun.toFixed(1) + ' s', x + 82, 53, 13, '#ffd283');
+      else {
+        const rescue = nextRescue(f);
+        label(rescue.status, x + 82, 53, 12, rescue.lethal ? '#ffa584' : '#b6e6fb');
+      }
     }
     if (touchUI) {
       g.save();
@@ -557,7 +580,7 @@ function fieldHUD(f, next) {
     lanes = [...new Set(plan.map(p => p.lane))];
   rect(10, 10, 348, 33, '#243228ee');
   label('FARM ' + Math.ceil(f.farm) + '/100', 21, 27, 12, f.farm <= 25 ? '#ffa584' : ivory, 'left');
-  label('WALL ' + Math.ceil(f.wall), 121, 27, 12, '#c7d5b4', 'left');
+  label(f.wall ? 'WALL ' + Math.ceil(f.wall) : 'FENCES ' + f.fences.length, 121, 27, 12, '#c7d5b4', 'left');
   label('SCRAP ' + f.scrap, 197, 27, 12, '#f4d17f', 'left');
   rect(360, 10, 130, 56, '#243228ee');
   label('PARTS ' + f.parts, 425, 27, 12, '#ffe6ac');
@@ -624,6 +647,11 @@ function drawOverview(f, plan, viewWidth) {
       poly('#edbb69', [[x - 6, y], [x, y - 3], [x, y + 3]]);
     }
   });
+  for (const b of f.fences) {
+    const x = postX(b.depth), y = mapY(routeY(f, b.lane, x));
+    rect(mapX(x) - 2, y - 3, 4, 7, '#352e27');
+    rect(mapX(x) - 1, y - 2, 2, 5, b.hp <= fenceHP * .3 ? '#ff805c' : '#88f2de');
+  }
   for (const e of f.enemies) {
     if (!visibleOnMap(f,e)) continue;
     const shocker = e.kind === 'shocker';

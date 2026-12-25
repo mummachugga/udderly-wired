@@ -59,6 +59,10 @@ function laneAt(f, p = f.player) {
 }
 const done = f => f.held.filter(d => d === 5).length,
   needed = f => f.diff + 1;
+const fenceCost = 35, fenceHP = 40;
+const fenceLimit = f => owns(f, 'fencer') ? 3 : 1;
+const laneFenceCount = (f, lane) => f.fences.filter(b => b.lane === lane).length;
+const fenceAt = (f, lane, depth) => f.fences.find(b => b.lane === lane && b.depth === depth);
 
 function camera() {
   const width = mode === 'field' ? canvas.width : W;
@@ -72,6 +76,10 @@ function camera() {
 function fieldObjects(f) {
   const items = [{x: 74, y: gateY(f), type: 'barn'}];
   f.held.forEach((d, lane) => {
+    for (let depth = 1; depth <= d; depth++) {
+      const x = postX(depth);
+      items.push({type: 'fence', lane, depth, x, y: routeY(f, lane, x) - 18});
+    }
     if (d < 5) items.push({
       type: 'post',
       lane,
@@ -111,8 +119,11 @@ function newField(diff) {
     ...startingGear(profile),
     grace: 0,
     respawnAtBarn: false,
+    laneKnockouts: 0,
     held: Array(diff + 2).fill(0),
     farm: 100,
+    fences: [],
+    // Older checkpoints may still have a standing barn wall.
     wall: 0,
     heads: 1,
     headCD: [0, 0],
@@ -393,6 +404,16 @@ function breach(f, e) {
   effect(f, 'impact', e.x - 9, e.y);
   sfx(wallHit > 0 && !f.wall ? 'crack' : 'hit');
 }
+function strikeFence(f, e, barrier) {
+  const x = postX(barrier.depth);
+  const damage = e.kind === 'boss' ? fenceHP : sheepStats[e.kind][2] * (e.kind === 'breaker' ? 2 : 1);
+  barrier.hp -= damage;
+  effect(f, 'impact', x, routeY(f, barrier.lane, x));
+  if (barrier.hp > 0) return sfx('hit');
+  f.fences.splice(f.fences.indexOf(barrier), 1);
+  sfx('crack');
+  say(roadName(barrier.lane) + ' relay ' + barrier.depth + ' fence destroyed.');
+}
 function march(f, e, dt) {
   e.flash = Math.max(0, e.flash - dt);
   e.slow = Math.max(0, e.slow - dt);
@@ -415,23 +436,31 @@ function march(f, e, dt) {
     if (e.wait <= 0) e.phase = 'walk';
     return;
   }
-  const target = heavy ? f.towers.find(t => t.hp > 0 && dist(t, e) < (e.kind === 'boss' ? 48 : 34)) : null;
-  if (target || e.x <= gateX) {
-    if (e.phase !== 'swing' || e.target !== (target?.id || 'barn')) {
+  // Approach from the east. A newly built fence cannot catch sheep already past it.
+  const barrier = f.fences.find(b => {
+    const x = postX(b.depth);
+    return b.lane === e.lane && e.x >= x && e.x <= x + 18 &&
+      Math.hypot(e.x - x, e.y - routeY(f, b.lane, x)) <= 18;
+  });
+  const target = !barrier && heavy ? f.towers.find(t => t.hp > 0 && dist(t, e) < (e.kind === 'boss' ? 48 : 34)) : null;
+  if (barrier || target || e.x <= gateX) {
+    const id = barrier ? 'fence-' + barrier.depth : target?.id || 'barn';
+    if (e.phase !== 'swing' || e.target !== id) {
       e.phase = 'swing';
-      e.target = target?.id || 'barn';
+      e.target = id;
       e.wait = e.kind === 'boss' ? 1.1 : .55;
     }
     e.wait -= dt;
     if (e.wait <= 0) {
-      if (target) {
+      if (barrier) strikeFence(f, e, barrier);
+      else if (target) {
         target.hp -= sheepStats[e.kind][2];
         effect(f, 'impact', target.x, target.y);
         sfx('hit');
       } else breach(f, e);
       e.phase = 'recover';
       e.wait = heavy ? .8 : .32;
-      if (!heavy) e.x += 19;
+      if (!heavy && !barrier) e.x += 19;
       if (e.kind === 'boss') e.open = 1.55;
     }
     return;
@@ -451,6 +480,32 @@ function march(f, e, dt) {
   }
   // The Bellwether vents periodically on its approach as well as after a swing.
   if (e.kind === 'boss' && Math.floor(f.time / 4) % 2 === 0) e.open = Math.max(e.open, .1);
+}
+function nextRescue(f) {
+  const coverage = owns(f, 'insurance') ? stat(f, 'coverage') : 0;
+  const free = Math.max(0, coverage - f.laneKnockouts);
+  const paid = Math.max(0, f.laneKnockouts - coverage);
+  const cost = free ? 0 : Math.min(15, 5 * (paid + 1));
+  const lethal = cost >= f.farm;
+  const status = free ? free + (free === 1 ? ' free rescue' : ' free rescues') :
+    lethal ? 'Next KO ends run' : 'Next KO −' + cost + ' farm HP';
+  return {free, cost, lethal, status};
+}
+function laneKnockout(f) {
+  previewAbility = '';
+  f.stun = 5;
+  f.respawnAtBarn = true;
+  const {free, cost} = nextRescue(f);
+  f.laneKnockouts++;
+  // A rescue draws directly from the farm, even behind an intact wall.
+  if (f.farm <= 0) return;
+  f.farm = Math.max(0, f.farm - cost);
+  if (!f.farm) {
+    f.rescueDefeat = true;
+    return;
+  }
+  const bill = free === 1 ? 'Last free rescue used.' : free ? 'Insurance covered the rescue.' : 'Rescue cost ' + cost + ' farm HP.';
+  say(bill + ' Daisy returns to the barn in five seconds.');
 }
 function fieldTick(dt) {
   const f = field;
@@ -514,12 +569,7 @@ function fieldTick(dt) {
     if (!e.hypnotized && e.hp > 0 && dist(e, f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
   }
   advanceEffects(f, dt, previousPlayer);
-  if (!f.hits && !f.stun) {
-    previewAbility = '';
-    f.stun = 5;
-    f.respawnAtBarn = true;
-    say('Daisy is down. She’ll return to the barn in five seconds.');
-  }
+  if (!f.hits && !f.stun) laneKnockout(f);
   f.towers = f.towers.filter(t => t.hp > 0);
   let bossDead = false;
   f.enemies = f.enemies.filter(e => {
