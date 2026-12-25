@@ -81,11 +81,17 @@ function revealGreeting() {
   if (titles.length) say('New Lore · ' + titles.join(' · '));
   checkpoint(saved);
 }
+function dismissGreeting() {
+  if (!speech) return;
+  speech = null;
+  syncMusic();
+}
 function talkToBram() {
   if (!speech || speech.idle) {
     hen.bubble = 0;
     const id = Object.keys(stories).find(key => profile.pending.includes(key));
     speech = {id, text: id ? stories[id][0] : remark(), elapsed: 0};
+    syncMusic();
   } else if (speech.elapsed < 1) revealGreeting();
   else if (speech.elapsed >= 1.32) {
     speech = null;
@@ -97,7 +103,7 @@ function tickBram(dt) {
   if (speech) {
     if (speech.idle) {
       if ((speech.elapsed += dt) >= 3) speech = null;
-    } else if (barnStop() !== bram) speech = null;
+    } else if (barnStop() !== bram) dismissGreeting();
     else {
       const before = speech.elapsed;
       speech.elapsed += dt;

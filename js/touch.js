@@ -143,7 +143,7 @@ function touchScene() {
     button.onclick = () => {
       if (panel) return;
       if (speech && !speech.idle && stop === bram) return talkToBram();
-      speech = null;
+      dismissGreeting();
       const target = mode === 'barn' ? barnApproach(stop) : {x: stop.x, y: stop.y + 12};
       yardGoal = {...target, gate: true};
     };

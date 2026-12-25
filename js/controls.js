@@ -9,7 +9,7 @@ function use() {
   } else if (mode === 'barn') {
     const stop = barnStop();
     if (stop === bram) return talkToBram();
-    speech = null;
+    dismissGreeting();
     if (stop === ledger) loreMenu();
     else if (stop === barnDoor) returnYard();
     else if (stop === battleBoard) battleMenu();
@@ -85,7 +85,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (mode === 'barn' && speech && !speech.idle) {
-    if (e.code === 'Escape') { speech = null; return; }
+    if (e.code === 'Escape') return dismissGreeting();
     if (e.code === 'Enter') return talkToBram();
   }
   if (mode === 'field' || mode === 'arena') {
@@ -152,7 +152,7 @@ canvas.addEventListener('pointerdown', e => {
   if (mode === 'barn') {
     const stop = barnStations.find(s => Math.abs(pointer.x - s.x) <= s.width / 2 && pointer.y >= s.y - s.height && pointer.y <= s.y + 6);
     if (speech && !speech.idle && (stop === bram || pointer.x >= 110 && pointer.x <= 445 && pointer.y <= 105)) return talkToBram();
-    if (stop !== bram || speech?.idle) speech = null;
+    dismissGreeting();
     if (!stop && Math.abs(pointer.x - hen.x) <= 25 && Math.abs(pointer.y - hen.y + 15) <= 23) {
       cluck();
       return;
@@ -211,7 +211,7 @@ function focusLost() {
   blocked.clear();
   yardGoal = null;
   if (!panel && (mode === 'field' || mode === 'arena')) pauseGame();
-  if (music) music.pause();
+  syncMusic();
   if (cluckSound) cluckSound.pause();
   if (audioCtx?.state === 'running') audioCtx.suspend().catch(() => {});
   audioActive = false;

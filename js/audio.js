@@ -4,6 +4,7 @@ const musicTracks = {
   opening: {title: 'Main Theme · With Moo', src: './music/main_theme_with_moo.mp3'},
   menu: {title: 'Main Theme · No Intro', src: './music/main_theme_without_intro.mp3'},
   jazz: {title: 'Home Barn Jazz', src: './music/homebase_theme_jazz.mp3'},
+  bram: {title: 'Black Sheep Swing', src: './music/bram.mp3'},
   easy: {title: 'Easy', src: './music/easy.mp3'},
   medium: {title: 'Medium', src: './music/mid.mp3'},
   hard: {title: 'Hard', src: './music/hard.mp3'},
@@ -12,6 +13,7 @@ const musicTracks = {
 let audioCtx,
   fxGain,
   music,
+  bramMusic,
   cluckSound,
   track = null,
   audioActive = false,
@@ -56,9 +58,25 @@ function syncMusic() {
   }
   // Closing the player on Home Barn Jazz keeps the song and restores its loop.
   music.loop = !player && next !== 'opening' && next !== 'victory';
-  if (!next || document.hidden || settings.mute || panel?.type === 'Paused') music.pause();
-  else if (music.paused && !(music.ended && !music.loop)) {
-    music.play().catch(error => {
+
+  // Leave the barn recording loaded at its exact playhead during Bram's visit.
+  const visiting = mode === 'barn' && (panel?.market || (!panel && speech && !speech.idle));
+  if (visiting && !bramMusic) {
+    bramMusic = new Audio(musicTracks.bram.src);
+    bramMusic.loop = true;
+    bramMusic.addEventListener('error', syncMusic);
+  } else if (!visiting && bramMusic) {
+    bramMusic.pause();
+    bramMusic = null;
+  }
+  const active = bramMusic && !bramMusic.error ? bramMusic : music;
+  if (active !== music) {
+    music.pause();
+    active.volume = music.volume;
+  }
+  if (!next || document.hidden || needsFocus || settings.mute || panel?.type === 'Paused') active.pause();
+  else if (active.paused && !(active.ended && !active.loop)) {
+    active.play().catch(error => {
       if (error.name !== 'AbortError' && panel?.song === next) selectSong('', next);
     });
   }
