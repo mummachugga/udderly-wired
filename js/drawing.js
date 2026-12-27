@@ -44,10 +44,10 @@ function label(s, x, y, size = 12, c = ivory, align = 'center', font = 'monospac
   g.fillStyle = c;
   g.fillText(s, Math.round(x), Math.round(y));
 }
-function plaque(s, x, y, fg = ivory) {
+function plaque(s, x, y, fg = ivory, width = W) {
   g.font = 'bold 12px monospace';
   const w = g.measureText(s).width + 18;
-  x = clamp(x, w / 2 + 4, W - w / 2 - 4);
+  x = clamp(x, w / 2 + 4, width - w / 2 - 4);
   rect(x - w / 2, y - 11, w, 22, '#243228');
   rect(x - w / 2 + 2, y + 9, w - 4, 2, '#718060');
   label(s, x, y, 12, fg);
@@ -90,9 +90,20 @@ function cow(p, face = 1, scale = 1, blink = false, frame = 0) {
   g.restore();
 }
 const sheepPixels = ['      kk       ', '     khhk   kk ', '   kwwwwwkkkhk ', '  kwWWWWwwkkk  ', ' kWWwwWWwwkbbk ', ' kwwWWWWwwkbRbk', '  kwwwwwkkkbbk ', '   kkbkk kkk   ', '    kbk  kbk   '];
+// Bram alone has black wool. The Saboteur crouches under a little eye mask.
+const spyPixels = [
+  '    kkk  kk      ',
+  '  kkWWWkkWWkk kk ',
+  ' kWWWWWWWWWWWkhk ',
+  'kwWWWwWWWWWWWwwk ',
+  'kwWWWWWWwwWkbbbkk',
+  ' kwwWWWWWWwkbbrbk',
+  '  kwwwwwkkkwbbbkk',
+  '   kkkkk   kkkk  '
+];
 const lightningPixels = ['   yy', '  yy ', ' yy  ', 'yyyyy', '  yy ', ' yy  ', 'yy   '];
 function sheep(e, time, flip = true) {
-  const size = e.kind === 'boss' ? 3.4 : e.kind === 'flockling' ? 1.35 : e.kind === 'breaker' ? 2.45 : 1.8;
+  const size = e.kind === 'boss' ? 3.4 : e.kind === 'flockling' ? 1.35 : ['ram','breaker','armored'].includes(e.kind) ? 2.45 : 1.8;
   oval(e.x, e.y + 3, 8 * size, 2.6 * size, '#27332955');
   if (e.arrive > 0) {
     ring(e.x, e.y, 12 + e.arrive * 9, '#f6c860', 2);
@@ -100,15 +111,16 @@ function sheep(e, time, flip = true) {
   }
   const bob = e.phase === 'swing' ? Math.round(Math.sin(time * 35) * 2) : Math.round(Math.sin(time * 9 + e.x * .12));
   const heavy = e.kind === 'breaker' || e.kind === 'boss';
-  const shocker = e.kind === 'shocker';
-  sprite(sheepPixels, {
+  const shocker = e.kind === 'shocker' || e.kind === 'emp', spy = e.kind === 'saboteur';
+  sprite(spy ? spyPixels : sheepPixels, {
     k: shocker ? '#332652' : '#313933',
     h: heavy ? '#d09550' : '#8b7261',
-    w: e.flash > 0 ? '#fff7d5' : shocker ? '#9164d6' : heavy ? '#89918a' : '#c9c5aa',
-    W: e.flash > 0 ? '#fff' : shocker ? '#ceaeff' : heavy ? '#abb3a2' : '#eee9cd',
-    b: '#494449',
+    w: e.flash > 0 ? '#fff7d5' : spy ? '#237ede' : shocker ? '#9164d6' : heavy ? '#89918a' : '#c9c5aa',
+    W: e.flash > 0 ? '#fff' : spy ? '#59c5ff' : shocker ? '#ceaeff' : heavy ? '#abb3a2' : '#eee9cd',
+    b: spy ? '#aab2ae' : '#494449',
+    r: '#f89874',
     R: '#ff876e'
-  }, e.x, e.y + 4 + bob, size, flip);
+  }, e.x, e.y + (spy ? 1 : 4) + bob, size, flip);
   if (shocker) {
     rect(e.x - 3, e.y - 15 + bob, 14, 15, '#4d367e');
     sprite(lightningPixels, {y: e.pulseCD > 0 ? '#cbbaff' : '#ffea71'}, e.x + 3, e.y - 1 + bob);
@@ -123,6 +135,7 @@ function sheep(e, time, flip = true) {
       rect(e.x + j * (e.open > 0 ? 16 : 9) - 2, e.y - 39, 5, 4, e.open > 0 ? '#ffda6d' : '#c86763');
     }
   }
+  if (flockGuide[e.kind] && !['runner','flockling','breaker','shocker'].includes(e.kind)) drawLoadout(e,time,bob,flip);
   if (e.max && e.hp < e.max) health(e.x, e.y - size * 11 - 4, e.hp / e.max, 25);
 }
 function health(x, y, p, w) {

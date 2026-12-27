@@ -347,6 +347,7 @@ function drawHomeBase() {
     drawSpotlight(stop);
     drawBarnStation(stop);
   }
+  if (profile.motherboard) drawTrophy(398,177);
   if (hen.y <= yard.y) drawHen();
   cow(yard, yardFacing, 1.5, false, Math.floor(yardWalkDistance / 15) % 4);
   if (hen.y > yard.y) drawHen();
@@ -356,6 +357,21 @@ function drawHomeBase() {
       stop === blueprints ? 'Blueprints · ' + profile.parts + ' Parts' : stop.name;
     plaque('E · ' + action, yard.x, Math.max(stop.y, yard.y) + 22);
   }
+}
+function drawTrophy(x,y) {
+  g.save();
+  g.translate(x,y);
+  rect(-28,0,56,6,'#572d20');
+  rect(-26,0,52,2,'#cb9155');
+  rect(-15,-10,30,10,'#3f2523');
+  rect(-11,-8,22,6,'#ffd067');
+  rect(-4,-22,8,12,'#e09136');
+  for (const s of [-1,1]) ring(s*13,-31,8,'#fcb346',4);
+  poly('#d88431',[[-15,-40],[15,-40],[10,-24],[3,-18],[-3,-18],[-10,-24]]);
+  rect(-16,-42,32,5,'#ffdc62');
+  rect(-10,-37,5,11,'#fff2ae');
+  label('★',1,-30,12,'#fff6c8');
+  g.restore();
 }
 function drawBarnFence(art) {
   // Extend the painted front rail between the two existing end posts.
@@ -474,7 +490,7 @@ function drawLedger({x,y}) {
   line(x+34,y-42,x+47,y-62,'#ffbf36',4);
   rect(x+45,y-64,5,4,'#f38474');
   label('Lore',x,y-25,16,ivory,'center','Georgia');
-  if (profile.unread.length) {
+  if (profile.unread.length || profile.bossUnread) {
     oval(x+56,y-57,10,10,'#ffcb53');
     label('!',x+56,y-56,15,'#492328');
   }

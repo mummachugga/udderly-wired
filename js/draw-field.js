@@ -168,7 +168,7 @@ function towerDraw(t) {
     }
   }
   g.restore();
-  health(x, y + 9, t.hp / towers[t.model].hp, 24);
+  health(x, y + 9, t.hp / tierHP[t.model][t.tier-1], 24);
   if (t.shocked > 0) {
     ring(x, y - 8, 19, '#efc1ff', 2);
     label('−' + shockDamage, x, y - 42 + t.shocked * 30, 14, '#ffe0ff');
@@ -208,11 +208,12 @@ function fogTexture(seed, w, h) {
   });
   return texture.getContext('2d').getImageData(0, 0, w, h).data;
 }
-const fogOpacity = [.6, .8, 1]; // Easy, Medium, Hard
+const fogOpacity = [.6, .8, 1, 1];
 // Cache only the permanent sight provided by the barn and captured relays.
 let fieldFog;
 function fogOfWar(f) {
-  const key = f.held.join('|');
+  const dark = eventActive(f,'blackout');
+  const key = dark ? 'blackout' : f.held.join('|');
   if (fieldFog?.field === f && fieldFog.key === key) return fieldFog.canvas;
   const w = Math.ceil(worldWidth / 2), h = Math.ceil(Math.max(H, fieldHeight(f)) / 2);
   const texture = fieldFog?.field === f ? fieldFog.texture : fogTexture(f.seed, w, h);
@@ -224,7 +225,7 @@ function fogOfWar(f) {
       const x = col * 2 + 1;
       const heights = f.held.map((_, lane) => routeY(f, lane, x));
       f.held.forEach((depth, lane) => {
-        if (depth < 5 && x > buildLimit(depth)) return;
+        if (dark ? x > buildLimit(0) : depth < 5 && x > buildLimit(depth)) return;
         const [top, bottom] = buildBand(heights, lane);
         g.fillRect(col - margin, Math.floor(top / 2) - margin,
           1 + margin * 2, Math.ceil((bottom - top) / 2) + margin * 2);
@@ -271,7 +272,8 @@ function revealRadius(f) {
   return glowRadius * (owns(f,'goggles') ? stat(f,'lens') : 1);
 }
 function visibleOnMap(f, e) {
-  if (f.diff !== 2 || dist(e,f.player) <= revealRadius(f)) return true;
+  if (f.event?.active && f.event.key === 'silence') return false;
+  if (f.diff < 2 || dist(e,f.player) <= revealRadius(f)) return true;
   const fog = fogOfWar(f);
   const pixel = Math.floor(e.y/2) * fog.width + Math.floor(e.x/2);
   return fieldFog.opacity[pixel*4+3] < 255;
@@ -352,7 +354,7 @@ function buildOverlay(f, next) {
 }
 function makeDemo(model, tier, learned) {
   const f = {learned, time: 0, effects: [], bales: [], enemies: [], shots: [],
-    towers: [{model, tier, x: 120, y: 62, hp: towers[model].hp, cd: .25}]};
+    towers: [{model, tier, x: 120, y: 62, hp: tierHP[model][tier-1], cd: .25}]};
   routeCache.set(f, [[[0, 62], [400, 62]]]);
   for (let i = 0; i < 4; i++) {
     f.enemies.push({x: 190 + i * 36, y: 62, lane: 0, kind: 'runner', hp: 10000, slow: 0, flash: 0});
@@ -394,9 +396,9 @@ function drawFrontiers(f, next, c) {
     const x = postX(d + 1), y = routeY(f, lane, x);
     post(x, y - 18, false, d + 1);
     line(x + 3, y - 29, x - 22, y - 29, '#726b52', 3);
-    const gathering = f.horde?.lane === lane;
+    const gathering = f.hordes.find(h => h.lane === lane && h.depth === d + 1);
     if (next?.lane !== lane && !gathering) return;
-    const name = roadName(lane) + ' ' + (d + 1) + (gathering ? ' · ' + Math.ceil(f.horde.remaining) + 's' : '');
+    const name = roadName(lane) + ' ' + (d + 1) + (gathering ? ' · ' + Math.ceil(gathering.remaining) + 's' : '');
     const size = touchUI ? 16 : 11;
     g.font = 'bold ' + size + 'px monospace';
     const width = g.measureText(name).width + 12;
@@ -499,6 +501,7 @@ function drawField(hud = true) {
   drawFog(f, c);
   if (overlay?.preview) drawLayer(overlay.preview);
   drawFrontiers(f, next, c);
+  drawRelayAlerts(f);
   drawDaisy(f);
   drawAbilityPreview(f);
   for (const e of f.effects) if (e.kind === 'credit') {
@@ -525,6 +528,7 @@ function drawField(hud = true) {
         label(rescue.status, x + 82, 53, 12, rescue.lethal ? '#ffa584' : '#b6e6fb');
       }
     }
+    drawAlertStrip(f);
     if (touchUI) {
       g.save();
       g.translate(0, canvas.height - H);
@@ -542,7 +546,10 @@ function drawField(hud = true) {
 function drawDefenses(f) {
   for (const t of f.towers) {
     towerDraw(t);
-    if (t.boost) drawPower(t,f.time);
+    if (towerOffline(f,t)) {
+      rect(t.x-12,t.y-27,24,26,'#241531ab');
+      label('×',t.x,t.y-14,22,'#efbfff');
+    } else if (t.boost) drawPower(t,f.time);
   }
   for (const b of f.bales) {
     ring(b.x, b.y, b.radius ?? 40, '#e4b459', 2);
@@ -552,6 +559,8 @@ function drawDefenses(f) {
     bale(x, y, b.split ? .4 : b.radius === 55 ? .68 : .48);
   }
   for (const e of f.enemies) {
+    if (e.kind === 'motherboard') { drawMotherboard(e); continue; }
+    specialWarnings(e);
     sheep(e, f.time, !e.hypnotized || e.x > f.chuck.x);
     if (e.hypnotized) label('◎',e.x,e.y-30,17,'#fff87b');
     if (e.slow > 0) label('ϟ', e.x - 12, e.y - 20, 15, '#acffff');
@@ -560,7 +569,12 @@ function drawDefenses(f) {
   shots(f.shots);
   for (const e of f.effects) {
     if (e.kind === 'credit') continue;
-    if (e.kind === 'pulse') {
+    if (e.kind === 'heal') {
+      line(e.x,e.y-8,e.tx,e.ty-8,'#79ffb3',3);
+      label('+',e.tx,e.ty-30,20,'#a6ffce');
+    } else if (e.kind === 'emp') {
+      ring(e.x,e.y,205*(1-e.life/.55),'#da9bff',6);
+    } else if (e.kind === 'pulse') {
       const r = pulseRadius(e.life);
       ring(e.x, e.y, r, '#6f3fb8aa', 8);
       ring(e.x, e.y, r, '#f2ceff', 3);
@@ -573,7 +587,8 @@ function waveRoster(plan, lane) {
   for (const s of plan) {
     if (s.lane === lane) counts.set(s.kind, (counts.get(s.kind) || 0) + (s.count ?? 1));
   }
-  return [...counts].map(([kind, n]) => n + ' ' + kind + (n === 1 ? '' : 's')).join(', ');
+  const names = {emp:'EMP Ewe', ram:'Battering Ram', vet:'vet', armored:'Wool Tank'};
+  return [...counts].map(([kind, n]) => n + ' ' + (names[kind] || kind) + (n === 1 ? '' : 's')).join(', ');
 }
 function fieldHUD(f, next) {
   const plan = wavePlan(f),
@@ -600,7 +615,7 @@ function fieldHUD(f, next) {
   }
   const assault = f.wave % 5 === 0, panelHeight = 25 + lanes.length * 23;
   rect(W - 332, 10, 322, panelHeight, '#243228ee');
-  const title = 'Wave ' + f.wave + (assault ? (f.diff === 2 ? ' · Timed assault' : ' · Reinforcements') : '');
+  const title = 'Wave ' + f.wave + (assault ? (f.diff >= 2 ? ' · Timed assault' : ' · Reinforcements') : '');
   label(title, W - 319, 23, 12, assault ? '#ffd08e' : ivory, 'left');
   label(Math.ceil(Math.max(0, f.nextWave)) + 's', W - 22, 23, 12, ivory, 'right');
   lanes.forEach((lane, i) => {
@@ -614,13 +629,12 @@ function fieldHUD(f, next) {
     g.fillStyle = '#d5dfbd';
     g.fillText(roster, W - 294, y, 272);
   });
-  if (f.horde) {
-    const {lane, remaining} = f.horde, depth = f.held[lane] + 1;
-    const top = 12 + panelHeight;
-    rect(W - 332, top, 322, 24, '#382d27f5');
-    label('Horde · ' + roadName(lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', W - 319, top + 12, 12, '#ffceab', 'left');
-    label(Math.ceil(remaining) + 's', W - 22, top + 12, 12, remaining <= 10 ? '#ff9b79' : ivory, 'right');
-  }
+  f.hordes.forEach(({lane, remaining, depth},i) => {
+    const top = 12 + panelHeight + i*21;
+    rect(W - 332, top, 322, 20, '#382d27f5');
+    label('◆ ' + roadName(lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', W - 319, top + 10, 12, '#ffceab', 'left');
+    label(Math.ceil(remaining) + 's', W - 22, top + 10, 12, remaining <= 10 ? '#ff9b79' : ivory, 'right');
+  });
   drawOverview(f, plan, W);
 }
 function drawOverview(f, plan, viewWidth) {
@@ -640,9 +654,13 @@ function drawOverview(f, plan, viewWidth) {
     const end = [mapX(frontier), mapY(routeY(f, i, frontier))];
     farmRoad(points.filter(([x]) => x < end[0]).concat([end]), 2, '#9db982');
     rect(end[0] - 2, end[1] - 2, 5, 5, '#e8d394');
+    // Show affected roads during the warning even if their regular wave is empty.
+    if (f.event && !f.event.active && (f.event.key === 'stampede' || f.event.lanes.includes(i))) {
+      rect(right - 4, mapY(routeY(f,i,worldWidth)) - 2, 5, 4, '#ff805c');
+    }
     if (plan.some(p => p.lane === i)) {
       const spawnX = waveSpawnX(f, i), y = mapY(routeY(f, i, spawnX));
-      const gathering = f.horde?.lane === i && spawnX === postX(d + 1);
+      const gathering = f.hordes.some(h => h.lane === i && spawnX === postX(h.depth));
       const x = mapX(spawnX) - (gathering ? 5 : 0);
       poly('#edbb69', [[x - 6, y], [x, y - 3], [x, y + 3]]);
     }
@@ -654,11 +672,26 @@ function drawOverview(f, plan, viewWidth) {
   }
   for (const e of f.enemies) {
     if (!visibleOnMap(f,e)) continue;
-    const shocker = e.kind === 'shocker';
-    rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' || shocker ? 6 : 3, 4, shocker ? '#d7a1ff' : '#f39379');
+    if (e.kind === 'motherboard') {
+      rect(mapX(e.x)-2,H-41,5,30,'#ff7154');
+      continue;
+    }
+    const shocker = e.kind === 'shocker' || e.kind === 'emp';
+    const spy = e.kind === 'saboteur';
+    rect(mapX(e.x), mapY(e.y) - 2, e.kind === 'boss' || shocker || spy ? 6 : 3, 4,
+      spy ? '#59c5ff' : shocker ? '#d7a1ff' : '#f39379');
   }
-  if (f.horde) {
-    const lane = f.horde.lane, x = postX(f.held[lane] + 1);
+  if (f.outages.length || f.enemies.some(e => e.cutting)) {
+    for (const p of relayAlerts(f)) {
+      const x = postX(p.depth);
+      label('✂',mapX(x),mapY(routeY(f,p.lane,x)),14,p.color);
+    }
+  }
+  if (f.diff === 3 && f.bossLane >= 0) {
+    for (const o of fieldObjects(f)) if (o.type === 'circuit') rect(mapX(o.x)-2,mapY(o.y)-2,5,5,'#65ffee');
+  }
+  for (const {lane,depth} of f.hordes) {
+    const x = postX(depth);
     const px = mapX(x), py = mapY(routeY(f, lane, x));
     poly('#ffac80', [[px, py - 5], [px + 4, py], [px, py + 5], [px - 4, py]]);
   }

@@ -44,7 +44,7 @@ const gates = [{
   y: 184,
   name: 'Settings'
 }];
-const levels = ['Easy', 'Medium', 'Hard'],
+const levels = ['Easy', 'Medium', 'Hard', 'Udder Chaos'],
   depths = ['Pasture', 'Dry pasture', 'Desert', 'Dominion fringe', 'Cellar perimeter'];
 const battleBoard = {name: 'Battle Field', x: 734, y: 204, width: 184, height: 122};
 const blueprints = {name: 'Blueprints', x: 718, y: 346, width: 164, height: 70};

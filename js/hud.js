@@ -2,6 +2,9 @@
 
 function promptFor(o) {
   if (!o) return '';
+  if (o.type === 'catch') return 'Catch Saboteur';
+  if (o.type === 'repair') return 'Reconnect ' + roadName(o.lane) + ' ' + o.depth;
+  if (o.type === 'circuit') return 'Overload · ' + circuitNames[o.lane];
   if (o.type === 'barn') return 'Barn workshop';
   const lane = roadName(o.lane);
   if (o.type === 'fence') {
@@ -16,9 +19,24 @@ function promptFor(o) {
     const reward = bonusRelay(depth) ? partsPerRelay + ' + 1 bonus' : partsPerRelay;
     return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts';
   }
-  return field.bossLane >= 0 ? 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
+  return field.bossLane >= 0 ? field.diff === 3 ? 'Final assault' : 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
 }
 
+function relayAlerts(f) {
+  const warnings = [];
+  for (const e of f.enemies) if (e.hp > 0 && e.cutting) {
+    warnings.push({lane:e.lane, depth:e.cutting, cut:true, color:'#ffae82',
+      text:'✂ ' + roadName(e.lane) + ' ' + e.cutting + ' · ' + Math.ceil(e.wait) + 's'});
+  }
+  for (const o of f.outages) warnings.push({...o, color:'#ffce6e',
+    text:roadName(o.lane) + ' ' + o.depth + ' offline · ' + Math.ceil(o.remaining) + 's'});
+  return warnings;
+}
+function eventText(ev) {
+  const [name,,hint] = countermeasures[ev.key];
+  const where = ev.lanes.length ? ev.lanes.map(roadName).join(' + ') : hint;
+  return name + (ev.active ? ' · ' : ' in ') + Math.ceil(ev.remaining) + 's · ' + where;
+}
 function setText(id, s) {
   if ($(id).textContent !== s) $(id).textContent = s;
 }
@@ -33,7 +51,7 @@ function updateChrome() {
     result: 'Run complete'
   }[mode];
   setText('location', name);
-  const status = mode === 'barn' ? profile.parts + ' Parts banked · ' + victories.size + '/3 cleared' : mode === 'yard' ? saved ? 'Checkpoint · ' + levels[saved.diff] : saveReason : mode === 'title' ? 'Resting' : levels[field.diff] + ' · ' + field.held.length + ' lanes';
+  const status = mode === 'barn' ? profile.parts + ' Parts banked · ' + victories.size + (owns(profile,'chaos') ? '/4 cleared' : '/3 cleared') : mode === 'yard' ? saved ? 'Checkpoint · ' + levels[saved.diff] : saveReason : mode === 'title' ? 'Resting' : levels[field.diff] + ' · ' + field.held.length + ' lanes';
   setText('status', sessionOnly ? status + ' · Progress lasts for this session.' : status);
   let guide = '',
     tag = 'Yard guide';
@@ -58,13 +76,14 @@ function updateChrome() {
     else if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
     else if (o) guide = 'E · ' + promptFor(o);
     else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
+    else if (f.bossLane >= 0 && f.diff === 3) guide = 'Overload the glowing posts. Each road can disrupt one system.';
     else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';
     else guide = placementIssue(f, f.player) || 'B · Build here. Rewire relays to the east to clear fog. Track sheep on the minimap.';
   } else if (mode === 'arena') {
     tag = 'Wiring guide';
     const a = arena,
       contest = a.leads.find(c => c.phase === 'contest');
-    guide = contest ? a.guards.some(e => e.node === contest.to) ? 'Shoot the guards around socket ' + contest.to + ' to push the hostile cable back.' : 'Guards cleared. The friendly plug is latching.' : a.reel >= 0 ? 'Carry the plug to a bracketed socket. Press E to release, or Q to reel it in.' : 'Take a plug from the reel or a powered socket with E.';
+    guide = a.lockdown ? 'Stay alive until the lockdown ends.' : contest ? a.guards.some(e => e.node === contest.to) ? 'Shoot the guards around socket ' + contest.to + ' to push the hostile cable back.' : 'Guards cleared. The friendly plug is latching.' : a.reel >= 0 ? 'Carry the plug to a bracketed socket. Press E to release, or Q to reel it in.' : 'Take a plug from the reel or a powered socket with E.';
   } else if (mode === 'title') {
     tag = 'Farm gate';
     guide = 'Press Enter to return to the yard.';

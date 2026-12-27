@@ -51,6 +51,23 @@ function drawArena() {
     cable(n, a.player, 1, dist(n, a.player) > reach - 3 ? '#ffac71' : '#efd183');
   }
   for (const [u, v] of a.links) cable(a.nodes[u], a.nodes[v], 1, '#aee0aa');
+  if (a.arc) {
+    const u = a.nodes[a.arc.from], v = a.nodes[a.arc.to], live = a.arc.time <= .75;
+    if (!live) g.setLineDash([6,4]);
+    line(u.x,u.y,v.x,v.y, live ? '#c13370' : '#ffbf47',live ? 10 : 6);
+    line(u.x,u.y,v.x,v.y, live ? '#fff4de' : '#61343b',2);
+    g.setLineDash([]);
+    plaque(live ? 'LIVE' : '⚡ ' + (a.arc.time-.75).toFixed(1), (u.x+v.x)/2, (u.y+v.y)/2-18);
+  }
+  for (const p of a.pulses) {
+    if (p.age < 0) {
+      ring(p.x,p.y,18+Math.sin(a.time*20)*3,'#ffcc66',4);
+      ring(p.x,p.y,108,'#ffdb7d99',2);
+    } else {
+      ring(p.x,p.y,p.age*135,'#933875',8);
+      ring(p.x,p.y,p.age*135,'#fff5ad',3);
+    }
+  }
   for (const c of a.leads) {
     const u = a.nodes[c.from],
       v = c.end || a.nodes[c.to],
@@ -96,15 +113,17 @@ function drawArena() {
     }
   }
   if (a.pursuer) sheep(a.pursuer, a.time, a.pursuer.x > a.player.x);
+  if (a.second?.pursuer) sheep(a.second.pursuer, a.time, a.second.pursuer.x > a.player.x);
   shots(a.shots);
   drawDaisy(a);
   sight(a.player);
   const use = usableNode(a);
   if (!touchUI && use >= 0) plaque(a.reel < 0 ? 'E · Take plug' : 'E · Release', clamp(a.player.x, 59, box.w - 60), clamp(a.player.y + 33, 34, box.h - 18));
+  if (a.lockdown > 0) plaque('LOCKDOWN · Survive ' + a.lockdown.toFixed(1) + 's',box.w/2,19,'#ffd66d');
   g.restore();
   if (touchUI) return;
   const active = a.leads.find(c => c.phase !== 'retract'),
-    cStatus = a.reel >= 0 ? 'CARRYING' : active?.phase === 'contest' ? 'CONTESTED' : active ? 'CONNECTING' : a.leads.length ? 'REELING IN' : 'READY';
+    cStatus = a.lockdown > 0 ? 'LOCKDOWN' : a.reel >= 0 ? 'CARRYING' : active?.phase === 'contest' ? 'CONTESTED' : active ? 'CONNECTING' : a.leads.length ? 'REELING IN' : 'READY';
   relayStatus(a, cStatus);
   plaque('RELAY ZAP · ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'READY'), W / 2, H - 23, '#b6e6fb');
 }

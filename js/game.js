@@ -49,7 +49,11 @@ function draw() {
     drawYard();
     if (mode === 'title') {
       rect(0, 0, W, H, '#172218df');
-      label('Udderly Wired', W / 2, H / 2 - 20, 42, ivory, 'center', 'Georgia');
+      if (profile.motherboard) {
+        rect(0,0,W,H,'#74411155');
+        drawTrophy(W/2,H/2-62);
+      }
+      label('Udderly Wired', W / 2, H / 2 - 20, 42, profile.motherboard ? '#ffcf52' : ivory, 'center', 'Georgia');
       label(touchUI ? 'Tap to return to the yard' : 'Press Enter to return to the yard', W / 2, H / 2 + 28, 15, '#d8cb9e');
     }
   } else if (mode === 'barn') drawHomeBase();
@@ -84,6 +88,7 @@ function loop(ms) {
 }
 
 readSave();
+if (profile.motherboard) $('opening').classList.add('golden');
 music = new Audio();
 music.preload = 'auto';
 music.addEventListener('ended', () => {

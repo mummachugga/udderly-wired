@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121a18">
 <title>Udderly Wired · RiggLi Field Farm</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
 <style>
 :root{color-scheme:dark;--page:#121916;--panel:#1b241f;--line:#38443a;--muted:#a5b0a1;--cream:#f1ebd5;--gold:#f5c766;--mint:#a6ce91;font-family:Segoe UI,Arial,sans-serif;color:var(--cream)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#242c22 0%,var(--page) 76%);min-height:100vh}main{width:min(1240px,94vw,calc((100svh - 226px)*2.20));min-width:min(94vw,740px);margin:auto;padding:22px 0 18px}
@@ -12,6 +13,14 @@ header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display
 .frame{margin-top:16px;border:1px solid #495444;border-radius:9px;background:#19211c;overflow:hidden;box-shadow:0 12px 40px #080d0950}.topbar{padding:0 17px;height:35px;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}.place{gap:10px;color:var(--cream);font-weight:700}.lamp{width:7px;height:7px;border-radius:2px;background:#acd78b;box-shadow:0 0 6px #91bf6660}.screen{position:relative;isolation:isolate}canvas{display:block;width:100%;aspect-ratio:2.2;background:#637634;image-rendering:pixelated;touch-action:none}.caption{gap:12px;min-height:44px;padding:8px 17px;border-top:1px solid var(--line);font-size:13px;color:#e5e6d7}.tag,.eyebrow{color:var(--gold);font-weight:700;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}.tag{white-space:nowrap;border-right:1px solid #505548;padding-right:12px}.controls{padding:14px 2px 0;gap:20px;flex-wrap:wrap}.binding{gap:7px;font-size:12px;color:var(--muted)}kbd{display:inline-block;padding:3px 6px;border:1px solid #485043;border-bottom-width:2px;border-radius:4px;background:#252e26;color:#e8e6d6;font-size:11px;white-space:nowrap}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0c150fd6;overflow:auto;padding:12px}.overlay[hidden]{display:none}.modal{background:#202b22;border:1px solid #7e876a;box-shadow:5px 5px 0 #0c160ee6;width:min(420px,95%);padding:18px 22px;max-height:100%;overflow:auto;border-radius:5px}.modal h2{font: bold 27px Georgia,serif;letter-spacing:-.8px;margin:5px 0 8px}.modal p{font-size:13px;line-height:1.45;color:#c3cbb9;margin:0 0 12px}.choices{display:grid;gap:5px}.choice{padding:9px 11px;border:1px solid #495747;background:#29362b;border-radius:3px;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;font-weight:600}.choice span{font:11px Consolas,monospace;color:#c4ceb6}.choice.sel{background:#3b422c;border-color:var(--gold);box-shadow:inset 3px 0 var(--gold)}.choice.dim{color:#a9b1a4}.modal footer{margin-top:12px;color:var(--muted);font:11px Consolas,monospace}.overlay.build{background:#11191044;place-items:center end}.overlay.build .modal{width:min(340px,46%)}body:fullscreen main{width:min(96vw,calc((100svh - 200px)*2.2))}@media(max-width:680px){main{width:96vw;padding:8px 0}.brand small{letter-spacing:1px}.controls{gap:8px 12px}.topbar,.caption{padding-left:9px;padding-right:9px}.modal{padding:10px}.modal h2{font-size:19px}.choice{padding:5px}.modal footer{display:none}.tool{padding:0 7px}}
 .modal p{white-space:pre-line}
+#ledger-tabs:not([hidden]){display:flex;gap:8px;margin:12px 0}
+#ledger-tabs button{flex:1;background:#f6e8bf;border:1px solid #a47145;padding:9px;color:#58351f;font-weight:bold}
+#ledger-tabs button[aria-pressed=true]{background:#733c24;color:#ffefbe}
+#field-portrait[hidden]{display:none}
+#field-portrait:not([hidden]){display:block;width:100%;aspect-ratio:auto;height:88px;object-fit:contain;background:#192b26;border:1px solid #82693b;border-radius:4px;margin:8px 0 12px;touch-action:pan-y}
+.touch .ledger .modal footer{position:static}
+.ledger .modal:has(#field-portrait:not([hidden])){width:min(570px,96%)}
+.modal:has(#field-portrait:not([hidden])) .eyebrow{letter-spacing:1px}
 #record-art,.overlay.gramophone .modal footer{display:none}
 .gramophone .modal{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:1fr auto auto 1fr;column-gap:22px;width:min(650px,98%);text-align:center}
 .gramophone .eyebrow{align-self:end}
@@ -44,6 +53,9 @@ header,.brand,.tools,.readout,.caption,.controls,.binding,.topbar,.place{display
 .build #sample{margin-top:8px}
 .build #detail{display:none}
 .opening{position:fixed;inset:0;display:grid;place-items:center;background:#21152c}
+.opening.golden .opening-art{filter:sepia(.82) saturate(1.6)}
+.opening.golden .opening-stage{box-shadow:inset 0 0 0 5px #ffcf52,0 0 80px #f7a63577}
+.opening.golden .opening-entry{background:#532d17;border-color:#ffd776;color:#ffe280}
 .opening[hidden]{display:none}
 .opening-logo{width:min(80vmin,1254px);height:auto}
 .opening-stage{position:relative;width:min(100vw,calc(100svh * 1672 / 941))}
@@ -2300,6 +2312,8 @@ AADxzR+lGc9KPwoAD9KXpSdKOtAAaOtIaKADoaXrSZo5xQIMc0p4pM8elH40CCijNJQMcelIDikpcZoA
 <div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
 <div class="eyebrow" id="panelType"></div><h2 id="panelTitle"></h2>
 <div id="record-art" aria-hidden="true"><img id="sleeve" alt=""></div>
+<div id="ledger-tabs" hidden><button id="tab-bram">Bram</button><button id="tab-sheep">Sheep</button></div>
+<canvas id="field-portrait" width="350" height="88" aria-hidden="true" hidden></canvas>
 <p id="panelText" role="status"></p>
 <div class="panelBody"><div class="choices" id="choices"></div>
 <div id="sample" hidden><canvas id="portrait" aria-label="Bram the black sheep" width="280" height="112" hidden></canvas><canvas id="demo" width="280" height="100"></canvas><p id="detail"></p></div></div>
@@ -2319,27 +2333,31 @@ AADxzR+lGc9KPwoAD9KXpSdKOtAAaOtIaKADoaXrSZo5xQIMc0p4pM8elH40CCijNJQMcelIDikpcZoA
 </div>
 <div id="fire-pad" class="stick" aria-label="Drag to aim and shoot"><span id="fire-label">Fire</span></div>
 </main>
-<script defer src="./js/core.js?v=bram-1"></script>
+<script defer src="./js/core.js?v=chaos-1"></script>
 <script defer src="./js/opening.js"></script>
-<script defer src="./js/research.js?v=fences-1"></script>
-<script defer src="./js/story.js?v=bram-music-1"></script>
-<script defer src="./js/abilities.js?v=bram-1"></script>
-<script defer src="./js/player.js?v=bram-1"></script>
-<script defer src="./js/field.js?v=fences-1"></script>
-<script defer src="./js/arena.js?v=bram-1"></script>
-<script defer src="./js/building.js?v=fences-1"></script>
-<script defer src="./js/save.js?v=fences-1"></script>
-<script defer src="./js/audio.js?v=bram-music-1"></script>
-<script defer src="./js/menus.js?v=fences-1"></script>
-<script defer src="./js/drawing.js?v=bram-1"></script>
-<script defer src="./js/hen.js?v=bram-1"></script>
-<script defer src="./js/draw-gear.js?v=bram-1"></script>
-<script defer src="./js/draw-yard.js?v=bram-1"></script>
-<script defer src="./js/draw-field.js?v=fences-1"></script>
-<script defer src="./js/draw-arena.js?v=bram-1"></script>
-<script defer src="./js/hud.js?v=fences-1"></script>
-<script defer src="./js/controls.js?v=bram-music-1"></script>
-<script defer src="./js/touch.js?v=bram-music-1"></script>
-<script defer src="./js/game.js?v=bram-1"></script>
+<script defer src="./js/research.js?v=chaos-1"></script>
+<script defer src="./js/story.js?v=chaos-1"></script>
+<script defer src="./js/abilities.js?v=chaos-1"></script>
+<script defer src="./js/player.js?v=chaos-1"></script>
+<script defer src="./js/field.js?v=chaos-1"></script>
+<script defer src="./js/assault.js?v=chaos-1"></script>
+<script defer src="./js/motherboard.js?v=chaos-1"></script>
+<script defer src="./js/guide.js?v=chaos-1"></script>
+<script defer src="./js/arena.js?v=chaos-1"></script>
+<script defer src="./js/building.js?v=chaos-1"></script>
+<script defer src="./js/save.js?v=chaos-1"></script>
+<script defer src="./js/audio.js?v=chaos-1"></script>
+<script defer src="./js/menus.js?v=chaos-1"></script>
+<script defer src="./js/drawing.js?v=chaos-1"></script>
+<script defer src="./js/hen.js?v=chaos-1"></script>
+<script defer src="./js/draw-gear.js?v=chaos-1"></script>
+<script defer src="./js/draw-yard.js?v=chaos-1"></script>
+<script defer src="./js/draw-assault.js?v=chaos-1"></script>
+<script defer src="./js/draw-field.js?v=chaos-1"></script>
+<script defer src="./js/draw-arena.js?v=chaos-1"></script>
+<script defer src="./js/hud.js?v=chaos-1"></script>
+<script defer src="./js/controls.js?v=chaos-1"></script>
+<script defer src="./js/touch.js?v=chaos-1"></script>
+<script defer src="./js/game.js?v=chaos-1"></script>
 </body>
 </html>

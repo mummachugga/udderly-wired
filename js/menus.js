@@ -29,6 +29,16 @@ function paintPanel() {
   $('overlay').classList.toggle('paused', p.type === 'Paused');
   $('overlay').classList.toggle('gramophone', p.type === 'Gramophone');
   $('overlay').classList.toggle('battle-board', p.type === 'Home barn');
+  $('ledger-tabs').hidden = !p.tab;
+  if (p.tab) {
+    $('tab-bram').onclick = () => loreMenu();
+    $('tab-sheep').onclick = () => guideMenu();
+    $('tab-bram').setAttribute('aria-pressed', String(p.tab === 'bram'));
+    $('tab-sheep').setAttribute('aria-pressed', String(p.tab === 'sheep'));
+    $('tab-sheep').textContent = profile.bossUnread ? 'Sheep ●' : 'Sheep';
+  }
+  $('field-portrait').hidden = !p.portraitKind;
+  if (p.portraitKind) drawSheepPortrait(p.portraitKind);
   $('panelType').textContent = p.type;
   $('panelTitle').textContent = p.title;
   $('panelText').textContent = p.body;
@@ -83,7 +93,7 @@ function paintPanel() {
   });
   describeResearch();
   const selected = $('choices').children[p.sel];
-  if (selected && (!touchUI || p.market || p.page !== undefined)) selected.scrollIntoView({block: 'nearest'});
+  if (selected && !p.portraitKind && (!touchUI || p.market || p.page !== undefined)) selected.scrollIntoView({block: 'nearest'});
 }
 function choose() {
   const r = panel.rows[panel.sel];
@@ -123,6 +133,8 @@ function returnYard() {
 }
 function enterBattlefield(nextField, saveOnEntry = false) {
   field = nextField;
+  if (!profile.guide) saveOnEntry = true;
+  profile.guide = true;
   if (saveOnEntry) checkpoint();
   arena = null;
   aimInput = 'keys';
@@ -136,9 +148,18 @@ function briefing(diff, back) {
   const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire. Walk near dropped Scrap to collect it.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
   const relayHint = 'Relays start at 25 Scrap. Capture relay ' + bonusInterval + ' for a bonus Part and a longer march for sheep on that road. Capture the relay marked with a diamond to stop a horde.';
-  showPanel('Pre-level', 'The flock is coming', 'Since Gerald died, his cellar computer has taken control of the flock. ' + ['Two roads meet at the barn gate.', 'Three roads cross on their way to the barn gate.', 'Four roads merge, split, and meet again at the barn gate.'][diff] + buildHint + ' ' + hint + ' ' + relayHint + ' Rewire all five relays on ' + needed({
-    diff
-  }) + ' ' + (diff === 0 ? 'lane' : 'lanes') + ' to unlock the cellar lever.', [{
+  const roadHint = [
+    'Two roads meet at the barn gate.',
+    'Three roads cross on their way to the barn gate.',
+    'Four roads merge and split. Two Hordes can gather at once.',
+    'Five roads. Two Hordes become three when you finish your second road. Watch for OCD countermeasures.'
+  ][diff];
+  const objective = 'Rewire all five relays on ' + needed({diff}) + ' ' + (diff ? 'lanes' : 'lane') +
+    ' to unlock the cellar lever.';
+  showPanel('Pre-level', 'The flock is coming', [
+    'Since Gerald died, his cellar computer has taken control of the flock.',
+    roadHint + buildHint, hint, relayHint, objective
+  ].join(' '), [{
     label: 'Enter the field',
     note: levels[diff] + ' · ' + (diff + 2) + ' lanes',
     run: () => enterBattlefield(newField(diff), true)
@@ -153,7 +174,7 @@ function enterHomeBase(fromLoadGate = false) {
   if (fromLoadGate && !saved) say(saveReason + '. Visit Battle Field to start a run.');
 }
 function battleMenu(sel = 0) {
-  const rows = levels.map((label, diff) => ({
+  const rows = levels.slice(0, owns(profile, 'chaos') ? 4 : 3).map((label, diff) => ({
     label,
     note: (victories.has(diff) ? '✓ Cleared · ' : '') + (diff + 2) + ' lanes',
     locked: !unlocked(diff),
@@ -202,7 +223,7 @@ function updateSongStatus(unavailable) {
 }
 const purchaseHint = 'Applies to new runs on every difficulty. Resume keeps your original loadout.';
 function buy(item) {
-  if (item === chaos || owns(profile,item.key) || profile.parts < item.cost ||
+  if ((item === chaos && !profile.eligible) || owns(profile,item.key) || profile.parts < item.cost ||
       (item.requires && !owns(profile,item.requires))) return false;
   profile.parts -= item.cost;
   profile.learned.push(item.key);
@@ -214,7 +235,7 @@ function buy(item) {
 }
 function priceRow(item, refresh, market = false) {
   const known = owns(profile,item.key), missing = item.requires && !owns(profile,item.requires);
-  const reason = item === chaos ? 'Preview only. No Parts will be spent.' :
+  const reason = item === chaos && !profile.eligible ? 'Win Hard with all four roads powered.' :
     known ? market ? (item.ranks.length ? 'Owned · Upgrade at Blueprints.' : 'Owned · No further upgrades.') : 'Already learned.' :
     missing ? equipment.some(gear => gear.key === item.requires) ? 'Visit Bram to buy this equipment.' :
       'Requires ' + researchByKey.get(item.requires).name + '.' :
@@ -278,7 +299,8 @@ function describeResearch() {
     const currentTier = item.tier && !owns(profile,item.key) ? Math.max(1,tier-1) : tier;
     const current = towerSpec(profile.learned, model, currentTier);
     const change = (a,b) => a === b ? b : a + ' → ' + b;
-    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage';
+    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
+    if (tier === 3) detail += '\n' + tierDefense[model];
     panel.demo = makeDemo(model, tier, learned);
   } else {
     const gear = equipment.find(g => g.ranks.includes(item));
@@ -348,14 +370,16 @@ function pauseGame() {
 }
 function resultMenu() {
   const won = field.finished === 'victory';
-  const next = levels[field.diff + 1];
-  const report = won ? 'The Bellwether goes quiet. One sheep breaks formation to graze. Then the rest follow. ' +
-    (next ? next + ' is open in the home barn.' : 'Hard cleared.') + ' Field time ' + clockTime(field.time) +
+  const next = field.diff < 2 && levels[field.diff + 1];
+  const report = won ? (field.diff === 3 ?
+    'The last drive stops spinning. Under the fan noise, Daisy hears Gerald’s voice. “That’s the last one, girl. Let them out.” All five gates swing open. Bram steps into the sun.\nThe Motherboard is recorded in Lore. A gold trophy awaits in the barn.' :
+    'The Bellwether goes quiet. One sheep breaks formation to graze. Then the rest follow. ' +
+    (next ? next + ' is open in the home barn.' : profile.eligible ? 'Hard cleared. Visit Bram’s Black Market.' : 'Hard cleared.')) + ' Field time ' + clockTime(field.time) +
     ' · ' + levels[field.diff] + ' personal best ' + clockTime(bestTimes.get(field.diff)) + '.' : '';
   const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
   const defeat = (field.rescueDefeat ? 'Daisy’s rescue used the last of the farm’s HP.' : 'Gerald’s cellar keeps humming.') +
     ' You keep ' + defeatPercent + ' of carried Parts, rounded up.';
-  showPanel('Run complete', won ? 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
+  showPanel('Run complete', won ? field.diff === 3 ? 'The last recording' : 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
     label: 'Visit Blueprints',
     run: () => {
       enterHomeBase();

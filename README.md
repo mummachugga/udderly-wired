@@ -12,7 +12,7 @@ Walk to **New Game** with WASD and press **E**, or click the gate sign to enter 
 
 Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.
 
-**Daisy starts with three hearts shared across the field and relays.** Lane sheep stay on their roads and cost her a heart on contact. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
+**Daisy starts with three hearts shared across the field and relays.** Contact with an enemy costs a heart, except for the harmless Saboteur. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
 
 **Lane rescues cost farm HP.** The first costs 5, the second 10 and every later rescue 15. The cost comes straight out of the farm, bypassing defenses. Farm HP cannot be restored during a run. If it reaches zero, you lose. Check the warning under Daisy’s hearts before taking a risk. Relay knockouts cost no farm HP.
 
@@ -24,7 +24,7 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 **Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. A fallen farm banks half, rounded up. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
 
-Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road.
+Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road. On Medium, guards patrol and deeper guarded sockets discharge a ring. Hard adds live cables and reinforcements during long contests. Watch the flashing cable and move away before it turns pink.
 
 **Collect Scrap on the roads.** Each lane kill leaves 2 Scrap. Walk within 32 units to pull it in. Nearby drops stack and stay until collected or the run ends. Passive income adds 1 Scrap per live battlefield second. Relay enemies drop none.
 
@@ -36,11 +36,13 @@ Talk to **Bram** in the upper-left corner of the home barn. Press **E** or tap h
 
 **Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
-Visit **Lore** to reread discoveries. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
+Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** tab. Click the tabs or use the left and right arrows to switch between Bram and the field guide. A new enemy pauses the game once to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
 
 ## Scouting and waves
 
-**Watch the minimap for approaching sheep.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard. Night Vision Goggles expand Daisy’s sight on both maps. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
+**Medium introduces Armored Sheep and Saboteurs.** Break through armor with heavy hits. Only Daisy can stop a Saboteur. Look for blue wool, a mask and wire cutters. Shoot twice, or get close and press **E** or tap **Catch**. You have eight seconds once it starts cutting. A cut knocks out turrets that rely on the post for 25 seconds. Reconnect at the post to restore power early. Hard adds Veterinarians that heal the flock.
+
+**Watch the minimap for approaching sheep.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard and Udder Chaos. Night Vision Goggles expand Daisy’s sight on both maps. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 
 The green outline shows where Daisy can build now. Blue stripes show the ground she would gain by capturing the relay named in the field legend. Walking toward another frontier relay previews that lane. On Easy, try a turret near the boundary between the two roads. Its range circle shows how far it can fire, and yellow highlights mark visible roads in range.
 
@@ -48,7 +50,7 @@ The green outline shows where Daisy can build now. Blue stripes show the ground 
 
 **Spread out your turrets.** Starting on wave 3, purple Shockers send out electric rings when Daisy or a turret gets close. A ring costs Daisy one heart and each turret it crosses 8 HP. Watch for their purple markers on the minimap. Four hits can wreck a fresh Seed Spitter.
 
-Watch the **Horde** countdown and the orange diamond on the overview. One frontier relay at a time gathers flocklings. Capture it before zero to prevent the horde and give yourself a full countdown before the next one. If time runs out, the flocklings start marching from that relay toward the barn. Easy gives you 60 seconds for a group of four, Medium gives you 45 seconds for five, and Hard gives you 30 seconds for six. The countdown pauses while wiring or using a menu.
+**Each orange diamond marks a gathering Horde.** Easy sends four Flocklings after 60 seconds. Medium sends five after 45 seconds. Hard starts two independent countdowns, each for six Flocklings after 30 seconds. Capture a marked post to stop its group. Other clocks keep their remaining time. All clocks pause during wiring and menus. Multiple marks can appear on the same road when fewer roads remain.
 
 Every fifth regular wave brings a Breaker and an extra pack of runners. Each five-wave milestone also adds one runner to subsequent waves. Easy sends reinforcements down the main attack lane. Medium sends them down a second road. On Hard, the flank times its departure to reach the barn with the Breaker. The wave preview lists enemies by lane. Victory records your fastest battlefield time for each difficulty, excluding menus and wiring.
 
@@ -57,6 +59,20 @@ Every fifth regular wave brings a Breaker and an extra pack of runners. Each fiv
 Every new run rolls a road layout. On Easy, two roads join at the barn gate. On Medium, three roads cross on the way home. On Hard, four roads share a stretch in midfield, split into four branches and rejoin at the same gate. Resuming a checkpoint restores its roads and turret positions.
 
 The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Approach the lever at the east end of a completed lane and press **E**. Confirm **Throw the lever** to call the Bellwether down that road. Its open vanes take full damage. Defeat it while the farm is still standing to win.
+
+### Udder Chaos
+
+Win Hard with all 20 relays captured in the same run to reveal Bram’s 30-Part unlock. Udder Chaos requires all **25 relays**. Look for the OCD’s warning ten seconds before each fifth wave. A second Pursuer joins the deeper relays and every fifth post ends in a ten-second lockdown. A relay knockout adds a Breaker to the next wave.
+
+| Completed roads | What changes |
+|---|---|
+| 1 | Battering Rams charge through lines of turrets. Fences stop a charge. |
+| 2 | A third Horde can gather while at least three uncaptured posts remain. |
+| 3 | EMP Ewes can disable nearby turrets. Kill them before their charge completes. |
+| 4 | A coordinated counterattack threatens all five roads. |
+| 5 | Use any cellar lever to start the final assault. Press **E** or tap **Overload** at a glowing post to disrupt a system once per road. |
+
+On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers recover faster from EMPs and Fence Coils resist Shocker rings.
 
 ## Controls
 
@@ -82,7 +98,7 @@ Play in portrait or landscape. Tap a sign or its matching button to walk there. 
 | Overclock | R to preview nearby towers, then R again to boost them. Esc cancels. |
 | Build or upgrade | B on powered ground to build, or near a tower to inspect it and spend Scrap on a researched tier. Choose Build nearby for a separate tower. |
 | Build or inspect a fence | E at a captured relay, then choose Build fence or check its remaining HP. |
-| Use a gate, relay or plug | E near the object. Q reels in a carried plug. |
+| Use a gate, relay or plug, catch a Saboteur or overload a circuit | E near the object. Q reels in a carried plug. |
 | Pause or navigate panels | Esc to pause or go back. Arrows to choose. Enter to confirm. |
 
 ## Saving and resuming

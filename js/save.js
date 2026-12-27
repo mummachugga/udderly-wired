@@ -17,7 +17,7 @@ function clockTime(seconds) {
   const total = Math.round(seconds);
   return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
 }
-const unlocked = diff => diff === 0 || victories.has(diff - 1) || victories.has(diff);
+const unlocked = diff => diff === 3 ? owns(profile,'chaos') : diff === 0 || victories.has(diff - 1) || victories.has(diff);
 const lockMessage = diff => 'Beat ' + levels[diff - 1] + ' to unlock ' + levels[diff] + '.';
 function recordVictory(diff, seconds) {
   victories.add(diff);
@@ -57,7 +57,7 @@ try {
 
 function checkpoint(run = field) {
   memorySave = JSON.stringify({
-    version: 7,
+    version: 8,
     profile,
     field: run
   });
@@ -84,6 +84,9 @@ function validProfile(p) {
   if (!integer(p?.parts, 0, 1e9) || !validResearch(p.learned) ||
       !['field','relay','defeats','throws'].every(k => integer(p.counts?.[k], 0, 1e9)) ||
       typeof p.eligible !== 'boolean') return false;
+  if (!Array.isArray(p.introductions) || p.introductions.some(k => !Object.hasOwn(flockGuide,k)) ||
+      !['guide','motherboard','bossUnread'].every(k => typeof p[k] === 'boolean') ||
+      (owns(p,'chaos') && !p.eligible) || (p.bossUnread && !p.motherboard)) return false;
   return ['pending','heard','lore','unread'].every(k => Array.isArray(p[k]) &&
     new Set(p[k]).size === p[k].length && p[k].every(id => Object.hasOwn(stories, id))) &&
     p.unread.every(id => p.lore.includes(id)) && p.lore.every(id => stories[id][1]);
@@ -112,8 +115,36 @@ function validFences(f) {
   }
   return true;
 }
+function validAssault(f, lane) {
+  const marks = new Set();
+  if (!Array.isArray(f.hordes) || f.hordes.length !== hordeLimit(f) ||
+      !integer(f.lastHorde,-1,f.held.length-1) || !integer(f.penalty,0,1e9)) return false;
+  for (const h of f.hordes) {
+    if (!h || !lane(h.lane) || !integer(h.depth,f.held[h.lane]+1,5) ||
+        !number(h.remaining) || h.remaining <= 0 || h.remaining > hordeInterval[f.diff]) return false;
+    const key = h.lane * 5 + h.depth;
+    if (marks.has(key)) return false;
+    marks.add(key);
+  }
+  const ev = f.event;
+  if (ev && (f.diff !== 3 || !Object.hasOwn(countermeasures,ev.key) || !number(ev.remaining) ||
+      !Array.isArray(ev.lanes) || !ev.lanes.every(lane) || typeof ev.active !== 'boolean')) return false;
+  return Array.isArray(f.outages) && f.outages.every(o => o && lane(o.lane) &&
+    integer(o.depth,1,f.held[o.lane]) && number(o.remaining) && o.remaining > 0 && o.remaining <= 25);
+}
+function validSpecial(f,e,lane) {
+  if (e.cutting !== undefined && (e.kind !== 'saboteur' || !integer(e.cutting,1,f.held[e.lane]))) return false;
+  if (e.rush && (!point(e.rush) || !number(e.rush.wind) || !Array.isArray(e.rush.struck))) return false;
+  if (e.kind !== 'motherboard') return true;
+  return f.diff === 3 && f.bossLane >= 0 && done(f) === 5 && integer(e.stage,0,2) &&
+    allNum(e,['age','boost','halt','exposed','sweep','cycle','special']) &&
+    Array.isArray(e.circuits) && e.circuits.every(lane) && Array.isArray(e.waves) &&
+    e.waves.every(w => allNum(w,['x','distance']) && (w.kind === 'emp' || w.kind === 'pound' && number(w.gap)) && Array.isArray(w.hit)) &&
+    (!e.strike || (Object.hasOwn(specialNames,e.strike.kind) && number(e.strike.remaining) &&
+      (e.strike.kind !== 'pound' || number(e.strike.gap)) && Array.isArray(e.strike.targets) && e.strike.targets.every(point)));
+}
 function validField(f) {
-  if (!f || !integer(f.diff, 0, 2) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
+  if (!f || !integer(f.diff, 0, 3) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
   if (!validResearch(f.learned) || !validGear(f) || !validFences(f)) return false;
   if (!integer(f.hits, 0, stat(f,'cardio')) || !number(f.grace) || f.grace < 0 || f.grace > 3 ||
       typeof f.respawnAtBarn !== 'boolean' || (f.hits === 0) !== (f.stun > 0) ||
@@ -125,19 +156,18 @@ function validField(f) {
   if (!point(f.player) || !allNum(f.player, ['ax', 'ay', 'cd']) || !allNum(f, ['farm', 'wall', 'scrap', 'stun', 'nextWave', 'time', 'income']) || f.farm < 0 || f.farm > 100 || f.wall < 0 || f.wall > 40 || f.scrap < 0 || f.stun < 0 || f.stun > 5 || !integer(f.heads, 1, 2) || !integer(f.wave, 1, 1e9) || !integer(f.serial, 0, 1e12) || !integer(f.bossLane, -1, f.diff + 1) || !['', 'defeat', 'victory'].includes(f.finished)) return false;
   const ids = new Set();
   if (f.time < 0 || !integer(f.seed, 0, 0xffffffff)) return false;
-  if (f.bossLane >= 0 || f.held.every(d => d === 5)) {
-    if (f.horde !== null) return false;
-  } else if (!f.horde || !lane(f.horde.lane) || f.held[f.horde.lane] === 5 ||
-      !number(f.horde.remaining) || f.horde.remaining <= 0 || f.horde.remaining > hordeInterval[f.diff]) return false;
+  if (!validAssault(f,lane)) return false;
+  if (f.diff === 3 && f.bossLane >= 0 && !f.finished && !mainframe(f)) return false;
   return Array.isArray(f.headCD) && f.headCD.length === 2 && f.headCD.every(number) && list('towers', t => {
     if (!point(t) || t.x < 0 || t.x > worldWidth || t.y < 0 || t.y > fieldHeight(f) ||
         !lane(t.lane) || typeof t.id !== 'string' || !t.id || ids.has(t.id)) return false;
     ids.add(t.id);
     return (t.boost === undefined || number(t.boost) && t.boost >= 0 && t.boost <= 7) && integer(t.model, 0, 2) && integer(t.tier, 1, 3) && f.learned.includes(researchPages[t.model + 1][t.tier - 1].key) &&
-      allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= towers[t.model].hp;
-  }) && list('enemies', e => point(e) && (!e.hypnotized || (e.kind !== 'boss' && f.chuck?.remaining > 0)) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
+      allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= tierHP[t.model][t.tier-1] && (t.disabled === undefined || number(t.disabled));
+  }) && list('enemies', e => point(e) && (!e.hypnotized || (!['boss','motherboard'].includes(e.kind) && f.chuck?.remaining > 0)) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && validSpecial(f,e,lane) && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
     (s.count === undefined || integer(s.count, 1, 1e9)) &&
-    (s.relay === undefined || (integer(s.relay, 1, 5) && s.relay === f.held[s.lane] + 1 && s.kind === 'flockling'))) && list('shots', s => point(s) && allNum(s, ['vx', 'vy', 'life'])) && list('bales', b => point(b) && number(b.wait)) && list('effects', e => point(e) && allNum(e, ['life', 'tx', 'ty']) && typeof e.kind === 'string');
+    (s.x === undefined || number(s.x) && s.x >= gateX && s.x <= worldWidth) &&
+    (s.relay === undefined || (integer(s.relay, 1, 5) && s.relay > f.held[s.lane] && s.kind === 'flockling'))) && list('shots', s => point(s) && allNum(s, ['vx', 'vy', 'life'])) && list('bales', b => point(b) && number(b.wait)) && list('effects', e => point(e) && allNum(e, ['life', 'tx', 'ty']) && typeof e.kind === 'string');
 }
 let saveReason = '',
   saved = null;
@@ -156,7 +186,8 @@ function readSave() {
   try {
     const data = JSON.parse(raw);
     const f = data.field;
-    if (integer(data.version, 5, 7)) {
+    if (integer(data.version, 5, 8)) {
+      if (data.version < 8) data.profile = {...newProfile(), ...data.profile};
       if (!validProfile(data.profile)) throw Error();
       profile = data.profile;
       if (f === null) return;
@@ -183,7 +214,16 @@ function readSave() {
       f.grace = 0;
       f.respawnAtBarn = false;
     }
-    if (data.version === 1 || data.version === 2) f.horde = nextHorde(f);
+    if (data.version < 8) {
+      profile.guide = true;
+      f.hordes = f.horde ? [{...f.horde, depth:f.held[f.horde.lane]+1}] : [];
+      f.lastHorde = f.horde?.lane ?? -1;
+      delete f.horde;
+      f.outages = [];
+      f.penalty = 0;
+      for (const t of f.towers) t.hp += tierHP[t.model][t.tier-1] - towers[t.model].hp;
+      fillHordes(f);
+    }
     if (data.version === 1) {
       // Give old checkpoints repeatable roads and keep their progress and equipment.
       f.seed = 4210;

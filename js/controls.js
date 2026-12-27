@@ -19,8 +19,25 @@ function use() {
   } else if (mode === 'arena') arenaUse();else if (mode === 'field' && field.stun <= 0) {
     const o = fieldObject();
     if (!o) return;
+    if (o.type === 'catch') {
+      o.spy.hp = 0;
+      sfx('lock');
+      return say('Saboteur caught · Cable safe.');
+    }
+    if (o.type === 'repair') {
+      field.outages = field.outages.filter(p => p.lane !== o.lane || p.depth !== o.depth);
+      sfx('lock');
+      checkpoint();
+      return say(roadName(o.lane) + ' ' + o.depth + ' back online.');
+    }
+    if (o.type === 'circuit') return overload(field,o.lane);
     if (o.type === 'fence') return fencePanel(o);
-    if (o.type === 'barn') barnPanel();else if (o.type === 'post') enterRelay(o.lane);else if (done(field) >= needed(field) && field.bossLane < 0) showPanel('Cellar lever', 'Disconnect the cellar?', 'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.', [{
+    if (o.type === 'barn') return barnPanel();
+    if (o.type === 'post') return enterRelay(o.lane);
+    if (done(field) < needed(field) || field.bossLane >= 0) return say(promptFor(o));
+    const warning = field.diff === 3 ? 'All five roads are wired. Throw the lever to start the final assault.' :
+      'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.';
+    showPanel('Cellar lever', 'Disconnect the cellar?', warning, [{
       label: 'Throw the lever',
       run: () => {
         closePanel();
@@ -29,7 +46,7 @@ function use() {
     }, {
       label: 'Leave lever',
       run: closePanel
-    }], closePanel);else say(promptFor(o));
+    }], closePanel);
   }
 }
 
@@ -65,6 +82,8 @@ window.addEventListener('keydown', e => {
   if (panel) {
     const p = panel;
     const code = p.type === 'Gramophone' ? ({KeyW: 'ArrowUp', KeyS: 'ArrowDown', Space: 'Enter'}[e.code] || e.code) : e.code;
+    if (p.tab && code === 'ArrowLeft') return loreMenu();
+    if (p.tab && code === 'ArrowRight') return guideMenu();
     if (code === 'Escape') backPanel();else if (code === 'Enter') choose();else if (code === 'ArrowDown' || code === 'ArrowUp') {
       p.pinned = false;
       p.sel = (p.sel + (code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;

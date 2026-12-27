@@ -36,7 +36,10 @@ function recordResult(f) {
     queueStory('defeat' + ++profile.counts.defeats);
     return;
   }
-  if (f.diff !== 2) queueStory(f.diff ? 'medium' : 'easy');
+  if (f.diff === 3) {
+    if (!profile.motherboard) profile.bossUnread = true;
+    profile.motherboard = true;
+  } else if (f.diff !== 2) queueStory(f.diff ? 'medium' : 'easy');
   else if (done(f) === 4) {
     profile.eligible = true;
     queueStory('connection');
@@ -127,5 +130,5 @@ function loreMenu(sel = 0) {
   }));
   if (!rows.length) rows.push({label: 'Back to barn', run: closePanel});
   showPanel('Lore', 'Daisy’s ledger', profile.lore.length ? 'Conversations with Bram' :
-    'Nothing recorded yet. Talk to Bram or explore the farm.', rows, closePanel, {sel, ledger: true});
+    'Nothing recorded yet. Talk to Bram or explore the farm.', rows, closePanel, {sel, ledger: true, tab:profile.guide ? 'bram' : null});
 }

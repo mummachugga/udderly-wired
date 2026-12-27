@@ -61,7 +61,7 @@ function chuckTarget() {
   return {x: clamp(p.x + p.ax * 140, 0, worldWidth), y: clamp(p.y + p.ay * 140, 0, fieldHeight(field))};
 }
 function boostTargets(f) {
-  return f.towers.filter(t => t.hp > 0 && dist(t, f.player) <= stat(f,'circuit'));
+  return f.towers.filter(t => t.hp > 0 && !towerOffline(f,t) && dist(t, f.player) <= stat(f,'circuit'));
 }
 function ability(key) {
   const f = field;
@@ -98,12 +98,14 @@ function advanceChuck(f, dt) {
     c.flight = 0;
     const marked = new Set();
     for (const e of f.enemies) {
-      if (e.hp <= 0 || e.kind === 'boss' || dist(c,e) > stat(f,'loud')) continue;
+      if (e.hp <= 0 || ['boss','motherboard'].includes(e.kind) || dist(c,e) > stat(f,'loud')) continue;
       marked.add(e.id);
       e.hypnotized = true;
       e.phase = 'walk';
       e.target = '';
-      e.wait = 0;
+      if (!e.cutting) e.wait = 0;
+      delete e.rush;
+      delete e.charge;
     }
     f.effects = f.effects.filter(e => e.kind !== 'pulse' || !marked.has(e.source));
     playCluck();
@@ -121,7 +123,7 @@ function advanceChuck(f, dt) {
 // Spend the distance budget on successive segments of this sheep's own road.
 function followChuck(f, e, dt) {
   const goal = f.chuck.x;
-  if (goal <= e.x) return;
+  if (e.cutting || goal <= e.x) return;
   let travel = sheepStats[e.kind][1] * (e.slow ? .52 : 1) * dt;
   for (const [bend] of roads(f)[e.lane]) {
     if (bend <= e.x) continue;

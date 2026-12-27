@@ -36,7 +36,7 @@ function audioStart() {
 function syncMusic() {
   if (cluckSound && (!['barn','field'].includes(mode) || panel || document.hidden || settings.mute)) cluckSound.pause();
   if (!music) return;
-  let next = levels[field?.diff]?.toLowerCase() ?? 'easy';
+  let next = field?.diff === 3 ? 'hard' : levels[field?.diff]?.toLowerCase() ?? 'easy';
   const player = panel?.type === 'Gramophone';
   if (player) next = panel.song;
   else if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';

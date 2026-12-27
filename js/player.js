@@ -122,8 +122,9 @@ function bolts(state, targets, dt, onHit) {
       near = 2;
     for (const t of targets) {
       if (t.hp <= 0 || t.arrive > 0) continue;
-      const u = clamp(((t.x - s.x) * dx + (t.y - s.y) * dy) / (dx * dx + dy * dy), 0, 1);
-      if (u < near && Math.hypot(s.x + dx * u - t.x, s.y + dy * u - t.y) < (t.kind === 'boss' ? 23 : 13)) {
+      const point = targetPoint(s,t);
+      const u = clamp(((point.x - s.x) * dx + (point.y - s.y) * dy) / (dx * dx + dy * dy), 0, 1);
+      if (u < near && Math.hypot(s.x + dx * u - point.x, s.y + dy * u - point.y) < (t.kind === 'boss' ? 23 : 13)) {
         first = t;
         near = u;
       }

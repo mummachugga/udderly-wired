@@ -179,14 +179,15 @@ function touchGuide(guide) {
     }
   }
   if (mode === 'field') {
-    const f = field, o = fieldObject(), h = f.horde;
+    const f = field, o = fieldObject();
     const defenses = f.wall ? 'Wall ' + Math.ceil(f.wall) : 'Fences ' + f.fences.length;
     setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
-    setText('threat', (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's' +
-      (h ? '  ·  Horde ' + roadName(h.lane) + ' ' + (f.held[h.lane] + 1) + ' in ' + Math.ceil(h.remaining) + 's' : f.bossLane >= 0 ? '  ·  Bellwether' : ''));
+    const clocks = f.hordes.map(h => '◆ ' + roadName(h.lane) + ' ' + h.depth + ' ' + Math.ceil(h.remaining) + 's');
+    const wave = (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's';
+    setText('threat', [wave,...clocks].join(' · '));
     primary.disabled = !o || f.stun > 0;
     secondary.disabled = f.stun > 0;
-    setText('use', !o ? 'Use' : o.type === 'barn' ? 'Workshop' : o.type === 'fence' ? 'Fence' :
+    setText('use', !o ? 'Use' : o.type === 'catch' ? 'Catch' : o.type === 'repair' ? 'Reconnect' : o.type === 'circuit' ? 'Overload' : o.type === 'barn' ? 'Workshop' : o.type === 'fence' ? 'Fence' :
       o.type === 'post' ? 'Rewire\n' + relayPrice(f.held[o.lane] + 1) + ' Scrap' : 'Lever');
     setText('secondary', nearbyTower(f) ? 'Inspect' : 'Build');
     const locked = !zapper(f, false);
@@ -213,10 +214,10 @@ function touchGuide(guide) {
     $('fire-pad').classList.remove('locked');
     setText('fire-label', 'Fire');
     const contest = a.leads.some(c => c.phase === 'contest');
-    const state = carrying ? 'Carrying' : contest ? 'Contested' : a.leads.some(c => c.phase === 'advance') ? 'Connecting' : a.leads.length ? 'Reeling in' : 'Ready';
+    const state = a.lockdown ? 'Lockdown ' + a.lockdown.toFixed(1) + 's' : carrying ? 'Carrying' : contest ? 'Contested' : a.leads.some(c => c.phase === 'advance') ? 'Connecting' : a.leads.length ? 'Reeling in' : 'Ready';
     setText('resources', roadName(a.lane) + ' ' + a.depth + '  ·  ' + a.links.length + '/' + (a.nodes.length - 1) + ' wired');
     setText('threat', state + '  ·  Zapper ' + (a.player.cd > 0 ? a.player.cd.toFixed(1) + 's' : 'ready'));
-    if (contest) return guide;
+    if (contest || a.lockdown) return guide;
     return carrying ? 'Carry the plug to a marked socket and tap Release.' : 'Take a plug at a lit socket. Drag Fire to aim and shoot.';
   }
   return guide;

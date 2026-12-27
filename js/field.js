@@ -3,7 +3,7 @@
 const worldWidth = 1950,
   roadY = i => 122 + i * 145,
   postX = d => 205 + d * 305,
-  roadName = i => ['North', 'Orchard', 'Mill', 'South'][i];
+  roadName = i => ['North', 'Orchard', 'Mill', 'South', 'Creek'][i];
 const gateX = 94,
   fieldHeight = f => roadY(f.diff + 1) + 115,
   gateY = f => (roadY(0) + roadY(f.diff + 1)) / 2;
@@ -58,7 +58,7 @@ function laneAt(f, p = f.player) {
   return lane;
 }
 const done = f => f.held.filter(d => d === 5).length,
-  needed = f => f.diff + 1;
+  needed = f => f.diff === 3 ? 5 : f.diff + 1;
 const fenceCost = 35, fenceHP = 40;
 const fenceLimit = f => owns(f, 'fencer') ? 3 : 1;
 const laneFenceCount = (f, lane) => f.fences.filter(b => b.lane === lane).length;
@@ -78,7 +78,8 @@ function fieldObjects(f) {
   f.held.forEach((d, lane) => {
     for (let depth = 1; depth <= d; depth++) {
       const x = postX(depth);
-      items.push({type: 'fence', lane, depth, x, y: routeY(f, lane, x) - 18});
+      const type = outageAt(f,lane,depth) ? 'repair' : circuitAt(f,lane,depth) ? 'circuit' : 'fence';
+      items.push({type, lane, depth, x, y: routeY(f, lane, x) - 18});
     }
     if (d < 5) items.push({
       type: 'post',
@@ -96,16 +97,9 @@ function fieldObjects(f) {
 }
 
 function fieldObject() {
+  const spy = closest(field.player, field.enemies.filter(e => e.kind === 'saboteur' && e.hp > 0), 39);
+  if (spy) return {type:'catch', lane:spy.lane, spy};
   return closest(field.player, fieldObjects(field), 39);
-}
-const hordeInterval = [60, 45, 30];
-function nextHorde(f, afterLane = -1) {
-  if (f.bossLane >= 0) return null;
-  for (let step = 1; step <= f.held.length; step++) {
-    const lane = (afterLane + step) % f.held.length;
-    if (f.held[lane] < 5) return {lane, remaining: hordeInterval[f.diff]};
-  }
-  return null;
 }
 const barnSpawn = f => freshPlayer(145, gateY(f) + 38);
 function newField(diff) {
@@ -135,6 +129,7 @@ function newField(diff) {
     nextWave: 8,
     enemies: [],
     pending: [],
+    hordes: [], lastHorde: -1, outages: [], penalty: 0, event: null,
     shots: [],
     towers: [],
     bales: [],
@@ -143,7 +138,7 @@ function newField(diff) {
     finished: '',
     serial: 0
   };
-  f.horde = nextHorde(f);
+  fillHordes(f);
   return f;
 }
 const sheepStats = {
@@ -151,6 +146,12 @@ const sheepStats = {
   flockling: [8, 69, 2, 2],
   breaker: [56, 39, 9, 0],
   shocker: [40, 48, 5, 5],
+  armored: [44, 35, 7, 4],
+  saboteur: [6, 66, 0, 0],
+  vet: [24, 54, 3, 3],
+  ram: [86, 44, 14, 0],
+  emp: [52, 48, 6, 6],
+  motherboard: [1450, 24, 20, 0],
   boss: [270, 33, 13, 0]
 };
 // The ring reaches past the first turret to catch close-packed defenses.
@@ -213,7 +214,7 @@ function wavePlan(f) {
     kind: 'breaker',
     at: 0
   });
-  if (f.wave >= (f.diff === 2 ? 3 : 6) || f.bossLane >= 0) a.push({
+  if (f.wave >= (f.diff >= 2 ? 3 : 6) || f.bossLane >= 0) a.push({
     lane: (lane + 1) % (f.diff + 2),
     kind: 'runner',
     at: 1
@@ -222,7 +223,7 @@ function wavePlan(f) {
   if (tier > 0) {
     const flank = f.diff === 0 ? lane : (lane + 1) % f.held.length;
     let at = 2;
-    if (assault && f.diff === 2) {
+    if (assault && f.diff >= 2) {
       // A pushed-back flank can have the longer trip, even at runner speed.
       const gap = marchTime(f, lane, 'breaker') - marchTime(f, flank, 'runner');
       at = Math.max(0, gap);
@@ -230,6 +231,7 @@ function wavePlan(f) {
     }
     a.push({lane: flank, kind: 'runner', at, count: tier + (assault ? 2 : 0)});
   }
+  extraWave(f, lane, a);
   return a;
 }
 function marchTime(f, lane, kind) {
@@ -273,7 +275,7 @@ function advanceEffects(f, dt, previousPlayer = f.player) {
       for (const t of f.towers) {
         const d = dist(t, e);
         if (t.hp <= 0 || (inner > 0 && d <= inner) || d > outer) continue;
-        t.hp -= shockDamage;
+        t.hp -= t.model === 2 && t.tier === 3 ? shockDamage / 2 : shockDamage;
         t.shocked = .35;
         if (t.hp <= 0) say('Shocker destroyed a ' + towers[t.model].name + ' on ' + roadName(t.lane) + ' road.');
         hit = true;
@@ -283,13 +285,16 @@ function advanceEffects(f, dt, previousPlayer = f.player) {
     return e.life > 0;
   });
 }
-function wound(f, e, damage) {
+function wound(f, e, damage, daisy = false) {
+  if (e.kind === 'saboteur' && !daisy) return;
+  if (e.kind === 'armored') damage = Math.max(1, damage - 2);
+  if (e.kind === 'motherboard') damage *= e.exposed > 0 ? 1.6 : bossOpen(e) ? 1 : .42;
   if (e.kind === 'boss' && e.open <= 0) damage *= .28;
   e.hp -= damage;
   e.flash = .12;
 }
 function nearFarm(f) {
-  return f.enemies.filter(e => e.hp > 0 && e.x < 256).sort((a, b) => a.x - b.x);
+  return f.enemies.filter(e => e.hp > 0 && e.kind !== 'saboteur' && e.x < 256).sort((a, b) => a.x - b.x);
 }
 // Use the same screen-space pivot for aiming, drawing and launching shots.
 const towerPivot = t => ({x: t.x, y: t.y - 17});
@@ -336,11 +341,14 @@ function fieldTowers(f, dt) {
     if (boosted) t.boost -= boosted;
     if (t.shocked > 0) t.shocked -= dt;
     t.flash = Math.max(0, (t.flash || 0) - dt);
+    if (t.disabled > 0) t.disabled = Math.max(0, t.disabled - dt);
+    if (towerOffline(f,t)) continue;
     const flywheel = t.model === 0 && t.tier === 3;
     const spec = towerSpec(f.learned, t.model, t.tier);
     let target = null;
     for (const e of f.enemies) {
-      if (e.hp > 0 && (!target || e.x < target.x) && dist(t, e) <= spec.range) target = e;
+      if (e.hp <= 0 || e.kind === 'saboteur' || (target && e.x >= target.x)) continue;
+      if (dist(t, targetPoint(t,e)) <= spec.range) target = e;
     }
     if (flywheel) {
       t.spin = clamp((t.spin || 0) + dt * (target ? .4 : -.8), 0, 1);
@@ -353,7 +361,7 @@ function fieldTowers(f, dt) {
       continue;
     }
     const pivot = towerPivot(t);
-    const aim = {x: target.x, y: target.y - (t.model === 1 ? 0 : 5)};
+    const aim = {x: target.x, y: targetPoint(t,target).y - (t.model === 1 ? 0 : 5)};
     t.aim = aimAt(pivot, aim, t.aim, t.cd, dt);
     if (t.cd) continue;
     t.cd = spec.period;
@@ -369,7 +377,7 @@ function fieldTowers(f, dt) {
     } else if (t.model === 1) {
       for (const offset of t.tier === 3 ? [-24, 24] : [0]) {
         const x = clamp(target.x + offset, gateX, worldWidth);
-        const y = offset ? routeY(f, target.lane, x) : target.y;
+        const y = target.kind === 'motherboard' ? aim.y : offset ? routeY(f, target.lane, x) : target.y;
         const from = muzzle(pivot, t.aim, 16, Math.sign(offset) * 9);
         f.bales.push({x, y, from, wait: baleFlight, damage: spec.damage, radius: spec.radius, split: t.tier === 3});
       }
@@ -379,18 +387,19 @@ function fieldTowers(f, dt) {
       while (target && hit.size < (t.tier === 1 ? 3 : 4)) {
         hit.add(target);
         wound(f, target, spec.damage);
-        target.slow = Math.max(target.slow, t.tier === 3 ? 1.7 : 1.1);
+        if (target.kind !== 'motherboard') target.slow = Math.max(target.slow, t.tier === 3 ? 1.7 : 1.1);
         const prev = target;
-        effect(f, 'coil', source.x, source.y, prev.x, prev.y - 5);
-        source = {x: prev.x, y: prev.y - 5};
-        target = f.enemies.find(o => o.hp > 0 && !hit.has(o) && dist(prev, o) < 67);
+        const end = targetPoint(source,prev);
+        effect(f, 'coil', source.x, source.y, end.x, end.y - 5);
+        source = {x: end.x, y: end.y - 5};
+        target = f.enemies.find(o => o.hp > 0 && o.kind !== 'saboteur' && !hit.has(o) && dist(end, targetPoint(end,o)) < 67);
       }
     }
   }
   f.bales = f.bales.filter(b => {
     b.wait -= dt;
     if (b.wait > 0) return true;
-    for (const e of f.enemies) if (dist(b, e) < (b.radius ?? 40)) wound(f, e, b.damage ?? 11);
+    for (const e of f.enemies) if (dist(b, targetPoint(b,e)) < (b.radius ?? 40)) wound(f, e, b.damage ?? 11);
     effect(f, 'impact', b.x, b.y);
     return false;
   });
@@ -406,7 +415,7 @@ function breach(f, e) {
 }
 function strikeFence(f, e, barrier) {
   const x = postX(barrier.depth);
-  const damage = e.kind === 'boss' ? fenceHP : sheepStats[e.kind][2] * (e.kind === 'breaker' ? 2 : 1);
+  const damage = e.kind === 'boss' ? fenceHP : sheepStats[e.kind][2] * (['breaker','ram'].includes(e.kind) ? 2 : 1);
   barrier.hp -= damage;
   effect(f, 'impact', x, routeY(f, barrier.lane, x));
   if (barrier.hp > 0) return sfx('hit');
@@ -419,25 +428,34 @@ function march(f, e, dt) {
   e.slow = Math.max(0, e.slow - dt);
   e.open = Math.max(0, e.open - dt);
   if (e.hp <= 0) return;
+  if (e.kind === 'motherboard') return advanceMotherboard(f,e,dt);
   if (e.hypnotized) return followChuck(f, e, dt);
+  if (e.kind === 'saboteur' && cutCable(f,e,dt)) return;
+  if (e.kind === 'vet' || e.kind === 'emp') {
+    if (supportFlock(f,e,dt)) return;
+  }
+  if (e.kind === 'ram') {
+    e.cool = Math.max(0,(e.cool || 0) - dt);
+    if (!e.cool && ramCharge(f,e,dt)) return;
+  }
   if (e.kind === 'shocker') {
     e.pulseCD = Math.max(0, (e.pulseCD || 0) - dt);
     if (!e.pulseCD && ((f.hits && dist(f.player, e) <= shockTrigger) ||
         f.towers.some(t => t.hp > 0 && dist(t, e) <= shockTrigger))) {
       effect(f, 'pulse', e.x, e.y).source = e.id;
-      e.pulseCD = 2.25;
+      e.pulseCD = e.surge || eventActive(f,'surge') ? 1.1 : 2.25;
       sfx('shock');
     }
   }
-  const heavy = e.kind === 'breaker' || e.kind === 'boss',
-    speed = sheepStats[e.kind][1] * (e.slow ? .52 : 1);
+  const heavy = e.kind === 'breaker' || e.kind === 'ram' || e.kind === 'boss',
+    speed = sheepStats[e.kind][1] * (e.slow ? .52 : 1) * (eventActive(f,'speed') && e.kind !== 'boss' ? 1.3 : 1);
   if (e.phase === 'recover') {
     e.wait -= dt;
     if (e.wait <= 0) e.phase = 'walk';
     return;
   }
   // Approach from the east. A newly built fence cannot catch sheep already past it.
-  const barrier = f.fences.find(b => {
+  const barrier = e.kind !== 'saboteur' && f.fences.find(b => {
     const x = postX(b.depth);
     return b.lane === e.lane && e.x >= x && e.x <= x + 18 &&
       Math.hypot(e.x - x, e.y - routeY(f, b.lane, x)) <= 18;
@@ -454,8 +472,7 @@ function march(f, e, dt) {
     if (e.wait <= 0) {
       if (barrier) strikeFence(f, e, barrier);
       else if (target) {
-        target.hp -= sheepStats[e.kind][2];
-        effect(f, 'impact', target.x, target.y);
+        damageTower(f,target,sheepStats[e.kind][2]);
         sfx('hit');
       } else breach(f, e);
       e.phase = 'recover';
@@ -468,6 +485,7 @@ function march(f, e, dt) {
   e.phase = 'walk';
   // Spend movement in world distance, including steep branches and bends.
   let travel = speed * dt;
+  if (['runner','flockling','vet'].includes(e.kind)) travel = shieldedTravel(f,e,travel);
   const path = roads(f)[e.lane];
   for (let j = path.length - 2; j >= 0 && travel > 0; j--) {
     const [x, y] = path[j];
@@ -527,7 +545,9 @@ function fieldTick(dt) {
     move(f.player, 179, dt, 30, worldWidth - 25, 28, fieldHeight(f) - 20);
     aimAndFire(f, dt);
   }
-  f.income += dt;
+  advanceEvent(f,dt);
+  f.outages = f.outages.filter(o => (o.remaining -= dt) > 0);
+  if (!eventActive(f,'shortage')) f.income += dt;
   if (f.income + 1e-10 >= 1) {
     f.income = Math.max(0, f.income - 1);
     f.scrap++;
@@ -536,25 +556,16 @@ function fieldTick(dt) {
   if (f.nextWave <= 0) {
     if (f.wave === 3) say('Shocker incoming! Its electric rings hit Daisy and nearby turrets.');
     f.pending.push(...wavePlan(f));
+    f.penalty = 0;
     f.wave++;
-    f.nextWave = Math.max(8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
+    f.nextWave = Math.max(f.diff === 3 ? 11 : 8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
   }
-  if (f.horde) {
-    f.horde.remaining -= dt;
-    if (f.horde.remaining <= 1e-8) {
-      const lane = f.horde.lane, relay = f.held[lane] + 1;
-      for (let i = 0; i < 4 + f.diff; i++) {
-        f.pending.push({lane, relay, kind: 'flockling', at: i * .48});
-      }
-      f.horde = nextHorde(f, lane);
-      if (queueStory('horde')) f.saveAfterTick = true;
-      say('Horde released at ' + roadName(lane) + ' relay ' + relay + '!');
-    }
-  }
+  advanceHordes(f, dt);
   f.pending = f.pending.filter(s => {
     s.at -= dt;
     if (s.at > 0) return true;
-    spawn(f, s.lane, s.kind, s.relay ? postX(s.relay) : undefined);
+    const e = spawn(f, s.lane, s.kind, s.relay ? postX(s.relay) : s.x);
+    if (s.surge) e.surge = true;
     if (s.count > 1) {
       s.count--;
       s.at += .55;
@@ -562,20 +573,22 @@ function fieldTick(dt) {
     }
     return false;
   });
-  bolts(f, f.enemies, dt, e => wound(f, e, zapper(f, false).damage));
+  if (profile.guide && warnAboutSheep(f.enemies)) return;
+  bolts(f, f.enemies, dt, e => wound(f, e, zapper(f, false).damage, true));
   defenses(f, dt);
   for (const e of f.enemies) {
     march(f, e, dt);
-    if (!e.hypnotized && e.hp > 0 && dist(e, f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
+    if (e.kind !== 'saboteur' && !e.hypnotized && e.hp > 0 && dist(targetPoint(f.player,e), f.player) < (e.kind === 'boss' ? 28 : 18)) hitDaisy(f);
   }
   advanceEffects(f, dt, previousPlayer);
   if (!f.hits && !f.stun) laneKnockout(f);
   f.towers = f.towers.filter(t => t.hp > 0);
   let bossDead = false;
   f.enemies = f.enemies.filter(e => {
+    if (e.escaped) return false;
     if (e.hp > 0) return true;
     dropScrap(f, e);
-    if (e.kind === 'boss') bossDead = true;
+    if (e.kind === 'boss' || e.kind === 'motherboard') bossDead = true;
     return false;
   });
   advanceDash(f, dt);
@@ -589,7 +602,12 @@ function fieldTick(dt) {
 function startBoss(lane) {
   if (field.bossLane >= 0 || field.held[lane] !== 5 || done(field) < needed(field)) return;
   field.bossLane = lane;
-  field.horde = null;
+  field.hordes = [];
+  if (field.diff === 3) {
+    startMotherboard(field, lane);
+    checkpoint();
+    return;
+  }
   spawn(field, lane, 'boss');
   for (let i = 0; i < field.held.length; i++) if (i !== lane) field.pending.push({
     kind: 'runner',

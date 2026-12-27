@@ -58,11 +58,12 @@ function upgradePanel(tower) {
     'Learn ' + spec.name + ' ' + research.name + ' in Blueprints.' :
     f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
   showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
-    tower.hp + '/' + spec.hp + ' HP · ' + spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
+    tower.hp + '/' + tierHP[model][tier-1] + ' HP' + (tier < 3 ? ' → ' + spec.hp + ' max HP' : '') + ' · ' + spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
       label: tier === 3 ? 'Fully upgraded' : 'Upgrade to Tier ' + tierNames[tier],
       note: cost ? cost + ' Scrap' : '', locked, reason,
       run: () => {
         f.scrap -= cost;
+        tower.hp += spec.hp - tierHP[model][tier - 1];
         tower.tier = target;
         closePanel();
         sfx('buy');

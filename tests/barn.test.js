@@ -12,7 +12,7 @@ function barnGame() {
     document: {...element, getElementById: () => element}, window: element,
     structuredClone, touchUI: false, resetTouch() {}, updateChrome() {}, syncMusic() {}, sfx() {}, playCluck() {}
   });
-  for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field', 'save', 'menus', 'hen', 'controls']) {
+  for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field','assault','motherboard','guide', 'save', 'menus', 'hen', 'controls']) {
     const filename = path.join(__dirname, '..', 'js', name + '.js');
     vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
   }

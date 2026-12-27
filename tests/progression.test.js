@@ -2,37 +2,7 @@
 
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-
-function game() {
-  const storage = new Map();
-  const element = {getContext() {}, querySelector: () => ({}), addEventListener() {}};
-  const ctx = vm.createContext({
-    document: {...element, getElementById: () => element}, window: element,
-    localStorage: {
-      getItem: key => storage.get(key), setItem: (key, value) => storage.set(key,value),
-      removeItem: key => storage.delete(key)
-    },
-    moveStick: {x:0, y:0}, fireStick: {id:null}, touchUI: false, structuredClone,
-    sfx() {}, playCluck() {}, resetTouch() {}, syncMusic() {}, updateChrome() {},
-    music: null, requestAnimationFrame() {}, audioLevels() {}, Audio: class { addEventListener() {} }
-  });
-  const run = source => vm.runInContext(source,ctx);
-  for (const name of ['core','research','story','abilities','player','field','arena','building','save','menus','hen','controls','game']) {
-    const filename = path.join(__dirname,'..','js',name+'.js');
-    vm.runInContext(fs.readFileSync(filename,'utf8'),ctx,{filename});
-  }
-  run(`paintPanel = () => {};
-    Math.random = seeded(123);
-    function start(diff=0) {enterBattlefield(newField(diff),true)}
-    function frames(n) {for(let i=0;i<n;i++) tick(DT)}
-    function gear(...keys) {profile.learned.push(...keys)}
-    function hear() {yard=barnApproach(bram);use();frames(85);use();closePanel()}
-    function reload() {readSave();resumeCheckpoint()}`);
-  return run;
-}
+const game = require('./game-harness');
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-7, a + ' != ' + b);
 
 test('first guarded post is playable with the starter gun, zero equipment and one tower', () => {
@@ -251,7 +221,7 @@ test('Breakers double their fence damage, Bellwethers break fences in one swing 
 
 test('checkpoint validation rejects duplicate, over-limit, unpowered and damaged-beyond-repair fences', () => {
   const r=game();
-  r('start();field.held[0]=2;field.fences=[{lane:0,depth:1,hp:40}]');
+  r('start();field.held[0]=2;fillHordes(field);field.fences=[{lane:0,depth:1,hp:40}]');
   assert.ok(r('validField(field)'));
   r('field.fences.push({lane:0,depth:2,hp:40})');
   assert.equal(r('validField(field)'),false);
@@ -389,7 +359,7 @@ test('simultaneous Shocker and fifth knockout milestones survive return home and
   assert.ok(r("profile.heard.includes('down5') && profile.counts.field===5 && !profile.counts.defeats"));
 });
 
-test('Hard requires three lanes for the boss, all four plus victory for a persistent preview only', () => {
+test('Hard requires three lanes for the boss, all four plus victory for a permanent 30-Part unlock', () => {
   for (const [held,win] of [[[5,5,5,4],true],[[5,5,5,5],false],[[5,5,5,5],true]]) {
     const r=game(), eligible=win && held[3]===5;
     r(`start(2);field.held=[${held}];startBoss(0)`);
@@ -403,9 +373,9 @@ test('Hard requires three lanes for the boss, all four plus victory for a persis
     if (eligible) {
       assert.ok(r("profile.lore.includes('hard') && profile.lore.includes('connection')"));
       r("panel.sel=panel.rows.length-1;choose()");
-      assert.equal(r('panel.rows[panel.sel].note'),'30 Parts');
-      assert.equal(r('profile.parts'),100);
-      assert.equal(r("owns(profile,'chaos')"),false);
+      assert.equal(r('panel.rows[panel.sel].note'),'Owned');
+      assert.equal(r('profile.parts'),70);
+      assert.ok(r("readSave();owns(profile,'chaos') && unlocked(3)"));
     }
   }
 });
@@ -472,7 +442,7 @@ test('story events queue once across purchases, Horde releases, repeated throws 
   const r=game();
   r(`profile.parts=100;for(const item of equipment) buy(item);
      for(let i=0;i<10;i++){
-       start();field.horde.remaining=DT;tick(DT);
+       start();field.hordes[0].remaining=DT;tick(DT);
        ability('chuck');ability('chuck');finish('defeat');enterHomeBase()
      }`);
   assert.deepEqual(Array.from(r('profile.pending')).sort(),['debt','defeat5','horde','intro','purchase','throw1','throw10']);

@@ -91,7 +91,7 @@ const equipment = [
     remark: '“Good fences make excellent delays.”',
     lines: []}
 ];
-const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, detail: 'Secret difficulty · Coming soon.', remark: "“You were never supposed to find this.”"};
+const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, ranks: [], detail: 'Unlock five roads. Capture all 25 relays to reach the cellar.', remark: "“You were never supposed to find this.”"};
 const stats = new Map();
 for (const item of equipment) {
   item.ranks = item.lines.flatMap(([id, name, costs, values, format]) => {
@@ -125,20 +125,23 @@ const researchPages = [
     ];
   })
 ];
-const researchByKey = new Map([...researchPages.flat(), ...equipment.flatMap(item => item.ranks)].map(item => [item.key, item]));
+const researchByKey = new Map([chaos, ...researchPages.flat(), ...equipment.flatMap(item => item.ranks)].map(item => [item.key, item]));
 function newProfile() {
   return {parts: 0, learned: ['blueprint0'], counts: {field: 0, relay: 0, defeats: 0, throws: 0},
-    pending: ['intro'], heard: [], lore: [], unread: [], eligible: false};
+    pending: ['intro'], heard: [], lore: [], unread: [], eligible: false, guide: false, introductions: [], motherboard: false, bossUnread: false};
 }
 let profile = newProfile();
+const tierHP = [[towers[0].hp,44,64], [towers[1].hp,50,72], [towers[2].hp,40,60]];
+const tierDefense = ['−3 physical damage', 'Half EMP downtime', 'Half Shocker damage'];
 function towerSpec(learned, model, tier) {
   const base = towers[model];
   return {
     ...base,
+    hp: tierHP[model][tier - 1],
     range: base.range + (learned.includes('range' + model) ? 5 : 0),
     damage: [3, tier === 3 ? 8 : 11, 4][model] + Number(learned.includes('damage' + model)),
     radius: tier === 2 ? 55 : 40,
-    attack: towerPlans[model].attacks[tier - 1]
+    attack: towerPlans[model].attacks[tier - 1] + (tier === 3 ? ' ' + tierDefense[model] + '.' : '')
   };
 }
 function zapper(f, relay) {

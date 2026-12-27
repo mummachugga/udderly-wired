@@ -63,7 +63,9 @@ function createArena(lane, depth) {
     grace: field.grace,
     time: 0,
     pursuer: null,
-    respawn: 0
+    respawn: 0,
+    second: field.diff === 3 && depth >= 3 ? {respawn: 2.5} : null,
+    pulses: [], nextArc: 3.5, arcIndex: 0, lockdown: 0
   };
   const p = a.player,
     n = nodes[1],
@@ -73,7 +75,7 @@ function createArena(lane, depth) {
   newPursuer(a);
   return a;
 }
-function newPursuer(a) {
+function newPursuer(a, slot = a) {
   const corners = [{
     x: 35,
     y: 35
@@ -87,9 +89,9 @@ function newPursuer(a) {
     x: box.w - 35,
     y: box.h - 35
   }];
-  const far = corners.sort((u, v) => dist(v, a.player) - dist(u, a.player))[0];
+  const far = corners.sort((u, v) => dist(v, a.player) - dist(u, a.player))[slot !== a && a.pursuer ? 1 : 0];
   const hp = a.depth >= 3 ? 12 : 8;
-  a.pursuer = {
+  slot.pursuer = {
     ...far,
     kind: 'pursuer',
     hp,
@@ -118,14 +120,15 @@ function enterRelay(lane) {
   arena = createArena(lane, depth);
   aimInput = 'keys';
   switchMode('arena');
+  if (profile.guide) warnAboutSheep([arena.pursuer]);
 }
 const guardSpeed = a => 175 + 20 * a.depth;
 const lungeTime = .26;
-function summonRing(a, i) {
+function summonRing(a, i, reinforcement = false) {
   const n = a.nodes[i];
-  if (!n.guarded || n.triggered) return;
+  if (!n.guarded || (!reinforcement && n.triggered)) return;
   n.triggered = true;
-  for (let j = 0; j < a.depth; j++) {
+  for (let j = 0; j < (reinforcement ? 1 : a.depth); j++) {
     const start = Math.atan2(a.player.y - n.y, a.player.x - n.x) + Math.PI;
     const angle = start + j * 2 * Math.PI / a.depth;
     const radius = Math.max(38, dist(a.player, n) + 23),
@@ -134,6 +137,7 @@ function summonRing(a, i) {
     a.guards.push({
       x,
       y,
+      angle, radius,
       homeX: x,
       homeY: y,
       node: i,
@@ -166,6 +170,7 @@ function arenaUse() {
   });
   summonRing(a, i);
   a.reel = -1;
+  if (profile.guide) warnAboutSheep(a.guards);
   sfx('lock');
 }
 function cancelCable() {
@@ -189,7 +194,7 @@ function resolveRelay(success) {
     lane,
     depth
   } = arena;
-  const stoppedHorde = success && field.horde?.lane === lane;
+  const stoppedHorde = success && field.hordes.some(h => h.lane === lane && h.depth === depth);
   field.dashTime = 0;
   field.hits = success ? arena.hits : 0;
   field.grace = success ? arena.grace : 0;
@@ -197,12 +202,14 @@ function resolveRelay(success) {
     queueStory('wire');
     field.held[lane] = depth;
     field.pending = field.pending.filter(s => s.lane !== lane || s.relay !== depth);
-    if (stoppedHorde) field.horde = nextHorde(field, lane);
+    fillHordes(field);
+    if (field.diff === 3 && depth === 5 && done(field) === 4 && !field.counterattack) planEvent(field,true);
     field.scrap -= relayPrice(depth);
     field.parts += relayReward(depth);
     sfx('lock');
   } else {
     field.stun = 5;
+    if (field.diff === 3) field.penalty++;
     sfx('reject');
   }
   field.player.x = postX(depth);
@@ -216,6 +223,45 @@ function resolveRelay(success) {
   say(success ? roadName(lane) + ' relay online. ' + (stoppedHorde ? 'Horde prevented. ' : '') + relayPrice(depth) + ' Scrap spent · +' + relayReward(depth) + ' Parts.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
 }
 
+function advancePursuer(a, slot, dt) {
+  if (slot.pursuer?.hp <= 0) {
+    slot.pursuer = null;
+    slot.respawn = 6 - .5 * a.depth;
+  }
+  const e = slot.pursuer;
+  if (!e) {
+    if ((slot.respawn -= dt) <= 0) newPursuer(a, slot);
+  } else if (e.arrive > 0) e.arrive -= dt;
+  else stepTo(e, a.player.x, a.player.y, 57 + a.depth * 11, dt);
+}
+function relayHazards(a, dt) {
+  if (field.diff >= 2 && a.depth >= 3 && a.links.length) {
+    // Only one finite cable can be live. Its ends can always be walked around.
+    if (a.arc) {
+      a.arc.time -= dt;
+      if (a.arc.time <= 0) a.arc = null;
+      else if (a.arc.time <= .75) {
+        const u = a.nodes[a.arc.from], v = a.nodes[a.arc.to], p = a.player;
+        const dx = v.x-u.x, dy = v.y-u.y;
+        const t = clamp(((p.x-u.x)*dx + (p.y-u.y)*dy)/(dx*dx + dy*dy),0,1);
+        if (Math.hypot(p.x-u.x-t*dx,p.y-u.y-t*dy) < 10) hitDaisy(a,'relay');
+      }
+    } else if ((a.nextArc -= dt) <= 0) {
+      const [from,to] = a.links[a.arcIndex++ % a.links.length];
+      a.arc = {from,to,time:2};
+      a.nextArc = 2.5;
+    }
+  }
+  a.pulses = a.pulses.filter(p => {
+    p.age += dt;
+    if (p.age < 0) return true;
+    if (!p.hit && Math.abs(dist(p,a.player)-p.age*135) <= 9) {
+      hitDaisy(a,'relay');
+      p.hit = true;
+    }
+    return p.age < .8;
+  });
+}
 function arenaTick(dt) {
   const a = arena,
     p = a.player;
@@ -231,7 +277,7 @@ function arenaTick(dt) {
     }
   }
   aimAndFire(a, dt);
-  const enemies = [...a.guards, ...(a.pursuer ? [a.pursuer] : [])];
+  const enemies = [...a.guards, a.pursuer, a.second?.pursuer].filter(Boolean);
   bolts(a, enemies, dt, e => {
     e.hp -= zapper(field, true).damage;
     if (e.hp <= 0 && e.kind === 'guard') {
@@ -240,14 +286,9 @@ function arenaTick(dt) {
     }
   });
   a.guards = a.guards.filter(e => e.hp > 0);
-  if (a.pursuer?.hp <= 0) {
-    a.pursuer = null;
-    a.respawn = 6 - .5 * a.depth;
-  }
-  if (a.pursuer) {
-    const e = a.pursuer;
-    if (e.arrive > 0) e.arrive -= dt;else stepTo(e, p.x, p.y, 57 + a.depth * 11, dt);
-  } else if ((a.respawn -= dt) <= 0) newPursuer(a);
+  advancePursuer(a,a,dt);
+  if (a.second) advancePursuer(a,a.second,dt);
+  relayHazards(a,dt);
   for (const e of a.guards) {
     if (e.arrive > 0) {
       e.arrive -= dt;
@@ -263,6 +304,12 @@ function arenaTick(dt) {
       e.x = clamp(e.x + e.dx * step, 12, box.w - 12);
       e.y = clamp(e.y + e.dy * step, 15, box.h - 12);
     } else {
+      if (field.diff >= 1 && a.depth >= 2) {
+        e.angle += dt * .7;
+        const home = a.nodes[e.node];
+        e.homeX = home.x + e.radius * Math.cos(e.angle);
+        e.homeY = home.y + e.radius * Math.sin(e.angle);
+      }
       stepTo(e, e.homeX, e.homeY, 60 + 6 * a.depth, dt);
       const d = dist(e, p);
       if (e.cool <= 0 && d < 66 + 5 * a.depth) {
@@ -273,13 +320,10 @@ function arenaTick(dt) {
       }
     }
   }
-  if (!a.grace && [...a.guards, a.pursuer].some(e => e && e.arrive <= 0 && dist(e, p) < 18)) {
+  if (!a.grace && [...a.guards, a.pursuer, a.second?.pursuer].some(e => e && e.arrive <= 0 && dist(e, p) < 18)) {
     hitDaisy(a, 'relay');
-    if (!a.hits) {
-      resolveRelay(false);
-      return;
-    }
   }
+  if (!a.hits) return resolveRelay(false);
   advanceDash(field, dt);
   a.leads = a.leads.filter(c => {
     if (c.phase === 'retract') {
@@ -295,6 +339,13 @@ function arenaTick(dt) {
         c.phase = 'contest';
       }
     } else {
+      if (guards && field.diff >= 2 && a.depth >= 4 && !n.reinforced) {
+        n.contested = (n.contested || 0) + dt;
+        if (n.contested >= 3) {
+          n.reinforced = true;
+          summonRing(a, c.to, true);
+        }
+      }
       c.t += dt * (guards ? -(.056 + guards * .008) : .50);
       if (c.t <= 0) {
         c.t = .09;
@@ -305,11 +356,21 @@ function arenaTick(dt) {
     }
     if (c.t >= 1) {
       n.powered = true;
+      if (field.diff >= 1 && a.depth >= 4 && n.guarded) {
+        a.pulses.push({x:n.x,y:n.y,age:-1});
+      }
       a.links.push([c.from, c.to]);
       sfx('lock');
       return false;
     }
     return true;
   });
-  if (a.nodes.every(n => n.powered)) resolveRelay(true);
+  if (!a.nodes.every(n => n.powered)) return;
+  if (field.diff === 3 && a.depth === 5) {
+    if (!a.lockdown) a.lockdown = 10;
+    else a.lockdown -= dt;
+    if (a.lockdown > 1e-8) return;
+  }
+  // A final guarded socket still gets its discharge before the post powers up.
+  if (!a.pulses.length) resolveRelay(true);
 }
