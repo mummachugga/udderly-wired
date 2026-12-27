@@ -31,6 +31,8 @@ let yard = {
 
 let yardFacing = 1, yardWalkDistance = 0;
 
+const creditsPath = {name: 'Credits', x: W, y: 250};
+const onYardRoad = y => y >= 205 && y <= 282;
 const gates = [{
   x: 274,
   y: 184,

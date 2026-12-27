@@ -188,16 +188,28 @@ function gateDraw(i) {
   label(o.name, x + 12, y - 66, 15, '#fff0ce', 'center', 'Georgia');
   rect(x - 4, y - 38, 8, 4, '#e6bf60');
 }
-function drawExitSign() {
-  rect(43, 271, 6, 18, '#624b33');
-  rect(44, 272, 2, 16, '#ad8457');
-  poly('#51402e', [[15,263],[27,251],[73,251],[73,275],[27,275]]);
-  poly('#81603f', [[19,263],[28,254],[70,254],[70,272],[28,272]]);
-  rect(29, 254, 41, 2, '#c99c62');
-  rect(29, 270, 41, 2, '#695037');
+function drawRoadSigns() {
+  for (const east of [false, true]) {
+    g.save();
+    if (east) {
+      g.translate(W, 0);
+      g.scale(-1, 1);
+    }
+    const end = east ? 97 : 73, post = (end + 13) / 2;
+    rect(post, 271, 6, 18, '#624b33');
+    rect(post + 1, 272, 2, 16, '#ad8457');
+    poly('#51402e', [[15,263],[27,251],[end,251],[end,275],[27,275]]);
+    poly('#81603f', [[19,263],[28,254],[end-3,254],[end-3,272],[28,272]]);
+    rect(29, 254, end - 32, 2, '#c99c62');
+    rect(29, 270, end - 32, 2, '#695037');
+    g.restore();
+  }
   // A fixed pixel alphabet keeps the lettering sharp at the sign's small size.
   sprite(['### # # ### ###', '#   # #  #   # ', '##   #   #   # ',
           '#   # #  #   # ', '### # # ###  # '], {'#':'#fff0c6'}, 48, 268, 2);
+  sprite(['### ##  ### ##  ### ### ###', '#   # # #   # #  #   #  #  ',
+          '#   ##  ##  # #  #   #  ###', '#   # # #   # #  #   #    #',
+          '### # # ### ##  ###  #  ###'], {'#':'#fff0c6'}, W - 60, 268, 2);
 }
 function drawYard() {
   if (!yardCache) yardCache = cacheDrawing(W, H, yardGround);
@@ -210,7 +222,7 @@ function drawYard() {
   }
   const gate = closest(yard, gates, 47);
   if (gate && !touchUI) plaque('E · ' + gate.name, yard.x, yard.y + 24);
-  drawExitSign();
+  drawRoadSigns();
   if (fade) rect(0, 0, W, H, 'rgba(18,25,22,' + Math.min(1, fade / .65) + ')');
 }
 function drawGramophone({x, y, name}) {
@@ -417,6 +429,22 @@ const bramFace = [
 ];
 const wool = {k:'#140f20', b:'#262439', s:'#403b54', h:'#666179', t:'#614653', d:'#402c3c',
   m:'#ab7066', l:'#da9682', w:'#fff5ce', y:'#ffc458', r:'#a33128', o:'#ec6b33'};
+
+function drawCreditCast() {
+  const cast = $('credits-cast');
+  if (cast.childElementCount) return;
+  const portraits = cacheDrawing(540, 104, () => {
+    cow({x: 96, y: 89}, 1, 3);
+    g.save();
+    g.translate(270, 93);
+    g.scale(2, 2);
+    drawHen({...hen, x: 0, y: 0, facing: 1, target: null, pecks: 0, bubble: 0});
+    g.restore();
+    sprite(bramFace, wool, 450, 95, 3, true);
+  });
+  portraits.setAttribute('aria-hidden', 'true');
+  cast.append(portraits);
+}
 function lantern(x,y) {
   const light = g.createRadialGradient(x,y,2,x,y,42);
   light.addColorStop(0,'#ffbc4177');

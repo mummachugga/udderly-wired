@@ -193,6 +193,33 @@ test('the Motherboard crosses lanes, takes hits on its whole body and cannot be 
   assert.ok(r('m.circuits.length===5 && !m.strike && m.stage===2 && m.x===x && m.exposed>0 && !fieldObjects(field).some(o=>o.type==="circuit")'));
 });
 
+test('a Motherboard victory saves once before credits, then opens the full report', () => {
+  const r = chaosGame();
+  r('field.parts=17; assault().hp=0; frames(1)');
+  assert.ok(r("mode==='credits' && !panel && !saved && profile.motherboard && victories.has(3)"));
+  assert.equal(r('JSON.parse(localStorage.getItem(SAVE)).profile.parts'), 17);
+  r('const wonAt=field.time; frames(1200); leaveCredits()');
+  assert.ok(r("mode==='result' && field.time===wonAt && panel.title==='The last recording'"));
+  assert.match(r('panel.body'), /17 banked/);
+  r('backPanel()');
+  assert.ok(r("mode==='yard' && profile.parts===17 && profile.motherboard && !saved"));
+});
+
+test('the east road replays credits without altering a checkpoint or the west exit', () => {
+  const r = game();
+  r("start(); field.parts=9; returnYard(); const checkpointData=localStorage.getItem(SAVE)");
+  r("keys.add('KeyD'); frames(240)");
+  assert.ok(r("mode==='yard' && yard.x===W-63 && !fade"));
+  r('yard.y=250; frames(90)');
+  assert.ok(r("mode==='credits' && !keys.size"));
+  r('leaveCredits(); yardGoal=creditsPath; frames(240)');
+  assert.equal(r('mode'), 'credits');
+  r('leaveCredits()');
+  assert.ok(r("mode==='yard' && !field && saved.parts===9 && localStorage.getItem(SAVE)===checkpointData"));
+  r("yard.y=250; keys.add('ArrowLeft'); frames(240)");
+  assert.equal(r('mode'), 'title');
+});
+
 test('boss page stays completely hidden on sight, defeat and a tied last tick', () => {
   for (const result of ['defeat','tie','win']) {
     const r=chaosGame();
@@ -200,7 +227,9 @@ test('boss page stays completely hidden on sight, defeat and a tied last tick', 
     assert.ok(r('!profile.motherboard && !panel'));
     if (result!=='defeat') r('mainframe(field).hp=0');
     if (result!=='win') r('field.farm=0');
-    r('frames(1);enterHomeBase();guideMenu()');
+    r('frames(1)');
+    assert.equal(r('mode'), result === 'win' ? 'credits' : 'result');
+    r('enterHomeBase();guideMenu()');
     assert.equal(r('profile.bossUnread'),result==='win');
     assert.equal(r('panel.rows.some(o=>o.label==="The Motherboard")'),result==='win');
     if (result==='win') {

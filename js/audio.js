@@ -8,7 +8,8 @@ const musicTracks = {
   easy: {title: 'Easy', src: './music/easy.mp3'},
   medium: {title: 'Medium', src: './music/mid.mp3'},
   hard: {title: 'Hard', src: './music/hard.mp3'},
-  victory: {title: 'Level Complete', src: './music/level_complete.mp3'}
+  victory: {title: 'Level Complete', src: './music/level_complete.mp3'},
+  credits: {title: 'Credits', src: './music/credits.mp3'}
 };
 let audioCtx,
   fxGain,
@@ -39,6 +40,7 @@ function syncMusic() {
   let next = field?.diff === 3 ? 'hard' : levels[field?.diff]?.toLowerCase() ?? 'easy';
   const player = panel?.type === 'Gramophone';
   if (player) next = panel.song;
+  else if (mode === 'credits') next = 'credits';
   else if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';
   else if (mode === 'result') next = field.finished === 'victory' ? 'victory' : '';
   else if (['opening', 'yard', 'title'].includes(mode)) {

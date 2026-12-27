@@ -369,6 +369,7 @@ function pauseGame() {
   }], closePanel);
 }
 function resultMenu() {
+  switchMode('result');
   const won = field.finished === 'victory';
   const next = field.diff < 2 && levels[field.diff + 1];
   const report = won ? (field.diff === 3 ?
@@ -404,7 +405,14 @@ function finish(result) {
   if (result === 'victory') recordVictory(field.diff, field.time);
   checkpoint();
   saved = null;
-  switchMode('result');
+  if (result === 'victory' && field.diff === 3) return startCredits();
   resultMenu();
+}
+function startCredits() {
+  switchMode('credits');
   syncMusic();
+}
+function leaveCredits() {
+  if (field?.finished) resultMenu();
+  else returnYard();
 }

@@ -63,6 +63,7 @@ $('opening-entry').addEventListener('click', e => {
 });
 
 $('back').onclick = backPanel;
+$('credits-back').onclick = leaveCredits;
 
 const gameKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyR', 'KeyB', 'KeyE', 'KeyQ', 'Escape', 'Enter']);
 window.addEventListener('keydown', e => {
@@ -75,6 +76,13 @@ window.addEventListener('keydown', e => {
   }
   if (!gameKeys.has(e.code) || e.altKey || e.metaKey || e.ctrlKey) return;
   if (e.target.closest?.('.tools') && ['Enter', 'Space'].includes(e.code)) return;
+  if (mode === 'credits') {
+    if (['Enter', 'Escape', 'Space'].includes(e.code)) {
+      e.preventDefault();
+      if (!e.repeat && !blocked.has(e.code)) leaveCredits();
+    }
+    return;
+  }
   e.preventDefault();
   if (e.repeat || blocked.has(e.code)) return;
   keys.add(e.code);
@@ -191,13 +199,17 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (mode === 'yard') {
+    if (onYardRoad(pointer.y)) {
+      if (pointer.x >= W - 100) return yardGoal = creditsPath;
+      if (pointer.x <= 80) return yardGoal = {x: 0, y: 250};
+    }
     const gate = gates.find(o => Math.abs(pointer.x - o.x) < 66 && pointer.y >= o.y - 94 && pointer.y <= o.y + 15);
     yardGoal = gate ? {
       x: gate.x,
       y: gate.y + 15,
       gate: true
     } : {
-      x: clamp(pointer.x, 0, W - 46),
+      x: clamp(pointer.x, 63, W - 63),
       y: clamp(pointer.y, 162, H - 29)
     };
     return;
@@ -226,6 +238,7 @@ function focusLost() {
   openingLastFrame = null;
   if (needsFocus) return;
   needsFocus = true;
+  $('credits-roll').style.animationPlayState = 'paused';
   clearInputs();
   blocked.clear();
   yardGoal = null;
@@ -238,6 +251,7 @@ function focusLost() {
 function focusBack() {
   if (document.hidden) return;
   needsFocus = false;
+  $('credits-roll').style.animationPlayState = 'running';
   clearInputs();
   blocked.clear();
   if (audioCtx) audioStart();

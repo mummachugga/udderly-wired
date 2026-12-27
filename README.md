@@ -8,6 +8,8 @@ Open the published game in a phone browser, or open [index.html](index.html) on 
 
 Walk to **New Game** with WASD and press **E**, or click the gate sign to enter the home barn. Walk up to the **Battle Field** chalkboard in the upper right and press **E**, or click the board. A spotlight marks what Daisy can use. Easy is open from the start. Beat the Bellwether on Easy to unlock Medium, then beat it on Medium to unlock Hard. Cleared difficulties stay open for replay, even after starting another run. The barn doorway and **Esc** both return to the yard.
 
+Follow the road right in the **Staging Yard** or click the **Credits** sign to watch the roll. On phones, tap **Credits** and scroll at your own pace. Defeating the Motherboard starts the credits automatically after banking your Parts. Choose **Field report** to see the ending and run results, or **Staging yard** if you came from the yard. **Enter** and **Esc** also continue.
+
 ## Defending the farm
 
 Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.

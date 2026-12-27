@@ -42,6 +42,23 @@ function setText(id, s) {
 }
 function updateChrome() {
   if (mode === 'opening') return;
+  if (mode === 'credits') {
+    if (touchUI) touchScene();
+    setText('guide', touchUI ? 'Scroll to read the credits.' :
+      'Press Enter or Esc to ' + (field?.finished ? 'view the field report.' : 'return to the yard.'));
+    if (chromeMode === 'credits') return;
+    chromeMode = 'credits';
+    $('credits').hidden = false;
+    $('credits-scroll').scrollTop = 0;
+    $('controls').replaceChildren();
+    drawCreditCast();
+    setText('location', 'Credits');
+    setText('status', 'Rigg-Li Hatchery');
+    setText('credits-back', field?.finished ? 'Field report' : 'Staging yard');
+    setText('guideTitle', 'Controls');
+    return;
+  }
+  if (chromeMode === 'credits') $('credits').hidden = true;
   const name = {
     yard: 'Staging yard',
     barn: 'Home barn',

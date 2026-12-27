@@ -9,7 +9,8 @@ function tick(dt) {
       fade += dt;
       if (fade >= .65) {
         fade = 0;
-        switchMode('title');
+        if (yard.x > W / 2) startCredits();
+        else switchMode('title');
       }
       return;
     }
@@ -25,7 +26,7 @@ function tick(dt) {
         }
       }
     } else if (mode === 'barn') move(yard, 172, dt, 156, W - 156, barnDoor.y, 386, true);
-    else move(yard, 172, dt, 0, W - 46, 162, H - 29, true);
+    else move(yard, 172, dt, 0, W, 162, H - 29, true);
     const stride = Math.hypot(yard.x - previousX, yard.y - previousY);
     yardWalkDistance = stride ? yardWalkDistance + stride : 0;
     if (yard.x !== previousX) yardFacing = Math.sign(yard.x - previousX);
@@ -34,8 +35,8 @@ function tick(dt) {
       tickBram(dt);
       return;
     }
-    if (yard.x < 63 && (yard.y < 205 || yard.y > 282)) yard.x = 63;
-    if (yard.x < 15) fade = .001;
+    if (!onYardRoad(yard.y)) yard.x = clamp(yard.x, 63, W - 63);
+    if (yard.x < 15 || yard.x > W - 15) fade = .001;
     for (let i = 0; i < 3; i++) {
       const dest = dist(yard, gates[i]) < 47 ? 1 : 0;
       gateOpen[i] += clamp(dest - gateOpen[i], -dt * 4, dt * 4);
@@ -44,6 +45,7 @@ function tick(dt) {
 }
 
 function draw() {
+  if (mode === 'credits') return;
   g.imageSmoothingEnabled = false;
   if (mode === 'yard' || mode === 'title') {
     drawYard();

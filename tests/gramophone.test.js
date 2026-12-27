@@ -74,6 +74,29 @@ test('idle remarks leave jazz alone and walking away from Bram restores it', () 
   assert.equal(music.currentTime, 8);
 });
 
+test('credits music respects mute and hands off to the yard or victory report', () => {
+  const {game, music} = barnAudio();
+  game.mode = 'credits';
+  game.syncMusic();
+  assert.equal(music.src, './music/credits.mp3');
+  assert.ok(music.loop && !music.paused);
+  game.settings.mute = true;
+  game.audioLevels();
+  assert.ok(music.paused);
+  game.settings.mute = false;
+  game.mode = 'yard';
+  game.audioLevels();
+  assert.equal(music.src, './music/main_theme_without_intro.mp3');
+  game.field = {diff: 3, finished: 'victory'};
+  game.mode = 'credits';
+  game.syncMusic();
+  assert.equal(music.src, './music/credits.mp3');
+  game.mode = 'result';
+  game.syncMusic();
+  assert.equal(music.src, './music/level_complete.mp3');
+  assert.ok(!music.loop && !music.paused);
+});
+
 test('the gramophone plays every local track once and hands playback back to the barn', () => {
   const {game, music} = barnAudio();
   const barn = music.src;

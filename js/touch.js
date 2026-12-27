@@ -4,6 +4,9 @@ const phone = matchMedia('(pointer: coarse), (max-width: 700px), (max-height: 50
 let touchUI = phone.matches;
 const viewOrigin = {x: 0, y: 0};
 const shell = $('game-shell'), screenArea = canvas.parentElement;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+shell.classList.toggle('still-credits', reduceMotion.matches);
+reduceMotion.addEventListener('change', e => shell.classList.toggle('still-credits', e.matches));
 const overviewHeight = 45;
 $('full').disabled = !document.fullscreenEnabled;
 
@@ -135,13 +138,14 @@ function touchScene() {
   if (shell.dataset.scene === mode) return;
   shell.dataset.scene = mode;
   shell.classList.toggle('combat', mode === 'arena' || mode === 'field');
-  const stops = mode === 'yard' ? gates : mode === 'barn' ? barnStations : [];
+  const stops = mode === 'yard' ? [...gates, creditsPath] : mode === 'barn' ? barnStations : [];
   $('destinations').replaceChildren(...stops.map(stop => {
     const button = document.createElement('button');
     button.textContent = stop.name;
     if (stop === bram) button.id = 'visit-bram';
     button.onclick = () => {
       if (panel) return;
+      if (stop === creditsPath) return yardGoal = creditsPath;
       if (speech && !speech.idle && stop === bram) return talkToBram();
       dismissGreeting();
       const target = mode === 'barn' ? barnApproach(stop) : {x: stop.x, y: stop.y + 12};
