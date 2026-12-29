@@ -5,7 +5,7 @@
 const flockGuide = {
   runner: ['Runner', 0, 'Charges the barn. A fast shot on the last bend can catch it between strikes.'],
   flockling: ['Flockling', 0, 'A Horde sends four sheep. From 2:00, one becomes a Breaker. Every two countdowns another slot turns special. Stop the orange diamond for 16 Scrap before all four turn special.'],
-  shocker: ['Shocker', 0, 'Watch the purple ring. It costs a heart and hits every turret it crosses for 8 damage. Spread your towers out.'],
+  shocker: ['Shocker', 0, 'On Easy, Shockers join regular waves from wave 3 and Hordes from 6:00. Spread out your towers. The purple ring costs a heart and deals 8 damage to each turret it crosses.'],
   breaker: ['Breaker Ram', 0, 'It stops to smash nearby turrets. Give it a fence to chew through first. Each strike costs the fence 18 HP.'],
   pursuer: ['Pursuer', 0, 'It follows you around the relay. Shooting it buys a few seconds to wire the next socket.', {location:'Relays', stats:'8–12 HP · Returns after 3.5–5.5s'}],
   guard: ['Guard', 0, 'Step out of the orange line before it lunges. Shoot the guards to push your cable through.', {location:'Relays', stats:'8 HP · 1 heart per hit'}],

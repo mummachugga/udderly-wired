@@ -22,6 +22,34 @@ test('four sheep at every release, adding one special at each exact battlefield 
   }
 });
 
+test('Easy forecasts two Breakers from 4:00 and the first Horde Shocker at 6:00 across reloads', () => {
+  const r=game();
+  for (const [at,expected] of [
+    ['240-DT','breaker,flockling,flockling,flockling'],
+    ['240','breaker,breaker,flockling,flockling'],
+    ['360-DT','breaker,breaker,flockling,flockling'],
+    ['360','breaker,shocker,breaker,flockling']
+  ]) {
+    r(`start();field.time=${at}-DT;field.hordes[0].remaining=DT;checkpoint();reload()`);
+    assert.equal(r('hordeWarnings(field)[0].roster.join()'),expected);
+    if (expected.startsWith('breaker,breaker')) {
+      assert.equal(r('hordeLabel(hordeWarnings(field)[0])'),'North 1 · 2 specials');
+    }
+    r('frames(1);checkpoint();reload()');
+    assert.equal(r('[...field.enemies,...field.pending].map(e=>e.kind).join()'),expected);
+  }
+  r('start();field.wave=3');
+  assert.ok(r("wavePlan(field).some(s=>s.kind==='shocker')"));
+});
+
+test('Easy preserves a Shocker already queued by a pre-change 4:00 release', () => {
+  const r=game();
+  r(`start();field.time=240;advanceHordes(field,0,true);
+    field.pending[1].kind='shocker';checkpoint();reload();frames(35)`);
+  assert.ok(r("field.enemies.some(e=>e.kind==='shocker' && e.fromHorde)"));
+  assert.equal(r('hordeWarnings(field)[0].roster.join()'),'breaker,breaker,flockling,flockling');
+});
+
 test('Easy keeps its mixed pairs even after a capture and does not advance during wiring', () => {
   const r=game();
   r(`start();field.time=475;field.hordes[0].remaining=5;

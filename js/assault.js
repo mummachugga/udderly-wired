@@ -16,7 +16,8 @@ function hordeRoster(f, mark, at, lastSpecial = f.lastHordeSpecial) {
   if (time < 120 || (f.diff === 2 && time - lastSpecial < 30)) return roster;
   const stage = 1 + Math.floor((time - 120) / (2 * hordeInterval[f.diff]));
   roster[0] = 'breaker';
-  if (stage >= 2) roster[1] = 'shocker';
+  // Easy doubles up on Breakers until 6:00, then resumes the mixed order.
+  if (stage >= 2) roster[1] = f.diff === 0 && stage === 2 ? 'breaker' : 'shocker';
   if (stage >= 3) roster[2] = f.diff === 0 ? 'breaker' : 'armored';
   if (stage >= 4) {
     // A Saboteur needs a captured cable. On Hard and Chaos alternate

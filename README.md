@@ -69,7 +69,9 @@ The green outline shows where Daisy can build now. Blue stripes show the ground 
 
 On **Hard**, only one Horde can send specials in any 30 seconds. The rest send four Flocklings. Stopping the first mark can shift the specials to another road. On **Udder Chaos**, every mark escalates independently. Three marks can send **12 specials at once** from 5:00.
 
-A Shocker takes the second slot. On Easy the last two slots add another Breaker and Shocker. From Medium onward, the third is an Armored Sheep. Medium adds a Saboteur if the road has a cable to cut, otherwise another Breaker. Hard and Udder Chaos send a Veterinarian or, on alternating posts with a cable to cut, a Saboteur.
+On **Easy**, the 4:00 Horde has two Breakers and two Flocklings. At 6:00 it sends a Breaker, a Shocker, a Breaker and a Flockling. At 8:00 the last Flockling becomes a second Shocker. Regular waves still introduce Shockers on wave 3.
+
+From **Medium** onward, the second special is a Shocker and the third is an Armored Sheep. Medium adds a Saboteur if the road has a cable to cut, otherwise another Breaker. Hard and Udder Chaos send a Veterinarian or, on alternating posts with a cable to cut, a Saboteur.
 
 Every fifth regular wave brings a Breaker and an extra pack of runners. Each five-wave milestone also adds one runner to subsequent waves. Easy sends reinforcements down the main attack lane. Medium sends them down a second road. On Hard and Udder Chaos, the flank times its departure to reach the barn with the Breaker. Timed assaults and Stampedes keep their starting points if you capture a relay after the attack begins. The wave preview lists enemies by lane. Victory records your fastest battlefield time for each difficulty, excluding menus and wiring.
 
