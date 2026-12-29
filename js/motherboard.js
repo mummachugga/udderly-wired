@@ -8,15 +8,25 @@ const phaseNames = ['Boot Sequence', 'System Overload', 'Critical Failure'];
 const specialNames = {pound:'Ground Pound', boost:'Overclock', emp:'System Shock',
   missiles:'Target Acquired', flock:'Emergency Deployment'};
 const mainframe = f => f.enemies.find(e => e.kind === 'motherboard');
-const bossPhase = e => e.hp <= .35 * e.max ? 2 : e.hp <= .7 * e.max ? 1 : 0;
-const bossOpen = e => e.exposed > 0 || bossPhase(e) === 2 || e.age % 8 >= 5;
+const phaseThresholds = [.7, .35], phaseShieldTime = 3;
+const bossPhase = e => e.hp <= phaseThresholds[1] * e.max ? 2 : e.hp <= phaseThresholds[0] * e.max ? 1 : 0;
+const bossOpen = e => !e.shield && (e.exposed > 0 || bossPhase(e) === 2 || e.age % 8 >= 5);
+function damageMotherboard(e, damage) {
+  const next = phaseThresholds[bossPhase(e)];
+  e.hp -= damage * (e.exposed > 0 ? 1.6 : bossOpen(e) ? 1 : .42);
+  // Protect the new phase immediately, even from later shots in this volley.
+  if (next && e.hp <= next * e.max) {
+    e.hp = next * e.max;
+    e.shield = phaseShieldTime;
+  }
+}
 function targetPoint(p, e) {
   if (e.kind !== 'motherboard') return e;
   return {x:e.x, y:clamp(p.y,e.y - chassisHalfHeight,e.y + chassisHalfHeight)};
 }
 function startMotherboard(f, lane) {
   const e = spawn(f, lane, 'motherboard', worldWidth - 48);
-  Object.assign(e, {y:gateY(f), age:0, stage:0, boost:0, halt:0, exposed:0,
+  Object.assign(e, {y:gateY(f), age:0, stage:0, boost:0, halt:0, exposed:0, shield:0,
     sweep:2.8, special:5, cycle:0, circuits:[], waves:[], strike:null});
   f.bossLane = lane;
 }
@@ -81,7 +91,11 @@ function advanceMotherboard(f, e, dt) {
     say(stage === 2 ? 'ERROR · BOVINE RESISTANCE EXCEEDS PROJECTED PARAMETERS. RAMMING SPEED.' :
       'System Overload · Armor falling away!');
   }
-  for (const k of ['boost','halt','exposed']) e[k] = Math.max(0,e[k] - dt);
+  for (const k of ['boost','halt','exposed']) {
+    if (k === 'exposed' && e.shield) continue;
+    e[k] = Math.max(0,e[k] - dt);
+  }
+  if (e.shield) e.shield = e.shield <= dt + 1e-8 ? 0 : e.shield - dt;
   const rate = e.boost ? 1.4 : 1;
   if (e.strike) {
     if ((e.strike.remaining -= dt) <= 0) fireStrike(f,e);

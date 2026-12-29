@@ -25,17 +25,15 @@ test('first guarded post is playable with the starter gun, zero equipment and on
     }
     for(let i=0;i<130&&arena&&!a.nodes[v].powered;i++) tick(DT);
   }`);
-  assert.ok(r('!arena && field.held[0]===1 && field.parts===2 && field.scrap===5'));
+  assert.ok(r('!arena && field.held[0]===1 && field.parts===2 && field.scrap===21'));
   assert.ok(r("profile.pending.includes('wire') && !profile.lore.length"));
-  r('frames(1799)');
-  assert.equal(r('field.scrap'),34);
-  r('frames(1)');
-  assert.equal(r('field.scrap'),35);
+  r('frames(1800)');
+  assert.equal(r('field.scrap'),21);
 });
 
 test('banked Parts unlock distinct lines in order, leave saved loadouts alone and carry to Hard', () => {
   const r = game();
-  r("start();field.parts=7;finish('defeat');enterHomeBase()");
+  r("start();field.parts=7;field.defenseKills=4;finish('defeat');enterHomeBase()");
   assert.equal(r('profile.parts'),4);
   r('start();leaveLevel();enterHomeBase();marketMenu();choose();choose()');
   assert.equal(r('profile.parts'),0);
@@ -61,31 +59,31 @@ test('tower, Daisy and sentry drops merge and credit exactly once, including acr
   r(`start(); buildPanel();choose();
     let e=spawn(field,0,'runner',270);e.hp=3;
     frames(1);`);
-  assert.equal(r('field.drops[0].value'),2);
+  assert.equal(r('field.drops[0].value'),4);
   assert.equal(r('field.scrap'),30);
   r("for(let i=0;i<4;i++)spawn(field,0,'runner',271+i).hp=0; frames(1);checkpoint();reload()");
-  assert.deepEqual(Array.from(r('field.drops'),d=>d.value),[10]);
+  assert.deepEqual(Array.from(r('field.drops'),d=>d.value),[20]);
   r('field.player.x=field.drops[0].x-33;field.player.y=field.drops[0].y;frames(3)');
   assert.ok(r('!field.drops[0].pulling'));
   r('field.player.x++;frames(1);checkpoint();reload();frames(5);checkpoint();reload();frames(2)');
-  assert.equal(r('field.scrap'),40);
+  assert.equal(r('field.scrap'),50);
   assert.equal(r('field.drops.length'),0);
   r("spawn(field,0,'runner',160).hp=3;frames(1)");
-  assert.equal(r('field.drops[0].value'),2);
+  assert.equal(r('field.drops[0].value'),4);
   r(`gear('adapter','magnet','pull1','pull2');start();
     const target=spawn(field,0,'runner',field.player.x+90);target.hp=3;
     field.player.y=target.y;field.headCD[0]=2;fire(field);frames(40)`);
-  assert.equal(r('field.scrap'),62);
+  assert.equal(r('field.scrap'),64);
   assert.equal(r('field.drops.length'),0);
 });
 
-test('magnet sweeps a junction, idle income continues and unclaimed Scrap is discarded', () => {
+test('magnet sweeps a junction without passive income and unclaimed Scrap is discarded', () => {
   for (const [keys,radius] of [['',32],["'magnet'",90],["'magnet','pull1'",130],["'magnet','pull1','pull2'",175]]) {
     const r = game();
     r(`gear(${keys});start(2);field.player.x=900;
       for (const d of [${radius},-${radius},${radius+30}]) dropScrap(field,{x:900,y:field.player.y+d});
       frames(60)`);
-    assert.equal(r('field.scrap'),65);
+    assert.equal(r('field.scrap'),68);
     assert.equal(r('field.drops.length'),1);
     r("finish('defeat')");
     assert.ok(r('!field.drops.length && !profile.parts'));
@@ -152,17 +150,17 @@ test('one fence per lane by default, built and rebuilt only at a captured relay'
   r('closePanel()');
   assert.ok(r("!fieldObjects(field).some(o=>o.type==='fence')"));
   r('enterRelay(0);resolveRelay(true);use()');
-  assert.ok(r("panel.title==='Relay fence' && field.scrap===35 && !panel.rows[0].reason"));
+  assert.ok(r("panel.title==='Relay fence' && field.scrap===51 && !panel.rows[0].reason"));
   r('choose();reload()');
-  assert.ok(r('field.scrap===0 && field.fences.length===1 && fenceAt(field,0,1).hp===40'));
+  assert.ok(r('field.scrap===16 && field.fences.length===1 && fenceAt(field,0,1).hp===40'));
   r('field.scrap=200;use()');
   assert.match(r('panel.rows[0].reason'),/One fence per relay/);
   r('choose();enterRelay(0);resolveRelay(true);use()');
   assert.match(r('panel.rows[0].reason'),/Fencer/);
   r('choose();enterRelay(1);resolveRelay(true);buildPanel();choose()');
-  assert.ok(r('field.fences.length===2 && field.scrap===105 && fenceAt(field,1,1)'));
+  assert.ok(r('field.fences.length===2 && field.scrap===121 && fenceAt(field,1,1)'));
   r("strikeFence(field,spawn(field,1,'boss',postX(1)+15),fenceAt(field,1,1));use();choose()");
-  assert.ok(r('field.fences.length===2 && fenceAt(field,1,1).hp===40 && field.scrap===70'));
+  assert.ok(r('field.fences.length===2 && fenceAt(field,1,1).hp===40 && field.scrap===86'));
 });
 
 test('Fencer unlocks three distinct sites per lane on new runs and never supplies free fences', () => {
@@ -191,7 +189,7 @@ test('Fencer unlocks three distinct sites per lane on new runs and never supplie
   r('reload()');
   assert.ok(r('field.fences.length===12 && validField(field)'));
   r('start();field.scrap=25;enterRelay(0);resolveRelay(true);use()');
-  assert.match(r('panel.rows[0].reason'),/35 more Scrap/);
+  assert.match(r('panel.rows[0].reason'),/19 more Scrap/);
   assert.ok(r('!field.fences.length && fenceLimit(field)===3'));
 });
 
@@ -273,7 +271,7 @@ test('battery protection and relay knockouts never use lane coverage', () => {
 
 test('a lethal rescue warns, ends the run and pays the normal defeat reward', () => {
   const r = game();
-  r('start();field.farm=5;field.parts=5;field.wall=40;field.hits=1');
+  r('start();field.farm=5;field.parts=5;field.defenseKills=3;field.wall=40;field.hits=1');
   assert.ok(r('nextRescue(field).lethal'));
   r("effect(field,'pulse',field.player.x,field.player.y);frames(1);readSave()");
   assert.ok(r("field.finished==='defeat' && !field.farm && field.wall===40 && !saved"));
@@ -417,12 +415,14 @@ test('compare the fixed flock against newcomers, and longer cable reach against 
   assert.equal(r("reach===187 && !researchByKey.has('extender')"),true);
 });
 
-test('a distant scout can afford post two without backtracking for the first wave’s Scrap', () => {
+test('a distant scout must collect Scrap to afford post two after building a turret', () => {
   const r = game();
   r(`start();buildPanel();choose();enterRelay(0);resolveRelay(true);
     field.player.x=postX(2);field.player.y=routeY(field,0,postX(2))-18;frames(1800)`);
-  assert.ok(r('field.drops.length>0 && field.farm===100 && field.scrap===35'));
+  assert.ok(r('field.drops.length>0 && field.farm===100 && field.scrap===21'));
   r('use()');
+  assert.ok(r('!arena && notice.includes("14 more Scrap")'));
+  r('for(let i=0;i<4;i++)dropScrap(field,field.player);frames(1);use()');
   assert.equal(r('arena.depth'),2);
 });
 

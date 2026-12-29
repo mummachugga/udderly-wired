@@ -184,6 +184,10 @@ function drawMotherboard(e) {
     g.restore();
   }
   machineHead(open);
+  if (e.shield) {
+    rect(-40,-350,100,700,'#65e6ff40');
+    for (const x of [-40,57]) rect(x,-350,3,700,'#9ffaff');
+  }
   g.restore();
   for (const p of e.strike?.targets || []) {
     ring(p.x,p.y,32,'#ff7055',3);
@@ -236,18 +240,20 @@ function drawAlertStrip(f) {
   if (boss) {
     const attack = boss.strike ? specialNames[boss.strike.kind] + ' ' + boss.strike.remaining.toFixed(1) + 's' : boss.sweep < 1.2 ? 'SWEEP' :
       boss.halt ? 'HALTED' : boss.exposed ? 'PROCESSOR EXPOSED' : bossOpen(boss) ? 'VENTS OPEN' : 'ARMORED';
-    strip(phaseNames[boss.stage] + ' · ' + Math.ceil(boss.hp) + '/' + boss.max + ' HP · ' + attack, '#fff5d0','#311f2aee');
-    rect(10,top-4,width*boss.hp/boss.max,3,bossOpen(boss) ? '#ffe071' : '#fa7560');
+    const status = boss.shield ? 'SHIELD ' + boss.shield.toFixed(1) + 's' +
+      (boss.strike || boss.sweep < 1.2 ? ' · ' + attack : '') : attack;
+    strip(phaseNames[boss.stage] + ' · ' + Math.ceil(boss.hp) + '/' + boss.max + ' HP · ' + status, '#fff5d0','#311f2aee');
+    rect(10,top-4,width*boss.hp/boss.max,3,boss.shield ? '#9ffaff' : bossOpen(boss) ? '#ffe071' : '#fa7560');
   }
   if (f.event) strip(eventText(f.event),'#ffdf94','#411e26ed');
   const alerts = relayAlerts(f);
   if (alerts.length) strip(alerts.map(p => p.text).join('   /   '),'#fff1bd','#752e21ef');
 }
-function drawRelayAlerts(f) {
-  for (const h of f.hordes) if (h.depth > f.held[h.lane]+1) {
+function drawRelayAlerts(f, warnings) {
+  for (const h of warnings) if (h.depth > f.held[h.lane]+1) {
     const x = postX(h.depth), y = routeY(f,h.lane,x);
     post(x,y-18,false,h.depth);
-    plaque(roadName(h.lane)+' '+h.depth+' · '+Math.ceil(h.remaining)+'s',x,y-66,'#ffba90',worldWidth);
+    plaque(hordeLabel(h)+' · '+Math.ceil(h.remaining)+'s',x,y-66,'#ffba90',worldWidth);
   }
   for (const p of relayAlerts(f)) {
     const x = postX(p.depth), y = routeY(f,p.lane,x);

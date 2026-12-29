@@ -138,13 +138,15 @@ function touchScene() {
   if (shell.dataset.scene === mode) return;
   shell.dataset.scene = mode;
   shell.classList.toggle('combat', mode === 'arena' || mode === 'field');
-  const stops = mode === 'yard' ? [...gates, creditsPath] : mode === 'barn' ? barnStations : [];
+  const stops = mode === 'yard' ? [...gates, creditsPath, coffeeTable] : mode === 'barn' ? barnStations : [];
   $('destinations').replaceChildren(...stops.map(stop => {
     const button = document.createElement('button');
     button.textContent = stop.name;
+    if (stop === coffeeTable) button.title = $('coffee-link').title;
     if (stop === bram) button.id = 'visit-bram';
     button.onclick = () => {
       if (panel) return;
+      if (stop === coffeeTable) return $('coffee-link').click();
       if (stop === creditsPath) return yardGoal = creditsPath;
       if (speech && !speech.idle && stop === bram) return talkToBram();
       dismissGreeting();
@@ -158,7 +160,7 @@ function touchScene() {
 
 function touchGuide(guide) {
   touchScene();
-  if (mode === 'yard') return 'Tap a sign or a button to walk there.';
+  if (mode === 'yard') return 'Tap a sign or button. Ko-fi opens in a new tab.';
   if (mode === 'barn') {
     const talking = speech && !speech.idle;
     setText('visit-bram', !talking ? 'Bram' : speech.elapsed < 1 ? 'Show line' : speech.elapsed < 1.32 ? '…' : 'Continue ▸');
@@ -186,9 +188,9 @@ function touchGuide(guide) {
     const f = field, o = fieldObject();
     const defenses = f.wall ? 'Wall ' + Math.ceil(f.wall) : 'Fences ' + f.fences.length;
     setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
-    const clocks = f.hordes.map(h => '◆ ' + roadName(h.lane) + ' ' + h.depth + ' ' + Math.ceil(h.remaining) + 's');
+    const clocks = hordeWarnings(f).map(h => '◆ ' + hordeLabel(h) + ' ' + Math.ceil(h.remaining) + 's');
     const wave = (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's';
-    setText('threat', [wave,...clocks].join(' · '));
+    setText('threat', [wave,...clocks].join(' · ') + (clocks.length ? ' · Stop +' + hordeBonus : ''));
     primary.disabled = !o || f.stun > 0;
     secondary.disabled = f.stun > 0;
     setText('use', !o ? 'Use' : o.type === 'catch' ? 'Catch' : o.type === 'repair' ? 'Reconnect' : o.type === 'circuit' ? 'Overload' : o.type === 'barn' ? 'Workshop' : o.type === 'fence' ? 'Fence' :
@@ -207,7 +209,10 @@ function touchGuide(guide) {
     if (f.stun > 0) return guide;
     if (o) return promptFor(o);
     if (nearbyTower(f)) return 'Tap Inspect to upgrade or build nearby.';
-    if (f.bossLane < 0) return placementIssue(f, f.player) || 'Drag Move to walk. Build inside the green line. Follow a road east to a relay.';
+    if (f.bossLane < 0) {
+      const area = turretSite(f, f.player);
+      return placementIssue(f, f.player, area) || area.name + ' · ' + area.count + '/' + area.limit + ' turrets. Tap Build on green ground.';
+    }
   }
   if (mode === 'arena') {
     const a = arena, carrying = a.reel >= 0;

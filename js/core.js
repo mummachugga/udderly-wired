@@ -32,6 +32,12 @@ let yard = {
 let yardFacing = 1, yardWalkDistance = 0;
 
 const creditsPath = {name: 'Credits', x: W, y: 250};
+const coffeeTable = {name: 'Buy me a coffee on Ko-fi ↗', x: 254, y: 412, width: 172, height: 114};
+function atCoffeeTable(p, margin = 0) {
+  const {x, y, width, height} = coffeeTable;
+  return Math.abs(p.x - x) <= width / 2 + margin && p.y >= y - height - margin && p.y <= y + margin;
+}
+const nearCoffeeTable = () => atCoffeeTable(yard, 25);
 const onYardRoad = y => y >= 205 && y <= 282;
 const gates = [{
   x: 274,

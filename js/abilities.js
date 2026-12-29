@@ -29,12 +29,14 @@ function advanceDash(f, dt) {
     f.recharge = f.charges < stat(f,'double') ? stat(f,'quick') : 0;
   }
 }
+const killScrap = 4, hordeScrap = 2, hordeBonus = 16;
 function dropScrap(f, e) {
+  const value = e.fromHorde ? hordeScrap : killScrap;
   const pile = closest(e, f.drops.filter(d => !d.pulling), 18);
   if (pile) {
-    pile.value += 2;
+    pile.value += value;
     pile.age = 0;
-  } else f.drops.push({x: e.x, y: e.y, value: 2, age: 0});
+  } else f.drops.push({x: e.x, y: e.y, value, age: 0});
 }
 function collectScrap(f, dt) {
   const radius = owns(f,'magnet') ? stat(f,'pull') : 32;

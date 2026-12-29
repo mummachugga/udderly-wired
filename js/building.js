@@ -1,6 +1,13 @@
 'use strict';
 
 const buildLimit = depth => postX(depth) + 65;
+const supplyDepth = x => Math.max(0, Math.ceil((x - buildLimit(0)) / (postX(1) - postX(0))));
+function turretLimit(depth) {
+  return depth === 0 ? 4 : depth === 1 ? 1 : 2;
+}
+function turretCount(f, lane, depth) {
+  return f.towers.filter(t => t.hp > 0 && supplyDepth(t.x) === depth && (!depth || t.lane === lane)).length;
+}
 // Divide the ground halfway between distinct roads. Coincident roads share ground.
 function buildBand(heights, lane) {
   const y = heights[lane];
@@ -28,18 +35,36 @@ function relayEquipment(f) {
   }
   return equipmentCache.get(f);
 }
-function placementIssue(f, p) {
+// Overlapping bands share build ground, but the turret spends exactly one
+// slot. Prefer the nearest powered road with room and keep that owner on save.
+function turretSite(f, p) {
+  const depth = supplyDepth(p.x);
   const heights = f.held.map((_, i) => routeY(f, i, p.x));
-  const powered = f.held.some((depth, lane) => {
+  const lanes = heights.map((_, lane) => lane).filter(lane => {
+    if (f.held[lane] < depth || outageAt(f, lane, depth)) return false;
     const [top, bottom] = buildBand(heights, lane);
-    return p.x <= buildLimit(depth) && p.y >= top && p.y <= bottom;
+    return p.y >= top && p.y <= bottom;
   });
-  if (!powered) {
+  if (!lanes.length) return null;
+  lanes.sort((a, b) => Math.abs(p.y - heights[a]) - Math.abs(p.y - heights[b]));
+  const limit = turretLimit(depth);
+  const lane = lanes.find(i => turretCount(f, i, depth) < limit) ?? lanes[0];
+  const count = turretCount(f, lane, depth);
+  const name = depth ? roadName(lane) + ' ' + depth : 'Barn';
+  return {lane, depth, count, limit, name};
+}
+function placementIssue(f, p, site = turretSite(f, p)) {
+  if (!site) {
+    const cut = supplyOutage(f, p);
+    if (cut) return 'Power offline. Reconnect ' + roadName(cut.lane) + ' ' + cut.depth +
+      ' or wait ' + Math.ceil(cut.remaining) + 's to build.';
     const lane = laneAt(f, p), depth = f.held[lane];
     if (p.x > buildLimit(depth) && depth < 5)
       return 'Capture ' + roadName(lane) + ' relay ' + (depth + 1) + ' to extend build ground along this road.';
     return 'Outside build ground. Move inside the green boundary.';
   }
+  if (site.count >= site.limit) return site.name + ' full · ' + site.count + '/' + site.limit +
+    ' turrets. Build in another area or capture a relay.';
   if (p.x < 115 && Math.abs(p.y - gateY(f) + 18) < 54) return 'Leave room for the barn gate.';
   if (relayEquipment(f).some(site => dist(site, p) < relayClearance)) return 'Leave room around the relay equipment.';
   if (f.towers.some(t => dist(t, p) < turretSpacing)) return 'Move a few steps away from the other turret.';
@@ -81,7 +106,8 @@ function buildPanel(placeOnly = false) {
   const f = field, p = {x: f.player.x, y: f.player.y};
   const tower = nearbyTower(f);
   if (tower && !placeOnly) return upgradePanel(tower);
-  const issue = placementIssue(f, p);
+  const area = turretSite(f, p);
+  const issue = placementIssue(f, p, area);
   if (issue) {
     const site = fieldObject();
     if (site?.type === 'fence' && !placeOnly) return fencePanel(site);
@@ -89,7 +115,8 @@ function buildPanel(placeOnly = false) {
     return;
   }
   const models = towers.map((_, i) => i).filter(i => f.learned.includes('blueprint' + i));
-  showPanel('Build turret', 'Build here', 'Highlighted roads are in range. Balance ' + f.scrap + ' Scrap.', models.map(model => {
+  showPanel('Build turret', area.name + ' · ' + area.count + '/' + area.limit + ' turrets',
+    'Highlighted roads are in range. Balance ' + f.scrap + ' Scrap.', models.map(model => {
     const spec = towerSpec(f.learned, model, 1);
     return {
       model,
@@ -97,12 +124,13 @@ function buildPanel(placeOnly = false) {
       note: spec.cost + ' Scrap',
       reason: f.scrap < spec.cost ? 'Need ' + (spec.cost - f.scrap) + ' more Scrap for the ' + spec.name + '.' : '',
       run: () => {
-        if (placementIssue(f, p) || f.scrap < spec.cost) return;
+        const site = turretSite(f, p);
+        if (placementIssue(f, p, site) || f.scrap < spec.cost) return;
         f.scrap -= spec.cost;
         f.towers.push({
           ...p,
           id: 'turret-' + ++f.serial,
-          lane: laneAt(f, p),
+          lane: site.lane,
           model,
           tier: 1,
           cd: 0,

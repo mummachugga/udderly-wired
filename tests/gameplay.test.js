@@ -74,7 +74,7 @@ test('wiring all branches accounts for every cable and completes each depth', ()
     assert.equal(f.held[0], depth);
     assert.ok(game.validField(f));
   }
-  assert.equal(f.scrap, 75);
+  assert.equal(f.scrap, 300 - 225 + 16); // Only the first North relay was marked.
 });
 
 test('standing still costs a heart, sidestepping the warning avoids the lunge', () => {
@@ -190,7 +190,7 @@ test('a lane knockout waits five live seconds before returning Daisy to her star
     assert.deepEqual({...resumed.player}, start);
     assert.equal(resumed.hits, 3);
     assert.equal(resumed.stun, 0);
-    assert.equal(resumed.scrap, 65);
+    assert.equal(resumed.scrap, 60);
     game.fieldTick(DT);
     assert.ok(resumed.player.x > start.x);
   } finally {

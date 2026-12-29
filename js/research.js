@@ -21,12 +21,13 @@ const towers = [{
 }];
 const partsPerRelay = 2, bonusInterval = 3, defeatRetention = .5;
 const defeatPercent = Math.round(defeatRetention * 100) + '%';
+const defeatPayout = f => Math.min(f.defenseKills, Math.ceil(f.parts * defeatRetention));
 const bonusRelay = depth => depth % bonusInterval === 0;
 const relayReward = depth => partsPerRelay + Number(bonusRelay(depth));
 const tierNames = ['I', 'II', 'III'];
 const towerPlans = [
   {costs: [25, 40], attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'A spinning flywheel accelerates sustained bursts.']},
-  {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales hit adjacent patches along the road.']},
+  {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales lead moving sheep and overlap on bends.']},
   {costs: [35, 50], attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
 ];
 // Ranks share a prerequisite only within their own line. The same table drives
@@ -91,7 +92,7 @@ const equipment = [
     remark: '“Good fences make excellent delays.”',
     lines: []}
 ];
-const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, ranks: [], detail: 'Unlock five roads. Capture all 25 relays to reach the cellar.', remark: "“You were never supposed to find this.”"};
+const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, ranks: [], detail: 'Unlock five roads and the mystery track on the Gramophone. Capture all 25 relays to reach the cellar.', remark: "“You were never supposed to find this.”"};
 const stats = new Map();
 for (const item of equipment) {
   item.ranks = item.lines.flatMap(([id, name, costs, values, format]) => {
@@ -121,7 +122,15 @@ const researchPages = [
         detail: plan.attacks[i + 1] + ' Upgrade for ' + cost + ' Scrap.'
       })),
       {key: 'range' + model, name: 'Longer reach', requires: blueprint, cost: 4, detail: '+5 targeting range at every tier.'},
-      {key: 'damage' + model, name: 'Extra damage', requires: blueprint, cost: 7, detail: '+1 damage per ' + ['kernel', 'impact', 'sheep struck'][model] + ' at every tier.'}
+      ...(model === 0 ? [
+        {key: 'damage0', name: 'Extra Damage', requires: 'tier2-0', cost: 10,
+          detail: '+1 damage per kernel at every tier against all targets except Armored Sheep.'},
+        {key: 'piercing0', name: 'Armor Piercing Rounds', requires: 'damage0', cost: 10,
+          detail: 'Apply Extra Damage to Armored Sheep. Each kernel deals 2 damage after armor instead of 1.'}
+      ] : [
+        {key: 'damage' + model, name: 'Extra damage', requires: blueprint, cost: 7,
+          detail: '+1 damage per ' + (model === 1 ? 'impact' : 'sheep struck') + ' at every tier.'}
+      ])
     ];
   })
 ];
@@ -135,11 +144,14 @@ const tierHP = [[towers[0].hp,44,64], [towers[1].hp,50,72], [towers[2].hp,40,60]
 const tierDefense = ['−3 physical damage', 'Half EMP downtime', 'Half Shocker damage'];
 function towerSpec(learned, model, tier) {
   const base = towers[model];
+  const damage = [3, tier === 3 ? 8 : 11, 4][model] + Number(learned.includes('damage' + model));
   return {
     ...base,
     hp: tierHP[model][tier - 1],
     range: base.range + (learned.includes('range' + model) ? 5 : 0),
-    damage: [3, tier === 3 ? 8 : 11, 4][model] + Number(learned.includes('damage' + model)),
+    damage,
+    // Raw hit before wound() applies the Armored Sheep's normal reduction.
+    armorHit: model === 0 && !learned.includes('piercing0') ? 3 : damage,
     radius: tier === 2 ? 55 : 40,
     attack: towerPlans[model].attacks[tier - 1] + (tier === 3 ? ' ' + tierDefense[model] + '.' : '')
   };

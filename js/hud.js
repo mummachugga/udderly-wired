@@ -17,7 +17,8 @@ function promptFor(o) {
   if (o.type === 'post') {
     const depth = field.held[o.lane] + 1;
     const reward = bonusRelay(depth) ? partsPerRelay + ' + 1 bonus' : partsPerRelay;
-    return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts';
+    return 'Rewire ' + lane + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · ' + reward + ' Parts' +
+      (markedRelay(field, o.lane, depth) ? ' · +' + hordeBonus + ' Scrap for stopping Horde' : '');
   }
   return field.bossLane >= 0 ? field.diff === 3 ? 'Final assault' : 'Bellwether active' : done(field) < needed(field) ? 'Cellar locked · ' + done(field) + '/' + needed(field) + ' lanes' : 'Disconnect cellar · ' + lane;
 }
@@ -75,6 +76,7 @@ function updateChrome() {
   if (mode === 'yard') {
     const gate = closest(yard, gates, 47);
     guide = gate ? gate === gates[1] ? 'Press E to enter the home barn. ' + saveReason + '.' : 'Press E to open ' + gate.name + '.' : 'Walk up to a gate and press E, or click its sign.';
+    if (nearCoffeeTable()) guide = 'Press E to buy me a coffee on Ko-fi (opens in a new tab).';
   } else if (mode === 'barn') {
     tag = 'Barn guide';
     const stop = barnStop();
@@ -128,7 +130,7 @@ function updateChrome() {
   const help = panel ? 'panel' : mode;
   if (chromeMode === help) return;
   chromeMode = help;
-  const bindings = help === 'panel' ? [['↑ ↓', 'Select'], ['Enter', 'Confirm'], ['Esc', 'Back']] : help === 'barn' ? [['WASD / Arrows', 'Move'], ['E', 'Interact'], ['Esc', 'Return to yard']] : help === 'yard' ? [['W A S D', 'Move'], ['↑ ↓ ← →', 'Move'], ['E', 'Use gate']] : help === 'title' ? [['Enter', 'Return to yard']] : [
+  const bindings = help === 'panel' ? [['↑ ↓', 'Select'], ['Enter', 'Confirm'], ['Esc', 'Back']] : help === 'barn' ? [['WASD / Arrows', 'Move'], ['E', 'Interact'], ['Esc', 'Return to yard']] : help === 'yard' ? [['W A S D', 'Move'], ['↑ ↓ ← →', 'Move'], ['E', 'Interact']] : help === 'title' ? [['Enter', 'Return to yard']] : [
     ['W A S D', 'Move'],
     ...(help === 'arena' || zapper(field, false) ? [['Mouse / Arrows', 'Aim'], ['Click / Space', 'Fire']] : []),
     ['E', 'Interact'], help === 'arena' ? ['Q', 'Reel in'] : ['B', 'Build / upgrade'], ['Esc', 'Pause']

@@ -84,8 +84,9 @@ inspect('Medium, new tower on the segment just cut by a Saboteur', `
   const p=field.player;
   p.x=postX(1)-65;p.y=routeY(field,0,p.x);
   const issue=placementIssue(field,p), before=field.scrap;
-  buildPanel();const warning=panel.rows[0].reason;choose();
-  ({issue,warning,spent:before-field.scrap,offline:towerOffline(field,field.towers[0]),seconds:field.outages[0].remaining})`);
+  buildPanel();const warning=panel ? panel.rows[0].reason : notice;
+  if(panel) choose();
+  ({issue,warning,spent:before-field.scrap,built:field.towers.length,seconds:field.outages[0].remaining})`);
 
 inspect('Stationary Hard Breaker attacking a Lobber on the North merge', `
   gear('blueprint1','tier2-1','tier3-1');

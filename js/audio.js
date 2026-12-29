@@ -8,6 +8,7 @@ const musicTracks = {
   easy: {title: 'Easy', src: './music/easy.mp3'},
   medium: {title: 'Medium', src: './music/mid.mp3'},
   hard: {title: 'Hard', src: './music/hard.mp3'},
+  chaos: {title: 'Udder Chaos', src: './music/udder_chaos.mp3'},
   victory: {title: 'Level Complete', src: './music/level_complete.mp3'},
   credits: {title: 'Credits', src: './music/credits.mp3'}
 };
@@ -37,7 +38,7 @@ function audioStart() {
 function syncMusic() {
   if (cluckSound && (!['barn','field'].includes(mode) || panel || document.hidden || settings.mute)) cluckSound.pause();
   if (!music) return;
-  let next = field?.diff === 3 ? 'hard' : levels[field?.diff]?.toLowerCase() ?? 'easy';
+  let next = field?.diff === 3 ? 'chaos' : levels[field?.diff]?.toLowerCase() ?? 'easy';
   const player = panel?.type === 'Gramophone';
   if (player) next = panel.song;
   else if (mode === 'credits') next = 'credits';

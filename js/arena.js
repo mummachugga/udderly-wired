@@ -52,6 +52,7 @@ function createArena(lane, depth) {
     lane,
     depth,
     player: freshPlayer(nodes[0].x, nodes[0].y + 23),
+    entryDash: {charges: field.charges, recharge: field.recharge, dashTime: 0},
     nodes,
     edges,
     reel: -1,
@@ -194,7 +195,7 @@ function resolveRelay(success) {
     lane,
     depth
   } = arena;
-  const stoppedHorde = success && field.hordes.some(h => h.lane === lane && h.depth === depth);
+  const stoppedHorde = success && markedRelay(field, lane, depth);
   field.dashTime = 0;
   field.hits = success ? arena.hits : 0;
   field.grace = success ? arena.grace : 0;
@@ -205,6 +206,7 @@ function resolveRelay(success) {
     fillHordes(field);
     if (field.diff === 3 && depth === 5 && done(field) === 4 && !field.counterattack) planEvent(field,true);
     field.scrap -= relayPrice(depth);
+    if (stoppedHorde) field.scrap += hordeBonus;
     field.parts += relayReward(depth);
     sfx('lock');
   } else {
@@ -220,7 +222,8 @@ function resolveRelay(success) {
   aimInput = 'keys';
   checkpoint();
   switchMode('field');
-  say(success ? roadName(lane) + ' relay online. ' + (stoppedHorde ? 'Horde prevented. ' : '') + relayPrice(depth) + ' Scrap spent · +' + relayReward(depth) + ' Parts.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
+  say(success ? roadName(lane) + ' ' + depth + ' online · ' + (stoppedHorde ? 'Horde stopped +' + hordeBonus + ' Scrap · ' : '') +
+    '−' + relayPrice(depth) + ' Scrap · +' + relayReward(depth) + ' Parts.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
 }
 
 function advancePursuer(a, slot, dt) {

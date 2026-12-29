@@ -55,6 +55,32 @@ test('the guide and first-contact warnings are independent, queued, paused and p
   assert.ok(r("!panel && profile.introductions.includes('guard')"));
 });
 
+test('the Sheep ledger reveals entries when their difficulty unlocks, before first contact', () => {
+  const r = game();
+  const labels = () => Array.from(r('guideMenu();panel.rows'), row => row.label);
+  const easy = ['Runner','Flockling','Shocker','Breaker Ram','Pursuer','Guard'];
+  const medium = [...easy,'Armored Sheep','Saboteur'];
+  const hard = [...medium,'Veterinarian'];
+  const missing = 'Missing ???';
+  r('profile.introductions=[];start();returnYard();enterHomeBase()');
+  assert.deepEqual(labels(), [...easy,...Array(5).fill(missing)]);
+  assert.ok(r('panel.rows.slice(6).every(row => row.locked && row.reason && !row.note && !row.run)'));
+  r('panel.sel=6;choose()');
+  assert.ok(r("panel.tab==='sheep' && !panel.portraitKind"));
+
+  r('recordVictory(0,60)');
+  assert.deepEqual(labels(), [...medium,missing,missing,missing]);
+  r('recordVictory(1,60)');
+  assert.deepEqual(labels(), [...hard,missing,missing]);
+  r('recordVictory(2,60);profile.eligible=true;profile.parts=30');
+  assert.deepEqual(labels(), [...hard,missing,missing]);
+  r('buy(chaos);readSave()');
+  assert.deepEqual(labels(), [...hard,'Battering Ram','EMP Ewe']);
+  r('panel.sel=10;choose()');
+  assert.equal(r('panel.type'), 'Sheep · Udder Chaos · 3 roads');
+  assert.ok(r("panel.portraitKind==='emp' && !profile.introductions.length"));
+});
+
 test('difficulty and captured roads control which sheep appear', () => {
   const r=chaosGame();
   r(`function kinds(diff,completed=0) {
@@ -82,7 +108,7 @@ test('Hordes rotate, double up and retain independent timers and partial release
     capture(0);checkpoint();reload()`);
   assert.equal(r("field.hordes.map(h=>h.remaining).sort((a,b)=>a-b).join()"),'9,30');
   r(`own(2,5,5,5,5);field.hordes[2].remaining=DT;frames(1);checkpoint();reload()`);
-  assert.ok(r('field.enemies[0].x>postX(5)-2 && field.pending.length===5 && field.pending.every(s=>s.relay===5)'));
+  assert.ok(r('field.enemies[0].x>postX(5)-2 && field.pending.length===3 && field.pending.every(s=>s.relay===5)'));
   r('capture(0);capture(0);capture(0)');
   assert.ok(r('!field.hordes.length && !field.pending.length && field.enemies.length===1'));
 });
@@ -173,7 +199,7 @@ test('a final-post lockdown freezes the field and charges only on survival', () 
   r('arena.hits=1;arena.grace=0;Object.assign(arena.pursuer,arena.player,{arrive:0});frames(1)');
   assert.ok(r('!arena && field.stun===5 && field.penalty===1 && field.scrap===before'));
   r('frames(301);enterRelay(0);arena.nodes.forEach(n=>n.powered=true);arena.grace=12;frames(601)');
-  assert.ok(r('!arena && field.scrap===before+5-65 && field.held[0]===5 && field.parts===2'));
+  assert.ok(r('!arena && field.scrap===before+16-65 && field.held[0]===5 && field.parts===2'));
 });
 
 test('the Motherboard crosses lanes, takes hits on its whole body and cannot be stalled', () => {
@@ -269,16 +295,17 @@ test('a charge hits each crossed tower once and a fence stops the ram first', ()
   }
 });
 
-test('fifth-wave warnings, simultaneous releases and the income freeze use live field time', () => {
+test('fifth-wave warnings and simultaneous Horde releases use live field time', () => {
   const r=chaosGame();
   r(`own(5,5,0,0,0);field.wave=5;field.nextWave=10;frames(1);
     const ev=field.event;enterRelay(3);frames(20)`);
   assert.ok(r('ev.remaining===10 && !ev.active'));
   r("resolveRelay(true);ev.key='escape';ev.remaining=DT;frames(1)");
-  assert.ok(r('field.pending.length===15 && field.enemies.length===3 && field.hordes.length===3'));
-  r(`field.event={key:'shortage',lanes:[],remaining:DT,active:false};
+  assert.ok(r('field.pending.length===9 && field.enemies.length===3 && field.hordes.length===3'));
+  r(`field.event={key:'blackout',lanes:[],remaining:DT,active:false};
      const money=field.scrap;frames(80);checkpoint();reload()`);
-  assert.ok(r("eventActive(field,'shortage') && field.scrap===money"));
+  assert.ok(r("eventActive(field,'blackout') && field.scrap===money && !('shortage' in countermeasures)"));
+  assert.ok(r('field.enemies.every(e=>e.fromHorde)'));
 });
 
 test('shocks and guards scale with difficulty without charging for a failed capture', () => {

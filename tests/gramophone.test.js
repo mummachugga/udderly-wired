@@ -22,15 +22,16 @@ function barnAudio() {
   const element = {querySelector: () => ({}), setAttribute() {}, hasAttribute: () => true};
   const game = vm.createContext({
     Audio, document: {}, $: id => id === 'choices' ? choices : element,
-    mode: 'barn', panel: null, field: null, levels: [], settings: {music: 5}, needsFocus: false,
-    speech: null, hen: {}, saved: null, checkpoint() {}, say() {}, bram: {}, barnStop: () => game.bram,
-    clearInputs() {}, readSave() {}, requestAnimationFrame() {}, setText() {}, updateChrome() {}
+    mode: 'barn', panel: null, field: null, arena: null, levels: ['Easy', 'Medium', 'Hard', 'Udder Chaos'], needsFocus: false,
+    speech: null, hen: {}, say() {}, bram: {}, barnStop: () => game.bram,
+    clearInputs() {}, requestAnimationFrame() {}, setText() {}, updateChrome() {}
   });
-  for (const name of ['research', 'story', 'audio', 'menus', 'game']) {
+  for (const name of ['research', 'story', 'save', 'audio', 'menus', 'game']) {
     const filename = path.join(root, 'js', name + '.js');
     vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
   }
   game.paintPanel = () => { choices.children = game.panel?.rows.map(() => element); };
+  game.settings = vm.runInContext('settings', game);
   return {game, music: vm.runInContext('music', game), theme: () => vm.runInContext('bramMusic', game)};
 }
 
@@ -97,8 +98,60 @@ test('credits music respects mute and hands off to the yard or victory report', 
   assert.ok(!music.loop && !music.paused);
 });
 
-test('the gramophone plays every local track once and hands playback back to the barn', () => {
+test('Hard and Udder Chaos have distinct looping music that continues into relays', () => {
   const {game, music} = barnAudio();
+  game.mode = 'field';
+  game.field = {diff: 2};
+  game.syncMusic();
+  assert.equal(music.src, './music/hard.mp3');
+  game.field = {diff: 3};
+  game.syncMusic();
+  assert.equal(music.src, './music/udder_chaos.mp3');
+  assert.ok(music.loop && !music.paused);
+  music.currentTime = 11;
+  game.mode = 'arena';
+  game.syncMusic();
+  assert.equal(music.currentTime, 11);
+});
+
+test('the mystery track gives a clue without interrupting playback and unlocks with Bram’s purchase', () => {
+  const {game, music} = barnAudio();
+  game.musicPlayer();
+  const slot = game.panel.rows.findIndex(row => row.song === 'hard') + 1;
+  const mystery = game.panel.rows[slot];
+  assert.equal(mystery.label, '???');
+  assert.ok(mystery.locked && !mystery.song && !mystery.run);
+  game.panel.rows[slot - 1].run();
+  game.panel.sel = slot;
+  game.choose();
+  assert.match(game.panel.body, /Hard.*20 relays.*Bram/);
+  assert.doesNotMatch(game.panel.body, /Udder Chaos/);
+  assert.equal(music.src, './music/hard.mp3');
+  assert.ok(!music.paused);
+  game.backPanel();
+  vm.runInContext('profile.eligible = true; profile.parts = chaos.cost', game);
+  game.musicPlayer();
+  game.panel.sel = slot;
+  game.choose();
+  assert.match(game.panel.body, /Udder Chaos.*30 Parts.*Bram/);
+  assert.ok(music.paused);
+  game.backPanel();
+  game.marketMenu();
+  game.panel.sel = game.panel.rows.findIndex(row => row.item.key === 'chaos');
+  game.choose();
+  game.backPanel();
+  vm.runInContext('profile = newProfile(); readSave()', game);
+  game.musicPlayer();
+  assert.equal(game.panel.rows[slot].label, 'Udder Chaos');
+  game.panel.sel = slot;
+  game.choose();
+  assert.equal(music.src, './music/udder_chaos.mp3');
+  assert.ok(!music.loop && !music.paused);
+});
+
+test('the unlocked gramophone plays every local track once and hands playback back to the barn', () => {
+  const {game, music} = barnAudio();
+  vm.runInContext("profile.eligible = true; profile.learned.push('chaos')", game);
   const barn = music.src;
   assert.ok(music.loop);
   game.musicPlayer();

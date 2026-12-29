@@ -3,6 +3,7 @@
 function use() {
   if (panel) return;
   if (mode === 'yard') {
+    if (nearCoffeeTable()) return $('coffee-link').click();
     const gate = closest(yard, gates, 47);
     if (gate === gates[0] || gate === gates[1]) enterHomeBase(gate === gates[1]);
     if (gate === gates[2]) settingsPanel();
@@ -20,7 +21,7 @@ function use() {
     const o = fieldObject();
     if (!o) return;
     if (o.type === 'catch') {
-      o.spy.hp = 0;
+      wound(field, o.spy, o.spy.hp, 'daisy');
       sfx('lock');
       return say('Saboteur caught · Cable safe.');
     }
@@ -75,7 +76,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (!gameKeys.has(e.code) || e.altKey || e.metaKey || e.ctrlKey) return;
-  if (e.target.closest?.('.tools') && ['Enter', 'Space'].includes(e.code)) return;
+  if (e.target.closest?.('.tools, #coffee-link') && ['Enter', 'Space'].includes(e.code)) return;
   if (mode === 'credits') {
     if (['Enter', 'Escape', 'Space'].includes(e.code)) {
       e.preventDefault();
@@ -169,9 +170,17 @@ function pointerAt(e) {
 canvas.addEventListener('pointermove', e => {
   if (fireStick.id !== null || (firePointer !== null || e.pointerType === 'touch') && e.pointerId !== firePointer) return;
   pointer = pointerAt(e);
+  canvas.style.cursor = mode === 'yard' && !panel && atCoffeeTable(pointer) ? 'pointer' : '';
   if (!panel && (mode === 'field' || mode === 'arena') && e.pointerType !== 'touch') aimInput = 'mouse';
 });
+// Open on a completed click or tap, never on walking past the table or starting a drag.
+let coffeePress = false;
+canvas.addEventListener('click', e => {
+  if (coffeePress && mode === 'yard' && !panel && atCoffeeTable(pointerAt(e))) $('coffee-link').click();
+  coffeePress = false;
+});
 canvas.addEventListener('pointerdown', e => {
+  coffeePress = false;
   if (e.button !== 0 || panel || firePointer !== null || fireStick.id !== null) return;
   audioStart();
   document.activeElement?.blur?.();
@@ -199,6 +208,11 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (mode === 'yard') {
+    if (atCoffeeTable(pointer)) {
+      coffeePress = true;
+      yardGoal = null;
+      return;
+    }
     if (onYardRoad(pointer.y)) {
       if (pointer.x >= W - 100) return yardGoal = creditsPath;
       if (pointer.x <= 80) return yardGoal = {x: 0, y: 250};

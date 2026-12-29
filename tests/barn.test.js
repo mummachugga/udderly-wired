@@ -20,6 +20,20 @@ function barnGame() {
   return code => vm.runInContext(code, game);
 }
 
+test('the coffee table uses the credits link only when Daisy interacts nearby in the yard', () => {
+  const run = barnGame();
+  run(`let visits = 0;
+    document.getElementById = id => id === 'coffee-link' ? {click: () => visits++} : null;
+    switchMode('yard'); use();
+    yard = {x:coffeeTable.x, y:coffeeTable.y + 6};`);
+  assert.equal(run('visits'), 0);
+  run('use()');
+  assert.equal(run('visits'), 1);
+  assert.ok(run("mode === 'yard' && !panel"));
+  run("panel = {}; use(); panel = null; switchMode('barn'); use()");
+  assert.equal(run('visits'), 1);
+});
+
 test('the hen wanders, stops, pecks and calls while staying on the barn floor', () => {
   const run = barnGame();
   run('enterHomeBase(); Math.random = seeded(147)');

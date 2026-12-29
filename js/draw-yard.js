@@ -124,8 +124,63 @@ function yardGround() {
     g.quadraticCurveTo(908, 123 + k * 4, 1000, 89 + k * 4);
     g.stroke();
   }
+  drawCoffeeTable();
 }
 let yardCache;
+
+function drawCoffeeTable() {
+  const {x, y, width, height} = coffeeTable;
+  g.save();
+  g.translate(x, y);
+  oval(3, -1, 82, 7, '#48573366');
+  for (const side of [-1, 1]) {
+    const post = side * 62;
+    rect(post - 4, -63, 9, 63, '#503b2a');
+    rect(post - 2, -60, 4, 59, '#b9824f');
+  }
+  // Painted board and brass tacks, like the gate signs.
+  rect(-width / 2, -height, width, 60, '#46362a');
+  rect(-83, -111, 166, 54, '#344d40');
+  rect(-83, -111, 166, 3, '#dfbd7d');
+  rect(-83, -60, 166, 3, '#af814b');
+  for (const dx of [-80, 77]) {
+    rect(dx, -105, 3, 3, honey);
+    rect(dx, -66, 3, 3, honey);
+  }
+  label('Enjoyed the game?', 0, -99, 15, ivory, 'center', 'Georgia');
+  label('You can buy me a', 0, -83, 13, ivory, 'center', 'Georgia');
+  label('coffee on Ko-fi ↗', 0, -68, 14, '#ffda85', 'center', 'Georgia');
+
+  // Gingham cloth with a little wooden plaque hung over the front.
+  rect(-74, -33, 148, 24, '#563927');
+  for (let j = 0; j < 3; j++) {
+    for (let i = 0; i < 24; i++) {
+      rect(-72 + i * 6, -32 + j * 6, 6, 6, ['#fff0cb', '#e79678', '#b14439'][(i % 2) + (j % 2)]);
+    }
+  }
+  rect(-72, -26, 144, 12, '#7a251833');
+  rect(-69, -23, 138, 21, '#523722');
+  rect(-67, -21, 134, 17, '#f1cc85');
+  label("Milk's on the house!", 0, -12, 12, '#55301f', 'center', 'Georgia');
+
+  // Enamel mug and a banded milk churn.
+  sprite(['.kkkkkkkkkk...', '.kcccccccck...', '.kwwwwwwwwkkk.', '.kwrrwrrwwkwk.',
+          '.kwrrrrrwwkwk.', '.kwwrrrwwwkkk.', '.kwwwrwwssk...', '..kssssssk....', '...kkkkkk.....'],
+    {k:'#492f24', c:'#784329', w:'#fff4d4', r:'#ce493d', s:'#ddc699'}, -34, -29);
+  sprite(['....kkkkk....', '...kssshhk...', '....kwhhk....', '..kkkssskkk..', '.kswhhhhhhsk.',
+          '.kkkkkkkkkkk.', '.kswwssssshk.', '.kswwssssshk.', '.kswwssssshk.', '.kshhhhhhhhk.', '.kkkkkkkkkkk.'],
+    {k:'#3f4d47', w:'#f3f2d3', s:'#bccfc2', h:'#849f98'}, 34, -29);
+  g.restore();
+}
+
+function drawCoffeeSteam() {
+  const {x, y} = coffeeTable;
+  const t = reduceMotion.matches ? 0 : yardTime;
+  for (let i = 0; i < 2; i++) {
+    const rise = (t * 9 + i * 7) % 14;
+    rect(x - 38 + i * 6 + Math.sin(rise * .55) * 2, y - 49 - rise, 2, 4, '#fff8dbcc');
+  }
+}
 
 function gateIcon(i, x, y) {
   const c = ['#e6a368', '#b1cac0', '#e6c979'][i];
@@ -215,12 +270,13 @@ function drawYard() {
   if (!yardCache) yardCache = cacheDrawing(W, H, yardGround);
   g.drawImage(yardCache, 0, 0);
   gates.forEach((_, i) => gateDraw(i));
+  drawCoffeeSteam();
   cow(yard, yardFacing, 1.5, false, Math.floor(yardWalkDistance / 15) % 4);
   fence(-2, H - 7, W + 4);
-  if (!closest(yard, gates, 47)) {
-    label('DAISY', yard.x, yard.y + 20, 10, '#3c492f');
-  }
   const gate = closest(yard, gates, 47);
+  const coffee = nearCoffeeTable();
+  if (!gate && !coffee) label('DAISY', yard.x, yard.y + 20, 10, '#3c492f');
+  if (coffee && !touchUI) plaque('E · Open Ko-fi ↗', coffeeTable.x, Math.min(yard.y - 52, coffeeTable.y - coffeeTable.height - 16));
   if (gate && !touchUI) plaque('E · ' + gate.name, yard.x, yard.y + 24);
   drawRoadSigns();
   if (fade) rect(0, 0, W, H, 'rgba(18,25,22,' + Math.min(1, fade / .65) + ')');

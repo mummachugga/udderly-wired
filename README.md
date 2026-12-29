@@ -14,6 +14,8 @@ Follow the road right in the **Staging Yard** or click the **Credits** sign to w
 
 Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.
 
+**The barn has four turret slots shared by all roads.** On each road, the first relay opens one local slot and each later relay opens two. At a junction, a turret uses one slot on a powered road with room. Destroyed turrets free their slots. Upgrades, fences and the second silo head use no extra slots.
+
 **Daisy starts with three hearts shared across the field and relays.** Contact with an enemy costs a heart, except for the harmless Saboteur. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
 
 **Lane rescues cost farm HP.** The first costs 5, the second 10 and every later rescue 15. The cost comes straight out of the farm, bypassing defenses. Farm HP cannot be restored during a run. If it reaches zero, you lose. Check the warning under Daisy’s hearts before taking a risk. Relay knockouts cost no farm HP.
@@ -24,11 +26,11 @@ Daisy can have one standing fence per lane. Buy **Fencer** from Bram for 10 Part
 
 The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
 
-**Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. A fallen farm banks half, rounded up. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
+**Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. If the farm falls, you keep half rounded up, up to one Part per lane sheep Daisy or a turret helped defeat. Catching a Saboteur counts. The silo and barn recoil alone earn no credit. Pause to check how many Parts you would keep. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
 
 Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road. On Medium, guards patrol and deeper guarded sockets discharge a ring. Hard adds live cables and reinforcements during long contests. Watch the flashing cable and move away before it turns pink.
 
-**Collect Scrap on the roads.** Each lane kill leaves 2 Scrap. Walk within 32 units to pull it in. Nearby drops stack and stay until collected or the run ends. Passive income adds 1 Scrap per live battlefield second. Relay enemies drop none.
+**Collect Scrap on the roads.** Each regular lane kill drops 4 Scrap. Sheep released by a Horde drop 2 each. Walk within 32 units to pull in a pile. Nearby drops stack and stay until collected or the run ends. There is no passive income. Relay enemies drop nothing.
 
 ## Between runs
 
@@ -36,13 +38,15 @@ Talk to **Bram** in the upper-left corner of the home barn. Press **E** or tap h
 
 **Blueprints** handles equipment upgrades and tower research. The Heart Monitor opens research for up to six hearts. The gun opens shared damage, range and fire-rate upgrades for both weapons. Purchases spend banked Parts immediately and apply across difficulties on your next new run. Resume keeps the original loadout.
 
+**Seed Spitter research.** Research Tier II for 4 Parts to unlock **Extra Damage** for 10 Parts. It adds 1 damage per kernel at every tier except against Armored Sheep. Then **Armor Piercing Rounds** costs 10 Parts and extends that bonus to Armored Sheep, raising each hit from 1 to 2 damage after armor. The full path costs 24 Parts.
+
 **Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
-Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** tab. Click the tabs or use the left and right arrows to switch between Bram and the field guide. A new enemy pauses the game once to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
+Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** tab. Click the tabs or use the left and right arrows to switch between Bram and the field guide. Each **Missing ???** entry opens when you unlock the difficulty that introduces that sheep. The first time you encounter a sheep, the game still pauses to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
 
 ## Scouting and waves
 
-**Medium introduces Armored Sheep and Saboteurs.** Break through armor with heavy hits. Only Daisy can stop a Saboteur. Look for blue wool, a mask and wire cutters. Shoot twice, or get close and press **E** or tap **Catch**. You have eight seconds once it starts cutting. A cut knocks out turrets that rely on the post for 25 seconds. Reconnect at the post to restore power early. Hard adds Veterinarians that heal the flock.
+**Medium introduces Armored Sheep and Saboteurs.** Break through armor with heavy hits. Only Daisy can stop a Saboteur. Look for blue wool, a mask and wire cutters. Shoot twice, or get close and press **E** or tap **Catch**. You have eight seconds once it starts cutting. A cut disables turrets and blocks new construction on ground that relies on that post for 25 seconds. Another powered road can still supply shared ground. Reconnect at the post to restore power early. Hard adds Veterinarians that heal the flock.
 
 **Watch the minimap for approaching sheep.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard and Udder Chaos. Night Vision Goggles expand Daisy’s sight on both maps. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 
@@ -52,9 +56,22 @@ The green outline shows where Daisy can build now. Blue stripes show the ground 
 
 **Spread out your turrets.** Starting on wave 3, purple Shockers send out electric rings when Daisy or a turret gets close. A ring costs Daisy one heart and each turret it crosses 8 HP. Watch for their purple markers on the minimap. Four hits can wreck a fresh Seed Spitter.
 
-**Each orange diamond marks a gathering Horde.** Easy sends four Flocklings after 60 seconds. Medium sends five after 45 seconds. Hard starts two independent countdowns, each for six Flocklings after 30 seconds. Capture a marked post to stop its group. Other clocks keep their remaining time. All clocks pause during wiring and menus. Multiple marks can appear on the same road when fewer roads remain.
+**Each orange diamond marks a gathering Horde of four sheep.** Capture the marked post before time runs out for **16 Scrap immediately**. You still need the full relay price to begin. Even killing all four sheep earns only 8 Scrap. Other clocks keep ticking from where they left off. All clocks pause during wiring and menus. Multiple marks can appear on the same road when fewer roads remain.
 
-Every fifth regular wave brings a Breaker and an extra pack of runners. Each five-wave milestone also adds one runner to subsequent waves. Easy sends reinforcements down the main attack lane. Medium sends them down a second road. On Hard, the flank times its departure to reach the barn with the Breaker. The wave preview lists enemies by lane. Victory records your fastest battlefield time for each difficulty, excluding menus and wiring.
+**Watch the countdown for specials.** Hordes start with four Flocklings. From 2:00 of battlefield time, a Breaker replaces the first Flockling. Another slot turns special every two countdown intervals. The forecast uses the time the Horde will actually leave the post, including an early release during The Great Escape.
+
+| Difficulty | Countdown | Simultaneous marks | One special | Two | Three | All four |
+|---|---:|---:|---:|---:|---:|---:|
+| Easy | 60s | 1 | 2:00 | 4:00 | 6:00 | 8:00 |
+| Medium | 45s | 1 | 2:00 | 3:30 | 5:00 | 6:30 |
+| Hard | 30s | 2 | 2:00 | 3:00 | 4:00 | 5:00 |
+| Udder Chaos | 30s | 2, then 3 | 2:00 | 3:00 | 4:00 | 5:00 |
+
+On **Hard**, only one Horde can send specials in any 30 seconds. The rest send four Flocklings. Stopping the first mark can shift the specials to another road. On **Udder Chaos**, every mark escalates independently. Three marks can send **12 specials at once** from 5:00.
+
+A Shocker takes the second slot. On Easy the last two slots add another Breaker and Shocker. From Medium onward, the third is an Armored Sheep. Medium adds a Saboteur if the road has a cable to cut, otherwise another Breaker. Hard and Udder Chaos send a Veterinarian or, on alternating posts with a cable to cut, a Saboteur.
+
+Every fifth regular wave brings a Breaker and an extra pack of runners. Each five-wave milestone also adds one runner to subsequent waves. Easy sends reinforcements down the main attack lane. Medium sends them down a second road. On Hard and Udder Chaos, the flank times its departure to reach the barn with the Breaker. Timed assaults and Stampedes keep their starting points if you capture a relay after the attack begins. The wave preview lists enemies by lane. Victory records your fastest battlefield time for each difficulty, excluding menus and wiring.
 
 ## Roads and the cellar
 
@@ -74,7 +91,9 @@ Win Hard with all 20 relays captured in the same run to reveal Bram’s 30-Part 
 | 4 | A coordinated counterattack threatens all five roads. |
 | 5 | Use any cellar lever to start the final assault. Press **E** or tap **Overload** at a glowing post to disrupt a system once per road. |
 
-On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers recover faster from EMPs and Fence Coils resist Shocker rings.
+At 70% and 35% HP, the Motherboard raises a blue shield for three seconds. Towers switch to other targets while the shield blocks damage. The Creek circuit’s exposure timer pauses until the shield drops.
+
+On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers lead moving targets and recover faster from EMPs, and Fence Coils resist Shocker rings.
 
 ## Controls
 
@@ -107,17 +126,4 @@ Play in portrait or landscape. Tap a sign or its matching button to walk there. 
 
 **Load Game** opens the home barn. If you have a checkpoint, Daisy arrives at the **Battle Field** board. Press **E** or click the board, then choose **Resume** to continue. Choosing a difficulty lets you resume or start a new run. Your checkpoint is replaced when you confirm **Enter the field**.
 
-Press **Esc** and choose **Return to Home** to go straight to the **Battle Field** board, or **Return to Yard** to visit the staging yard. Both choices save the current battlefield. Leaving an unfinished relay restores its entry checkpoint. Dash recharge and a spent Emergency Battery carry over. Chuck’s throw and its remaining hypnosis time stay with the run. The game also saves at run start and on relay entry and return. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.
-
-## Design documents
-
-| Document | What it answers |
-|---|---|
-| [Implementation plan](docs/plan.md) | Which gameplay and release checks should we run after changes? |
-| [Farm and campaign](docs/farm-and-campaign.md) | How do the lanes, landscape and final assault fit together? |
-| [Lane defense](docs/lane-defense.md) | What does Daisy build, what do sheep attack, and what survives a breach? |
-| [Bram, equipment and Lore](docs/bram-and-daisy-progression.md) | What are the equipment prices, abilities and story milestones? |
-| [Blueprints and run progression](docs/upgrade-table-and-run-progression.md) | How do Parts, weapon upgrades, and tower tiers work across runs? |
-| [Territory capture](docs/territory-capture.md) | How does Daisy wire a relay under pressure, and what happens when she loses her last heart? |
-| [Staging Yard and controls](docs/staging-yard-and-controls.md) | How do movement, mouse aiming, keyboard shooting and interaction work across both maps? |
-| [Runtime and audio](docs/runtime-and-audio.md) | How does the game freeze the battlefield and which MP3 plays in each scene? |
+Press **Esc** and choose **Return to Home** to go straight to the **Battle Field** board, or **Return to Yard** to visit the staging yard. Both choices save the current battlefield. Leaving an unfinished relay restores the hearts, Dash charges and recharge timer you had on entry. A spent Emergency Battery stays spent. Chuck’s throw and its remaining hypnosis time stay with the run. The game also saves at run start, on relay entry and return, and when you throw the cellar lever. If the browser blocks local storage, progress lasts for the current session. Browsers that restrict autoplay start the music on your first input.

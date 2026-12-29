@@ -8,19 +8,24 @@ const vm = require('node:vm');
 const files = ['core','research','story','abilities','player','field','assault','motherboard',
   'guide','arena','building','save','menus','hen','controls','draw-field','game'];
 const gameCode = files.map(n => fs.readFileSync(path.join(__dirname,'../js',n+'.js'),'utf8')).join('\n');
-const play = vm.compileFunction(gameCode + '\nreturn (' + pilot.toString() + ')(options);',
+function compile(extension = '', prepare = source => source) {
+  return vm.compileFunction(prepare(gameCode) + '\n' + extension + '\nreturn (' + pilot.toString() + ')(options);',
   ['options','document','window','localStorage','Math','Audio','moveStick','fireStick','touchUI',
     'music','sfx','playCluck','resetTouch','syncMusic','updateChrome','requestAnimationFrame','audioLevels','cacheDrawing']);
-function run(options, store = new Map()) {
+}
+const play = compile();
+function run(options, store = new Map(), simulate = play) {
   const noop = () => {};
   const element = {width:990, height:450, getContext:noop, addEventListener:noop, querySelector:()=>({})};
   const doc = {...element, getElementById:()=>element, createElement:()=>element};
   const storage = {getItem:k=>store.get(k), setItem:(k,v)=>store.set(k,v), removeItem:k=>store.delete(k)};
-  return play(options,doc,element,storage,Object.create(Math),class {addEventListener(){}},
+  return simulate(options,doc,element,storage,Object.create(Math),class {addEventListener(){}},
     {x:0,y:0},{id:null},false,null,noop,noop,noop,noop,noop,noop,noop,noop);
 }
 
-function pilot({diff,loadout,strategy,seed,campaign}) {
+module.exports = {compile,run};
+
+function pilot({diff,loadout,strategy,seed,campaign,capacity}) {
   paintPanel = () => {};
   const items = [...researchByKey.keys()].filter(k => !['chaos','blueprint0'].includes(k));
   if (loadout === 'list') return ['vanilla', ...items, 'max'];
@@ -127,6 +132,7 @@ function pilot({diff,loadout,strategy,seed,campaign}) {
     pick(panel.rows.findIndex(r=>r.model===model));
     log.built++;
   }
+  if (capacity) return capacityPilot(capacity,{f,mid,log,traced,pick,walk,aimFor,build,step,wire});
   const rush = strategy==='rush', march = strategy==='march';
   const ambush = strategy.startsWith('ambush');
   const late = strategy.includes('late');
@@ -139,8 +145,8 @@ function pilot({diff,loadout,strategy,seed,campaign}) {
       if (!placementIssue(f,spot)) slots.push(spot);
     }
   }
-  const target = rush ? 2 : Number(strategy.match(/\d+/)?.[0] || 16);
-  const reserve = laneCount*(225+(march?150:0)) + (owns(f,'fencer')?105:0) + (ambush?1080:0);
+  const target = rush ? 2 : Math.min(turretLimit(0), Number(strategy.match(/\d+/)?.[0] || turretLimit(0)));
+  const reserve = laneCount*(225+(march?150:0)) + (owns(f,'fencer')?105:0) + (ambush?laneCount*turretLimit(5)*30:0);
   const line = [];
   if (ambush) for (let row=0; row<20; row++) {
     for (const x of row%2?[1788,1753]:[1753,1788]) line.push({x,y:80+row*34});
@@ -151,7 +157,7 @@ function pilot({diff,loadout,strategy,seed,campaign}) {
     const missing = slots.find(s=>!f.towers.some(t=>dist(t,s)<5));
     const nextModel = model && f.towers.filter(t=>t.model===model).length<3 && f.towers.length>=(late?9:2) ? model : 0;
     const t = f.towers.find(t=>t.tier<3 && owns(f,'tier'+(t.tier+1)+'-'+t.model));
-    if (t && f.towers.length>=5 && f.scrap>=towerPlans[t.model].costs[t.tier-1]) {
+    if (t && f.towers.length>=target && f.scrap>=towerPlans[t.model].costs[t.tier-1]) {
       if(dist(p,t)>2) walk(p,t);
       else {buildPanel();pick(0); log.upgrades++;}
     } else if (missing && f.towers.length<target && f.scrap>=towers[nextModel].cost) {
@@ -195,11 +201,12 @@ function pilot({diff,loadout,strategy,seed,campaign}) {
       return;
     }
     const dest = fieldObjects(f).find(o=>o.lane===lane && ['post','lever'].includes(o.type));
+    if (dest.type==='post' && f.scrap<relayPrice(f.held[lane]+1)) {
+      const drop = closest(p, f.drops.filter(d=>!d.pulling),Infinity);
+      walk(p,drop || {x:175,y:mid+95});
+      return;
+    }
     if (dist(p,dest)<34) {
-      if (dest.type==='post' && f.scrap<relayPrice(f.held[lane]+1)) {
-        walk(p,{x:dest.x,y:dest.y-15});
-        return;
-      }
       use();
       if (panel?.type==='Cellar lever') {
         pick(0);

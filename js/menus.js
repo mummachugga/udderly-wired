@@ -145,20 +145,22 @@ function resumeCheckpoint() {
   enterBattlefield(structuredClone(saved));
 }
 function briefing(diff, back) {
-  const hint = profile.learned.includes('adapter') ? 'Your Field adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire. Walk near dropped Scrap to collect it.';
+  const hint = profile.learned.includes('adapter') ? 'Your Field Adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
-  const relayHint = 'Relays start at 25 Scrap. Capture relay ' + bonusInterval + ' for a bonus Part and a longer march for sheep on that road. Capture the relay marked with a diamond to stop a horde.';
+  const economy = 'Walk over drops for ' + killScrap + ' Scrap per kill or ' + hordeScrap + ' per Horde sheep. Capture a ◆ relay in time for +' + hordeBonus + ' Scrap.';
+  const relayHint = 'Relays start at 25 Scrap. The barn holds 4 turrets. Each road adds 1 slot at relay 1 and 2 at each later relay. Relay ' + bonusInterval + ' gives a bonus Part and a longer march for sheep.';
   const roadHint = [
-    'Two roads meet at the barn gate.',
-    'Three roads cross on their way to the barn gate.',
-    'Four roads merge and split. Two Hordes can gather at once.',
-    'Five roads. Two Hordes become three when you finish your second road. Watch for OCD countermeasures.'
+    'Two roads meet at the barn gate. Hordes gain a special every 2 minutes from 2:00.',
+    'Three roads cross. Hordes gain a special at 2:00 and every 90 seconds after.',
+    'Four roads, two Horde clocks. From 2:00, one Horde per 30 seconds can send specials. All four slots turn special by 5:00.',
+    'Five roads. Finish two to face three Hordes at once. From 2:00 every Horde gains a special each minute. Watch for OCD countermeasures.'
   ][diff];
   const objective = 'Rewire all five relays on ' + needed({diff}) + ' ' + (diff ? 'lanes' : 'lane') +
     ' to unlock the cellar lever.';
   showPanel('Pre-level', 'The flock is coming', [
     'Since Gerald died, his cellar computer has taken control of the flock.',
-    roadHint + buildHint, hint, relayHint, objective
+    roadHint + buildHint, hint, economy, relayHint, objective,
+    'If the farm falls, keep half your Parts rounded up. Each lane sheep Daisy or a turret helped defeat secures one Part toward that limit.'
   ].join(' '), [{
     label: 'Enter the field',
     note: levels[diff] + ' · ' + (diff + 2) + ' lanes',
@@ -198,9 +200,15 @@ function selectDifficulty(diff) {
   }], () => battleMenu(diff + 1));
 }
 function musicPlayer() {
-  const rows = Object.entries(musicTracks).map(([song, {title}]) => ({
-    label: title, song, run: () => selectSong(panel.song === song ? '' : song)
-  }));
+  const rows = Object.entries(musicTracks).map(([song, {title}]) => {
+    if (song === 'chaos' && !unlocked(3)) {
+      const reason = profile.eligible
+        ? 'Buy ' + chaos.name + ' for ' + chaos.cost + ' Parts at Bram’s Black Market.'
+        : 'Win Hard with all 20 relays powered, then visit Bram’s Black Market.';
+      return {label: '???', locked: true, reason};
+    }
+    return {label: title, song, run: () => selectSong(panel.song === song ? '' : song)};
+  });
   rows.push({label: 'Back to barn', note: '‹', run: closePanel});
   if (!$('sleeve').hasAttribute('src')) $('sleeve').src = $('opening-art').src;
   showPanel('Gramophone', 'Music Player', 'Choose a song', rows, closePanel, {song: ''});
@@ -295,13 +303,19 @@ function describeResearch() {
   } else if (page) {
     const model = page - 1, tier = item.tier || 1;
     const learned = [...profile.learned, item.key];
+    if (item.key === 'piercing0' && !owns(profile,'damage0')) learned.push('damage0');
     const spec = towerSpec(learned, model, tier);
     const currentTier = item.tier && !owns(profile,item.key) ? Math.max(1,tier-1) : tier;
     const current = towerSpec(profile.learned, model, currentTier);
     const change = (a,b) => a === b ? b : a + ' → ' + b;
-    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
+    if (item.key === 'piercing0') {
+      detail += '\nAgainst armor · ' + change(current.armorHit - 2, spec.armorHit - 2) + ' damage per kernel';
+    } else {
+      detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
+    }
     if (tier === 3) detail += '\n' + tierDefense[model];
     panel.demo = makeDemo(model, tier, learned);
+    if (item.key === 'piercing0') panel.demo.enemies[0].kind = 'armored';
   } else {
     const gear = equipment.find(g => g.ranks.includes(item));
     const current = (owns(profile,gear.key) ? 'Current · ' : 'After purchase · ') + item.format(stat(profile,item.id));
@@ -352,6 +366,7 @@ function pauseGame() {
     const roster = lanes.map(lane => waveOrigin(field, lane) + ' · ' + waveRoster(plan, lane));
     message = 'Wave ' + field.wave + ' · ' + levels[field.diff] + '\n' + roster.join('\n');
   }
+  message += '\nParts banked if the farm falls now · ' + defeatPayout(field) + ' of ' + field.parts;
   showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{
     label: 'Resume',
     run: closePanel
@@ -379,7 +394,8 @@ function resultMenu() {
     ' · ' + levels[field.diff] + ' personal best ' + clockTime(bestTimes.get(field.diff)) + '.' : '';
   const balance = field.parts + ' Parts carried · ' + field.deposit + ' banked · ' + (field.parts - field.deposit) + ' lost. Home balance · ' + profile.parts + ' Parts.';
   const defeat = (field.rescueDefeat ? 'Daisy’s rescue used the last of the farm’s HP.' : 'Gerald’s cellar keeps humming.') +
-    ' You keep ' + defeatPercent + ' of carried Parts, rounded up.';
+    ' You can keep ' + defeatPercent + ' of carried Parts, rounded up. Daisy and your turrets helped defeat ' +
+    field.defenseKills + ' lane sheep, securing one Part each toward that limit.';
   showPanel('Run complete', won ? field.diff === 3 ? 'The last recording' : 'The flock is free' : 'The barn has fallen', (won ? report : defeat) + '\n' + balance, [{
     label: 'Visit Blueprints',
     run: () => {
@@ -400,7 +416,7 @@ function finish(result) {
   field.finished = result;
   field.drops = [];
   recordResult(field);
-  field.deposit = result === 'victory' ? field.parts : Math.ceil(field.parts * defeatRetention);
+  field.deposit = result === 'victory' ? field.parts : defeatPayout(field);
   profile.parts += field.deposit;
   if (result === 'victory') recordVictory(field.diff, field.time);
   checkpoint();

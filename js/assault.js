@@ -2,6 +2,50 @@
 
 // A Horde belongs to a particular post, even when a nearer one comes online.
 const hordeInterval = [60, 45, 30, 30];
+const markedRelay = (f, lane, depth) => f.hordes.some(h => h.lane === lane && h.depth === depth);
+function validHordeKind(diff, kind) {
+  return ['flockling','breaker','shocker'].includes(kind) ||
+    (diff >= 1 && (kind === 'armored' || kind === 'saboteur')) ||
+    (diff >= 2 && kind === 'vet');
+}
+// Each step lasts two countdowns. Use battlefield time at release, allowing
+// for 60 Hz rounding at the exact stage and cooldown boundaries.
+function hordeRoster(f, mark, at, lastSpecial = f.lastHordeSpecial) {
+  const time = at + 1e-7;
+  const roster = ['flockling','flockling','flockling','flockling'];
+  if (time < 120 || (f.diff === 2 && time - lastSpecial < 30)) return roster;
+  const stage = 1 + Math.floor((time - 120) / (2 * hordeInterval[f.diff]));
+  roster[0] = 'breaker';
+  if (stage >= 2) roster[1] = 'shocker';
+  if (stage >= 3) roster[2] = f.diff === 0 ? 'breaker' : 'armored';
+  if (stage >= 4) {
+    // A Saboteur needs a captured cable. On Hard and Chaos alternate
+    // support by post so simultaneous groups can have different jobs.
+    const cuts = f.held[mark.lane] > 0 && (f.diff === 1 || (mark.lane + mark.depth) % 2 === 0);
+    if (f.diff === 0) roster[3] = 'shocker';
+    else if (cuts) roster[3] = 'saboteur';
+    else roster[3] = f.diff === 1 ? 'breaker' : 'vet';
+  }
+  return roster;
+}
+function hordeWarnings(f) {
+  const escape = f.event?.key === 'escape' && !f.event.active ? f.event.remaining : Infinity;
+  const warnings = f.hordes.map(h => ({...h, remaining: Math.min(h.remaining, escape)}));
+  // Project the shared cooldown without consuming it. Ties use release order,
+  // while the HUD keeps each mark in its original row.
+  let lastSpecial = f.lastHordeSpecial;
+  for (const h of [...warnings].sort((a, b) => a.remaining - b.remaining)) {
+    const at = f.time + h.remaining;
+    h.roster = hordeRoster(f, h, at, lastSpecial);
+    if (h.roster[0] !== 'flockling') lastSpecial = at;
+  }
+  return warnings;
+}
+function hordeLabel(h) {
+  const count = h.roster.filter(kind => kind !== 'flockling').length;
+  const suffix = count === 1 ? ' · Breaker' : count ? ' · ' + count + ' specials' : '';
+  return roadName(h.lane) + ' ' + h.depth + suffix;
+}
 function hordeLimit(f) {
   if (f.bossLane >= 0) return 0;
   const clocks = f.diff < 2 ? 1 : f.diff === 3 && done(f) >= 2 ? 3 : 2;
@@ -28,22 +72,25 @@ function fillHordes(f) {
 function advanceHordes(f, dt, releaseAll = false) {
   const expired = f.hordes.filter(h => releaseAll || (h.remaining -= dt) <= 1e-8);
   if (!expired.length) return;
-  for (const {lane, depth} of expired) {
-    for (let i = 0; i < Math.min(6, 4 + f.diff); i++) {
-      f.pending.push({lane, relay: depth, kind: 'flockling', at: i * .48});
-    }
+  const released = [];
+  for (const h of expired) {
+    const roster = hordeRoster(f, h, f.time);
+    if (roster[0] !== 'flockling') f.lastHordeSpecial = f.time;
+    released.push(hordeLabel({...h, roster}));
+    roster.forEach((kind, i) => {
+      f.pending.push({lane: h.lane, relay: h.depth, kind, at: i * .48});
+    });
   }
   f.hordes = f.hordes.filter(h => !expired.includes(h));
   fillHordes(f);
   if (queueStory('horde')) f.saveAfterTick = true;
-  say('Horde released · ' + expired.map(h => roadName(h.lane) + ' ' + h.depth).join(' / '));
+  say('Horde released · ' + released.join(' / '));
 }
 
 const countermeasures = {
   blackout: ['Blackout', 20, 'Relay lights off'],
   stampede: ['Operation Stampede', 0, 'All five roads'],
   surge: ['Power Surge', 10, 'Faster Shocker pulses'],
-  shortage: ['Scrap Shortage', 30, 'Passive income stops'],
   takeover: ['Hostile Takeover', 0, 'Two Saboteurs'],
   speed: ['Maximum Overdrive', 20, 'Flock speed +30%'],
   escape: ['The Great Escape', 0, 'All Hordes release'],
@@ -73,7 +120,7 @@ function advanceEvent(f, dt) {
       if (event.key === 'stampede') {
         const times = f.held.map((_, i) => marchTime(f, i, 'runner'));
         times.forEach((time, lane) => f.pending.push({
-          lane, kind:'runner', at: Math.max(...times) - time, count: 3
+          lane, kind:'runner', x:waveSpawnX(f,lane), at: Math.max(...times) - time, count: 3
         }));
       }
       const duration = countermeasures[event.key][1];
@@ -124,15 +171,22 @@ function outageAt(f, lane, depth) {
   return f.outages?.find(o => o.lane === lane && o.depth === depth);
 }
 function towerOffline(f, t) {
-  if (t.disabled > 0) return true;
-  if (!f.outages?.length || t.x <= buildLimit(0)) return false;
-  const depth = Math.ceil((t.x - buildLimit(0)) / (postX(1) - postX(0)));
-  const heights = f.held.map((_, lane) => routeY(f, lane, t.x));
-  return !f.held.some((owned, lane) => {
-    if (owned < depth || outageAt(f, lane, depth)) return false;
+  return t.disabled > 0 || !!supplyOutage(f, t);
+}
+function supplyOutage(f, p) {
+  if (!f.outages?.length || p.x <= buildLimit(0)) return null;
+  const depth = supplyDepth(p.x);
+  const heights = f.held.map((_, lane) => routeY(f, lane, p.x));
+  let first = null;
+  for (let lane = 0; lane < f.held.length; lane++) {
+    if (f.held[lane] < depth) continue;
     const [top, bottom] = buildBand(heights, lane);
-    return t.y >= top && t.y <= bottom;
-  });
+    if (p.y < top || p.y > bottom) continue;
+    const cut = outageAt(f, lane, depth);
+    if (!cut) return null; // Another road still supplies this junction.
+    if (!first || cut.remaining < first.remaining) first = cut;
+  }
+  return first;
 }
 function cutCable(f, e, dt) {
   if (!e.cutting) {

@@ -302,10 +302,13 @@ let territoryOverlay;
 function buildOverlay(f, next) {
   // Cache at the scenery's two-pixel resolution. The first pass marks the reward
   // for this relay; currently powered land always takes precedence over it.
-  const key = [next?.lane, ...f.held, ...f.towers.map(t => t.id)].join('|');
+  const key = [next?.lane, ...f.held, ...f.towers.map(t => t.id),
+    ...f.outages.map(o => o.lane + '-' + o.depth)].join('|');
   if (territoryOverlay?.field === f && territoryOverlay.key === key) return territoryOverlay;
   const scale = 2, w = Math.ceil(worldWidth / scale), h = Math.ceil(fieldHeight(f) / scale);
   const cells = new Uint8Array(w * h);
+  const free = f.held.map((held, lane) => Array.from({length: held + 1}, (_, depth) =>
+    !outageAt(f, lane, depth) && turretCount(f, lane, depth) < turretLimit(depth)));
   for (let col = 0; col < w; col++) {
     const x = col * scale + 1;
     if (x < 30 || x > worldWidth - 25) continue;
@@ -315,9 +318,10 @@ function buildOverlay(f, next) {
       const end = Math.floor((Math.min(fieldHeight(f) - 20, bottom) - 1) / scale);
       if (start <= end) cells.fill(value, col * h + start, col * h + end + 1);
     }
-    if (next && x <= buildLimit(f.held[next.lane] + 1)) mark(...buildBand(heights, next.lane), 2);
+    const segment = supplyDepth(x);
+    if (next && segment === f.held[next.lane] + 1) mark(...buildBand(heights, next.lane), 2);
     f.held.forEach((depth, lane) => {
-      if (x <= buildLimit(depth)) mark(...buildBand(heights, lane), 1);
+      if (free[lane][segment]) mark(...buildBand(heights, lane), 1);
     });
   }
   // Only the blueprint for the next capture is visible over the fog.
@@ -390,15 +394,15 @@ function drawDemo(f, ms) {
     g = context;
   }
 }
-function drawFrontiers(f, next, c) {
+function drawFrontiers(f, next, c, warnings) {
   f.held.forEach((d, lane) => {
     if (d === 5) return;
     const x = postX(d + 1), y = routeY(f, lane, x);
     post(x, y - 18, false, d + 1);
     line(x + 3, y - 29, x - 22, y - 29, '#726b52', 3);
-    const gathering = f.hordes.find(h => h.lane === lane && h.depth === d + 1);
+    const gathering = warnings.find(h => h.lane === lane && h.depth === d + 1);
     if (next?.lane !== lane && !gathering) return;
-    const name = roadName(lane) + ' ' + (d + 1) + (gathering ? ' · ' + Math.ceil(gathering.remaining) + 's' : '');
+    const name = gathering ? hordeLabel(gathering) + ' · ' + Math.ceil(gathering.remaining) + 's' : roadName(lane) + ' ' + (d + 1);
     const size = touchUI ? 16 : 11;
     g.font = 'bold ' + size + 'px monospace';
     const width = g.measureText(name).width + 12;
@@ -500,8 +504,9 @@ function drawField(hud = true) {
   }
   drawFog(f, c);
   if (overlay?.preview) drawLayer(overlay.preview);
-  drawFrontiers(f, next, c);
-  drawRelayAlerts(f);
+  const warnings = hordeWarnings(f);
+  drawFrontiers(f, next, c, warnings);
+  drawRelayAlerts(f, warnings);
   drawDaisy(f);
   drawAbilityPreview(f);
   for (const e of f.effects) if (e.kind === 'credit') {
@@ -540,7 +545,7 @@ function drawField(hud = true) {
     const o = fieldObject(), tower = nearbyTower(f);
     const prompt = o ? 'E · ' + promptFor(o) : tower ? 'B · ' + towers[tower.model].name + ' ' + tierNames[tower.tier - 1] : '';
     if (!f.stun && prompt && !panel) plaque(prompt, f.player.x - c.x, clamp(f.player.y - c.y + 24, 78, H - 58));
-    fieldHUD(f, next);
+    fieldHUD(f, next, warnings);
   }
 }
 function drawDefenses(f) {
@@ -590,7 +595,7 @@ function waveRoster(plan, lane) {
   const names = {emp:'EMP Ewe', ram:'Battering Ram', vet:'vet', armored:'Wool Tank'};
   return [...counts].map(([kind, n]) => n + ' ' + (names[kind] || kind) + (n === 1 ? '' : 's')).join(', ');
 }
-function fieldHUD(f, next) {
+function fieldHUD(f, next, warnings) {
   const plan = wavePlan(f),
     lanes = [...new Set(plan.map(p => p.lane))];
   rect(10, 10, 348, 33, '#243228ee');
@@ -605,13 +610,15 @@ function fieldHUD(f, next) {
   rect(10, 44, next ? 348 : 127, 22, '#243228ee');
   rect(20, 50, 11, 10, '#a6f9a0');
   rect(22, 52, 7, 6, '#498665');
-  label('Build ground', 37, 55, 11, ivory, 'left');
+  const site = turretSite(f, f.player);
+  label(site ? 'Turrets ' + site.count + '/' + site.limit : 'Build ground', 37, 55, 11, ivory, 'left');
   if (next) {
     rect(133, 50, 12, 10, '#547789');
     line(134, 56, 139, 51, '#b6e6fb', 2);
     line(138, 59, 144, 53, '#b6e6fb', 2);
     const depth = f.held[next.lane] + 1;
-    label('After ' + roadName(next.lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', 151, 55, 11, '#b6e6fb', 'left');
+    label(roadName(next.lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · +' + turretLimit(depth) +
+      (depth === 1 ? ' slot' : ' slots'), 151, 55, 11, '#b6e6fb', 'left');
   }
   const assault = f.wave % 5 === 0, panelHeight = 25 + lanes.length * 23;
   rect(W - 332, 10, 322, panelHeight, '#243228ee');
@@ -629,10 +636,11 @@ function fieldHUD(f, next) {
     g.fillStyle = '#d5dfbd';
     g.fillText(roster, W - 294, y, 272);
   });
-  f.hordes.forEach(({lane, remaining, depth},i) => {
+  warnings.forEach((h,i) => {
+    const {remaining, depth} = h;
     const top = 12 + panelHeight + i*21;
     rect(W - 332, top, 322, 20, '#382d27f5');
-    label('◆ ' + roadName(lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap', W - 319, top + 10, 12, '#ffceab', 'left');
+    label('◆ ' + hordeLabel(h) + ' · ' + relayPrice(depth) + ' Scrap +' + hordeBonus, W - 319, top + 10, 11, '#ffceab', 'left');
     label(Math.ceil(remaining) + 's', W - 22, top + 10, 12, remaining <= 10 ? '#ff9b79' : ivory, 'right');
   });
   drawOverview(f, plan, W);
