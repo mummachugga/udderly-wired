@@ -260,7 +260,7 @@ test('boss page stays completely hidden on sight, defeat and a tied last tick', 
     assert.equal(r('panel.rows.some(o=>o.label==="The Motherboard")'),result==='win');
     if (result==='win') {
       r('panel.sel=panel.rows.length-1;choose();readSave()');
-      assert.ok(r("!profile.bossUnread && profile.motherboard && panel.body.includes('1450 HP')"));
+      assert.ok(r("!profile.bossUnread && profile.motherboard && panel.body.includes('1900 HP')"));
     }
   }
 });
@@ -348,7 +348,7 @@ test('boot overrides the flock simultaneously without payout, damage or a second
     effect(field,'pulse',632,210);
     const assets=()=>JSON.stringify([field.farm,field.scrap,field.defenseKills,field.towers,field.fences,field.drops,field.hits]);
     const before=assets();startBoss(2);`);
-  assert.ok(r(`field.enemies.length===1 && mainframe(field).hp===1450 && assets()===before &&
+  assert.ok(r(`field.enemies.length===1 && mainframe(field).hp===1900 && assets()===before &&
     field.effects.length===positions.length && field.effects.every((fx,i)=>fx.kind==='override' &&
       fx.life===overrideDuration && fx.x===positions[i][0] && fx.y===positions[i][1])`));
   assert.ok(r('!field.event && !field.penalty && !field.pending.length && !field.hordes.length && !wavePlan(field).length'));

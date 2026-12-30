@@ -152,7 +152,7 @@ const sheepStats = {
   vet: [24, 54, 3, 3],
   ram: [86, 44, 14, 0],
   emp: [52, 48, 6, 6],
-  motherboard: [1450, 24, 20, 0],
+  motherboard: [1900, 24, 20, 0],
   boss: [270, 33, 13, 0]
 };
 // The ring reaches past the first turret to catch close-packed defenses.

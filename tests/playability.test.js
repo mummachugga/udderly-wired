@@ -82,7 +82,7 @@ test('a burst cannot skip Motherboard phases, surviving shields pause exposure a
   for (const stage of [1,2]) {
     r('burst();frames(1);checkpoint();reload()');
     assert.equal(r('mainframe(field).stage'),stage);
-    assert.equal(r('mainframe(field).hp'),1450*(stage===1 ? .7 : .35));
+    assert.equal(r('mainframe(field).hp'),r('mainframe(field).max')*(stage===1 ? .7 : .35));
     assert.ok(r('!bossOpen(mainframe(field)) && mainframe(field).shield>0'));
     const hp = r('mainframe(field).hp'), exposed = r('mainframe(field).exposed');
     r('burst();frames(178)');
