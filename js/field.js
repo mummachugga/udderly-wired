@@ -192,6 +192,7 @@ function spawn(f, lane, kind, x = waveSpawnX(f, lane)) {
   return e;
 }
 function wavePlan(f) {
+  if (motherboardActive(f)) return [];
   const lane = (f.wave - 1) % (f.diff + 2),
     a = [{
       lane,
@@ -577,17 +578,20 @@ function fieldTick(dt) {
     move(f.player, 179, dt, 30, worldWidth - 25, 28, fieldHeight(f) - 20);
     aimAndFire(f, dt);
   }
-  advanceEvent(f,dt);
   f.outages = f.outages.filter(o => (o.remaining -= dt) > 0);
-  f.nextWave -= dt;
-  if (f.nextWave <= 0) {
-    if (f.wave === 3) say('Shocker incoming! Its electric rings hit Daisy and nearby turrets.');
-    f.pending.push(...wavePlan(f));
-    f.penalty = 0;
-    f.wave++;
-    f.nextWave = Math.max(f.diff === 3 ? 11 : 8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
+  if (!motherboardActive(f)) {
+    advanceEvent(f,dt);
+    f.nextWave -= dt;
+    if (f.nextWave <= 0) {
+      if (f.wave === 3) say('Shocker incoming! Its electric rings hit Daisy and nearby turrets.');
+      f.pending.push(...wavePlan(f));
+      f.penalty = 0;
+      f.wave++;
+      f.nextWave = Math.max(f.diff === 3 ? 11 : 8, 17 - f.diff * 1.2 - Math.min(5, f.wave * .22));
+    }
+    advanceHordes(f, dt);
   }
-  advanceHordes(f, dt);
+  // Emergency Deployment uses the same queue on the tick after it fires.
   f.pending = f.pending.filter(s => {
     s.at -= dt;
     if (s.at > 0) return true;
@@ -630,13 +634,13 @@ function fieldTick(dt) {
 }
 function startBoss(lane) {
   if (field.bossLane >= 0 || field.held[lane] !== 5 || done(field) < needed(field)) return;
-  field.bossLane = lane;
-  field.hordes = [];
   if (field.diff === 3) {
     startMotherboard(field, lane);
     checkpoint();
     return;
   }
+  field.bossLane = lane;
+  field.hordes = [];
   spawn(field, lane, 'boss');
   for (let i = 0; i < field.held.length; i++) if (i !== lane) field.pending.push({
     kind: 'runner',

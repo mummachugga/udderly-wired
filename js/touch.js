@@ -189,7 +189,8 @@ function touchGuide(guide) {
     const defenses = f.wall ? 'Wall ' + Math.ceil(f.wall) : 'Fences ' + f.fences.length;
     setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
     const clocks = hordeWarnings(f).map(h => '◆ ' + hordeLabel(h) + ' ' + Math.ceil(h.remaining) + 's');
-    const wave = (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's';
+    const wave = motherboardActive(f) ? deploymentStatus(f) :
+      (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's';
     setText('threat', [wave,...clocks].join(' · ') + (clocks.length ? ' · Stop +' + hordeBonus : ''));
     primary.disabled = !o || f.stun > 0;
     secondary.disabled = f.stun > 0;

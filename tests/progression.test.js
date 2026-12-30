@@ -440,7 +440,7 @@ test('the monitor alone keeps three hearts and the base dash has one five-second
 
 test('story events queue once across purchases, Horde releases, repeated throws and defeats', () => {
   const r=game();
-  r(`profile.parts=100;for(const item of equipment) buy(item);
+  r(`gear('blueprint1','blueprint2');profile.parts=150;for(const item of equipment) buy(item);
      for(let i=0;i<10;i++){
        start();field.hordes[0].remaining=DT;tick(DT);
        ability('chuck');ability('chuck');finish('defeat');enterHomeBase()

@@ -257,13 +257,21 @@ function readSave() {
       f.player.y = clamp(f.player.y + routeY(f, lane, f.player.x) - roadY(lane), 28, fieldHeight(f) - 20);
     }
     if (!validField(f)) throw Error();
+    if (motherboardActive(f) && !f.finished) {
+      // Pre-override boss saves may still have ordinary waves scheduled.
+      // Only Emergency Deployment queues Flocklings away from a relay.
+      f.event = null;
+      f.penalty = 0;
+      f.pending = mainframe(f).circuits.includes(1) ? [] :
+        f.pending.filter(s => s.kind === 'flockling' && !s.relay);
+    }
     if (data.version < 9 && f.towers.length) {
       // Old junctions used the nearest road even when another road supplied
       // the ground. Assign the available slots in build order and keep excess.
       const existing = f.towers;
       f.towers = [];
       for (const t of existing) {
-        const site = turretSite(f, t);
+        const site = turretSite(f, t, t.model);
         if (site?.depth) t.lane = site.lane;
         f.towers.push(t);
       }

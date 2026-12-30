@@ -36,7 +36,7 @@ function use() {
     if (o.type === 'barn') return barnPanel();
     if (o.type === 'post') return enterRelay(o.lane);
     if (done(field) < needed(field) || field.bossLane >= 0) return say(promptFor(o));
-    const warning = field.diff === 3 ? 'All five roads are wired. Throw the lever to start the final assault.' :
+    const warning = field.diff === 3 ? 'The Motherboard will override the flock. All sheep self-destruct without dropping Scrap. Waves stop. Seal the Orchard hatches to cut off reinforcements.' :
       'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.';
     showPanel('Cellar lever', 'Disconnect the cellar?', warning, [{
       label: 'Throw the lever',

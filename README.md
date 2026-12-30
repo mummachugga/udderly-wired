@@ -14,7 +14,11 @@ Follow the road right in the **Staging Yard** or click the **Credits** sign to w
 
 Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.
 
-**The barn has four turret slots shared by all roads.** On each road, the first relay opens one local slot and each later relay opens two. At a junction, a turret uses one slot on a powered road with room. Destroyed turrets free their slots. Upgrades, fences and the second silo head use no extra slots.
+**The barn has four turret slots shared by all roads.** Count the white plugs on each powered post. Gerald wired one outlet at the barn fence (1) and each pasture post (2 and 4). The sorting gate and feed belt at relay 3 needed two motors. So did the cellar hoist and conveyor at relay 5. Those two posts each have two outlets. The same cable runs the whole road, with **4/1/1/2/1/2** general slots from barn to cellar on every difficulty.
+
+**Bram sells two permanent adapters for 12 Parts each.** Learn the matching 6-Part blueprint to reveal the Bale Lobber Adapter or Fence Coil Adapter. Each adds one slot for its own model at every captured relay from 2 through 5 on every road. With both, relay 3 can hold two turrets of your choice plus a Lobber and a Coil. The barn and relay 1 keep their original limits.
+
+The matching adapter fills first. Extra copies use general slots. Building still costs 45 Scrap for a Lobber or 50 for a Coil. At a junction, a turret uses the nearest powered road with a suitable opening. Destroyed turrets free their slots. Upgrades, fences and the second silo head use no extra slots.
 
 **Daisy starts with three hearts shared across the field and relays.** Contact with an enemy costs a heart, except for the harmless Saboteur. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
 
@@ -93,7 +97,9 @@ Win Hard with all 20 relays captured in the same run to reveal Bram’s 30-Part 
 | 4 | A coordinated counterattack threatens all five roads. |
 | 5 | Use any cellar lever to start the final assault. Press **E** or tap **Overload** at a glowing post to disrupt a system once per road. |
 
-At 70% and 35% HP, the Motherboard raises a blue shield for three seconds. Towers switch to other targets while the shield blocks damage. The Creek circuit’s exposure timer pauses until the shield drops.
+**When the Motherboard boots, every connected sheep self-destructs at once.** The blasts leave no Scrap, grant no defense kills and cause no collateral damage. Your defenses, farm HP, Scrap and existing drops stay in place. Queued attacks and Horde releases are canceled. Regular waves and countermeasures stop for the fight.
+
+At 70% and 35% HP, the Motherboard raises a blue shield for three seconds. Towers switch to other targets while the shield blocks damage. The Creek circuit’s exposure timer pauses until the shield drops. From 70% onward, **Emergency Deployment** can send one Flockling down each road. Overload **Hatches shut** on Orchard to cancel a deployment and prevent all future reinforcements. Sheep already deployed keep marching.
 
 On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers lead moving targets and recover faster from EMPs, and Fence Coils resist Shocker rings.
 

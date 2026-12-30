@@ -148,7 +148,7 @@ function briefing(diff, back) {
   const hint = profile.learned.includes('adapter') ? 'Your Field Adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
   const economy = 'Walk over drops for ' + killScrap + ' Scrap per kill or ' + hordeScrap + ' per Horde sheep. Capture a ◆ relay in time for +' + hordeBonus + ' Scrap.';
-  const relayHint = 'Relays start at 25 Scrap. The barn holds 4 turrets. Each road adds 1 slot at relay 1 and 2 at each later relay. Relay ' + bonusInterval + ' gives a bonus Part and a longer march for sheep.';
+  const relayHint = 'Relays start at 25 Scrap. The barn has 4 turret outlets. Most posts have 1. Gerald wired 2 motors each at the sorting gate (3) and cellar dock (5), so both have 2 outlets. Relay 3 earns a bonus Part and pushes waves back.';
   const roadHint = [
     'Two roads meet at the barn gate. Hordes gain a special every 2 minutes from 2:00.',
     'Three roads cross. Hordes gain a special at 2:00 and every 90 seconds after.',
@@ -253,7 +253,8 @@ function priceRow(item, refresh, market = false) {
     run() { if (buy(item)) refresh(); }};
 }
 function marketMenu(sel = 0) {
-  const stock = profile.eligible ? [...equipment, chaos] : equipment;
+  const stock = equipment.filter(item => !item.requires || owns(profile,item.requires));
+  if (profile.eligible) stock.push(chaos);
   showPanel('Bram · ' + profile.parts + ' Parts banked', "Bram's Black Market", purchaseHint,
     stock.map((item, i) => priceRow(item, () => marketMenu(i), true)), closePanel, {sel, market: true});
 }
@@ -270,11 +271,13 @@ function equipmentMenu(sel = 0) {
   showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Daisy’s equipment', purchaseHint,
     equipment.map((item,i) => ({
       label: item.name,
-      note: !owns(profile,item.key) ? 'Visit Bram' : !item.ranks.length ? 'Owned' :
+      note: item.requires && !owns(profile,item.requires) ? 'Needs blueprint' :
+        !owns(profile,item.key) ? 'Visit Bram' : !item.ranks.length ? 'Owned' :
         item.ranks.filter(r => owns(profile,r.key)).length + '/' + item.ranks.length + ' learned',
       run: () => item.ranks.length ? researchPanel(0, 0, i) :
         showPanel('Daisy’s equipment', item.name, item.detail, [{
-          label: 'Back to equipment', note: owns(profile,item.key) ? 'Fully equipped' : 'Visit Bram',
+          label: 'Back to equipment', note: owns(profile,item.key) ? 'Fully equipped' :
+            item.requires && !owns(profile,item.requires) ? 'Learn blueprint first' : 'Visit Bram',
           run: () => equipmentMenu(i)
         }], () => equipmentMenu(i))
     })), () => blueprintMenu(), {sel});
@@ -302,6 +305,7 @@ function describeResearch() {
     drawPortrait();
   } else if (page) {
     const model = page - 1, tier = item.tier || 1;
+    if (model && item.tier === 1 && !owns(profile,'socket' + model)) detail += ' Unlocks a ' + adapterCost + '-Part adapter at Bram’s shop.';
     const learned = [...profile.learned, item.key];
     if (item.key === 'piercing0' && !owns(profile,'damage0')) learned.push('damage0');
     const spec = towerSpec(learned, model, tier);
@@ -364,7 +368,8 @@ function pauseGame() {
     const plan = wavePlan(field);
     const lanes = [...new Set(plan.map(p => p.lane))];
     const roster = lanes.map(lane => waveOrigin(field, lane) + ' · ' + waveRoster(plan, lane));
-    message = 'Wave ' + field.wave + ' · ' + levels[field.diff] + '\n' + roster.join('\n');
+    message = motherboardActive(field) ? deploymentStatus(field) :
+      'Wave ' + field.wave + ' · ' + levels[field.diff] + '\n' + roster.join('\n');
   }
   message += '\nParts banked if the farm falls now · ' + defeatPayout(field) + ' of ' + field.parts;
   showPanel('Paused', relay ? 'Relay paused' : 'Field paused', message, [{

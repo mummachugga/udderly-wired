@@ -3,10 +3,23 @@
 const buildLimit = depth => postX(depth) + 65;
 const supplyDepth = x => Math.max(0, Math.ceil((x - buildLimit(0)) / (postX(1) - postX(0))));
 function turretLimit(depth) {
-  return depth === 0 ? 4 : depth === 1 ? 1 : 2;
+  return depth === 0 ? 4 : depth === 3 || depth === 5 ? 2 : 1;
 }
-function turretCount(f, lane, depth) {
-  return f.towers.filter(t => t.hp > 0 && supplyDepth(t.x) === depth && (!depth || t.lane === lane)).length;
+function adapterModels(f, depth) {
+  return depth < 2 || depth > 5 ? [] : specialistModels.filter(model => owns(f, 'socket' + model));
+}
+function turretSlots(f, lane, depth) {
+  const general = turretLimit(depth), adapters = adapterModels(f, depth);
+  const local = f.towers.filter(t => t.hp > 0 && supplyDepth(t.x) === depth && (!depth || t.lane === lane));
+  // Assign one of each matching model to its adapter first, regardless of build
+  // order. Destruction and old, over-capacity checkpoints need no slot IDs.
+  const empty = adapters.filter(model => !local.some(t => t.model === model));
+  const limit = general + adapters.length, count = local.length;
+  return {lane, depth, count, limit, general, empty, freeGeneral: limit - count - empty.length};
+}
+function hasSlot(site, model) {
+  if (site.freeGeneral !== 0) return site.freeGeneral > 0;
+  return model === undefined ? site.empty.length > 0 : site.empty.includes(model);
 }
 // Divide the ground halfway between distinct roads. Coincident roads share ground.
 function buildBand(heights, lane) {
@@ -37,7 +50,7 @@ function relayEquipment(f) {
 }
 // Overlapping bands share build ground, but the turret spends exactly one
 // slot. Prefer the nearest powered road with room and keep that owner on save.
-function turretSite(f, p) {
+function turretSite(f, p, model) {
   const depth = supplyDepth(p.x);
   const heights = f.held.map((_, i) => routeY(f, i, p.x));
   const lanes = heights.map((_, lane) => lane).filter(lane => {
@@ -47,13 +60,12 @@ function turretSite(f, p) {
   });
   if (!lanes.length) return null;
   lanes.sort((a, b) => Math.abs(p.y - heights[a]) - Math.abs(p.y - heights[b]));
-  const limit = turretLimit(depth);
-  const lane = lanes.find(i => turretCount(f, i, depth) < limit) ?? lanes[0];
-  const count = turretCount(f, lane, depth);
-  const name = depth ? roadName(lane) + ' ' + depth : 'Barn';
-  return {lane, depth, count, limit, name};
+  const sites = lanes.map(lane => turretSlots(f, lane, depth));
+  const site = sites.find(s => hasSlot(s, model)) ?? sites[0];
+  site.name = depth ? roadName(site.lane) + ' ' + depth : 'Barn';
+  return site;
 }
-function placementIssue(f, p, site = turretSite(f, p)) {
+function placementIssue(f, p, site = turretSite(f, p), model) {
   if (!site) {
     const cut = supplyOutage(f, p);
     if (cut) return 'Power offline. Reconnect ' + roadName(cut.lane) + ' ' + cut.depth +
@@ -63,8 +75,10 @@ function placementIssue(f, p, site = turretSite(f, p)) {
       return 'Capture ' + roadName(lane) + ' relay ' + (depth + 1) + ' to extend build ground along this road.';
     return 'Outside build ground. Move inside the green boundary.';
   }
-  if (site.count >= site.limit) return site.name + ' full · ' + site.count + '/' + site.limit +
+  if (!hasSlot(site)) return site.name + ' full · ' + site.count + '/' + site.limit +
     ' turrets. Build in another area or capture a relay.';
+  if (!hasSlot(site, model)) return 'General slots full. Available here · ' +
+    site.empty.map(i => towers[i].name).join(' or ') + '.';
   if (p.x < 115 && Math.abs(p.y - gateY(f) + 18) < 54) return 'Leave room for the barn gate.';
   if (relayEquipment(f).some(site => dist(site, p) < relayClearance)) return 'Leave room around the relay equipment.';
   if (f.towers.some(t => dist(t, p) < turretSpacing)) return 'Move a few steps away from the other turret.';
@@ -115,17 +129,19 @@ function buildPanel(placeOnly = false) {
     return;
   }
   const models = towers.map((_, i) => i).filter(i => f.learned.includes('blueprint' + i));
-  showPanel('Build turret', area.name + ' · ' + area.count + '/' + area.limit + ' turrets',
-    'Highlighted roads are in range. Balance ' + f.scrap + ' Scrap.', models.map(model => {
+  const rows = models.map(model => {
     const spec = towerSpec(f.learned, model, 1);
+    const target = turretSite(f, p, model);
+    const blocked = placementIssue(f, p, target, model);
+    const owner = target.lane !== area.lane ? roadName(target.lane) + ' · ' : '';
     return {
       model,
       label: spec.name,
-      note: spec.cost + ' Scrap',
-      reason: f.scrap < spec.cost ? 'Need ' + (spec.cost - f.scrap) + ' more Scrap for the ' + spec.name + '.' : '',
+      note: blocked ? 'No slot' : owner + (target.empty.includes(model) ? 'Adapter · ' : '') + spec.cost + ' Scrap',
+      reason: blocked || (f.scrap < spec.cost ? 'Need ' + (spec.cost - f.scrap) + ' more Scrap for the ' + spec.name + '.' : ''),
       run: () => {
-        const site = turretSite(f, p);
-        if (placementIssue(f, p, site) || f.scrap < spec.cost) return;
+        const site = turretSite(f, p, model);
+        if (placementIssue(f, p, site, model) || f.scrap < spec.cost) return;
         f.scrap -= spec.cost;
         f.towers.push({
           ...p,
@@ -141,9 +157,14 @@ function buildPanel(placeOnly = false) {
         say(spec.name + ' ready.');
       }
     };
-  }), closePanel, {
-    site: p
   });
+  const adapters = adapterModels(f, area.depth);
+  const hint = adapters.length ? area.general + ' general' + adapters.map(i => i === 1 ? ' + 1 Lobber' : ' + 1 Coil').join('') :
+    'Highlighted roads are in range.';
+  showPanel('Build turret', area.name + ' · ' + area.count + '/' + area.limit + ' turrets',
+    hint + ' · ' + f.scrap + ' Scrap', rows, closePanel, {
+      site: p, sel: Math.max(0, rows.findIndex(row => !row.reason))
+    });
 }
 function fencePanel({lane, depth}) {
   const f = field;

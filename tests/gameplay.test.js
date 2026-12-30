@@ -314,7 +314,7 @@ test('Medium minimap arrows and wave labels match the next runner on each road',
     document: {createElement: () => ({})}, ivory: '', cacheDrawing() {},
     rect() {}, label() {}, farmRoad() {},
     poly(color, points) { if (color === '#edbb69') arrows.push(points[1][0]); },
-    ...vm.runInContext('({W, H, clamp, postX, gateX, worldWidth, roadY, roads, routeY, done, needed, waveSpawnX})', game)
+    ...vm.runInContext('({W, H, clamp, postX, gateX, worldWidth, roadY, roads, routeY, done, needed, waveSpawnX, motherboardActive})', game)
   });
   const filename = path.join(__dirname, '..', 'js', 'draw-field.js');
   vm.runInContext(fs.readFileSync(filename, 'utf8'), view, {filename});

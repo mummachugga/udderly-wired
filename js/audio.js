@@ -116,6 +116,14 @@ function sfx(kind) {
   const t = audioCtx.currentTime;
   if (kind === 'zap' && t - shotSound < .09) return;
   if (kind === 'zap') shotSound = t;
+  if (kind === 'override') {
+    // One shared discharge for the entire flock, then the boot chime.
+    tone(t, 1100, 65, .19, 'sawtooth');
+    tone(t, 135, 28, .48, 'triangle');
+    tone(t + .32, 220, 220, .12, 'square');
+    tone(t + .45, 440, 440, .18, 'square');
+    return;
+  }
   // Charge, discharge and a short monitor beep.
   if (kind === 'rescue') {
     tone(t, 210, 1380, .32, 'sine');

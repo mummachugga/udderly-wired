@@ -30,6 +30,7 @@ const towerPlans = [
   {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales lead moving sheep and overlap on bends.']},
   {costs: [35, 50], attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
 ];
+const specialistModels = [1, 2], adapterCost = 12;
 // Ranks share a prerequisite only within their own line. The same table drives
 // the stat previews, the price of each rank and the combat values.
 const equipment = [
@@ -90,7 +91,14 @@ const equipment = [
   {key: 'fencer', name: 'Fencer', cost: 10,
     detail: 'Raise the fence limit from 1 to 3 per lane. Each fence needs its own captured relay and 35 Scrap.',
     remark: '“Good fences make excellent delays.”',
-    lines: []}
+    lines: []},
+  ...specialistModels.map(model => ({
+    key: 'socket' + model, name: towers[model].name + ' Adapter', cost: adapterCost,
+    requires: 'blueprint' + model, lines: [],
+    detail: 'Adds one ' + towers[model].name + ' slot at relays 2–5 on every road. Build for ' + towers[model].cost + ' Scrap.',
+    remark: model === 1 ? '“Gerald’s feed motor can fling a bale halfway across the pasture.”' :
+      '“I found the electric fence plug with my nose.”'
+  }))
 ];
 const chaos = {key: 'chaos', name: 'Udder Chaos', cost: 30, ranks: [], detail: 'Unlock five roads and the mystery track on the Gramophone. Capture all 25 relays to reach the cellar.', remark: "“You were never supposed to find this.”"};
 const stats = new Map();

@@ -224,6 +224,23 @@ function specialWarnings(e) {
     label('✦',e.x,e.y-37,16,'#ffde69');
   }
 }
+function drawOverride(fx) {
+  const t = clamp(1 - fx.life / overrideDuration, 0, 1);
+  const x = fx.x, y = fx.y - 10, radius = 8 + 42 * (1 - (1-t)**3);
+  g.save();
+  g.globalAlpha *= 1 - t*t;
+  ring(x, y, radius, '#ff8553', 6 * (1-t) + 1);
+  ring(x, y, radius * .84, '#fff1a0', 2);
+  if (t < .32) oval(x, y, 19 - 55*t, 15 - 44*t, '#fff9d5');
+  for (let i = 0; i < 9; i++) {
+    const a = i * Math.PI * 2 / 9 + x, speed = 45 + (i % 3) * 18;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const px = x + dx * speed * t, py = y + dy * speed * t + 42*t*t - 26*t;
+    if (i % 2) rect(px - 2, py - 2, 5, 5, ivory);
+    else line(px, py, px + dx*9, py + dy*9, '#86fff4', 3);
+  }
+  g.restore();
+}
 function drawAlertStrip(f) {
   const boss = f.bossLane >= 0 && f.diff === 3 && mainframe(f);
   const width = touchUI ? canvas.width - 20 : 646;
@@ -244,6 +261,7 @@ function drawAlertStrip(f) {
       (boss.strike || boss.sweep < 1.2 ? ' · ' + attack : '') : attack;
     strip(phaseNames[boss.stage] + ' · ' + Math.ceil(boss.hp) + '/' + boss.max + ' HP · ' + status, '#fff5d0','#311f2aee');
     rect(10,top-4,width*boss.hp/boss.max,3,boss.shield ? '#9ffaff' : bossOpen(boss) ? '#ffe071' : '#fa7560');
+    if (boss.age < 2.2) strip('MOTHERBOARD ONLINE · FLOCK OVERRIDE · SELF-DESTRUCT', '#ffdf94','#411e26ed');
   }
   if (f.event) strip(eventText(f.event),'#ffdf94','#411e26ed');
   const alerts = relayAlerts(f);

@@ -56,7 +56,8 @@ function guideMenu(sel = 0) {
 }
 function bossRecord() {
   return sheepStats.motherboard[0] + ' HP · Speed 24 / 32.4 / 48 · 20 damage per sweep or barn strike\n\n' +
-    'Boot Sequence · Takes 42% damage behind armor. The vents open for three seconds every eight. ' +
+    'Boot Sequence · All connected sheep self-destruct without dropping Scrap. Waves and Hordes stop. Only Emergency Deployment can send more sheep.\n\n' +
+    'Takes 42% damage behind armor. The vents open for three seconds every eight. ' +
     'Sweeps every 3.2s. Dodge Ground Pound through the green gap and watch for a three-second Overclock (+40% speed and attack rate).\n\n' +
     'At 70% and 35% HP a shield blocks damage for ' + phaseShieldTime + 's. Processor exposure pauses while shielded.\n\n' +
     'System Overload · At 70% HP the sweep interval drops to 2.6s. Hatches release five sheep. System Shock silences towers for 4s. Missiles mark three sites for 14 damage each.\n\n' +

@@ -8,6 +8,12 @@ const phaseNames = ['Boot Sequence', 'System Overload', 'Critical Failure'];
 const specialNames = {pound:'Ground Pound', boost:'Overclock', emp:'System Shock',
   missiles:'Target Acquired', flock:'Emergency Deployment'};
 const mainframe = f => f.enemies.find(e => e.kind === 'motherboard');
+const motherboardActive = f => f.diff === 3 && f.bossLane >= 0;
+const overrideDuration = .65;
+function deploymentStatus(f) {
+  return mainframe(f)?.circuits.includes(1) ? 'Hatches shut · Reinforcements offline' :
+    'Waves offline · Seal Orchard hatches';
+}
 const phaseThresholds = [.7, .35], phaseShieldTime = 3;
 const bossPhase = e => e.hp <= phaseThresholds[1] * e.max ? 2 : e.hp <= phaseThresholds[0] * e.max ? 1 : 0;
 const bossOpen = e => !e.shield && (e.exposed > 0 || bossPhase(e) === 2 || e.age % 8 >= 5);
@@ -25,10 +31,21 @@ function targetPoint(p, e) {
   return {x:e.x, y:clamp(p.y,e.y - chassisHalfHeight,e.y + chassisHalfHeight)};
 }
 function startMotherboard(f, lane) {
+  // The boot override bypasses combat deaths, including Scrap and assist credit.
+  f.pending = [];
+  f.hordes = [];
+  f.event = null;
+  f.penalty = 0;
+  f.effects = f.effects.filter(fx => !['pulse','emp','heal'].includes(fx.kind));
+  for (const sheep of f.enemies) {
+    effect(f, 'override', sheep.x, sheep.y).life = overrideDuration;
+  }
+  f.enemies = [];
   const e = spawn(f, lane, 'motherboard', worldWidth - 48);
   Object.assign(e, {y:gateY(f), age:0, stage:0, boost:0, halt:0, exposed:0, shield:0,
     sweep:2.8, special:5, cycle:0, circuits:[], waves:[], strike:null});
   f.bossLane = lane;
+  sfx('override');
 }
 function circuitAt(f, lane, depth) {
   const boss = f.diff === 3 && f.bossLane >= 0 && mainframe(f);
@@ -42,6 +59,7 @@ function overload(f, lane) {
   e.circuits.push(lane);
   const disable = ['missiles','flock',null,'emp',null][lane];
   if (disable && e.strike?.kind === disable) e.strike = null;
+  if (lane === 1) f.pending = [];
   if (lane === 2) e.halt = 6;
   if (lane === 4) e.exposed = 10;
   sfx('shock');
@@ -73,7 +91,7 @@ function fireStrike(f, e) {
       if (dist(f.player,p) <= 32) hitDaisy(f);
     }
   } else if (kind === 'flock') {
-    f.held.forEach((_, lane) => f.pending.push({
+    if (!e.circuits.includes(1)) f.held.forEach((_, lane) => f.pending.push({
       lane, kind:'flockling', x:Math.max(gateX,e.x - 45), at:0
     }));
   } else if (kind === 'boost') e.boost = 3;

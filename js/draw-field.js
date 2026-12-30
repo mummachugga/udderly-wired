@@ -90,10 +90,12 @@ function post(x, y, held, d) {
   rect(x - 13, y - 36, 26, 20, '#38463b');
   rect(x - 11, y - 34, 22, 16, held ? '#579077' : '#a37d46');
   if (held) {
-    rect(x - 5, y - 32, 3, 5, ivory);
-    rect(x + 2, y - 32, 3, 5, ivory);
-    rect(x - 5, y - 27, 10, 4, ivory);
-    rect(x - 1, y - 23, 3, 4, ivory);
+    for (const offset of turretLimit(d) === 2 ? [-5, 5] : [0]) {
+      rect(x + offset - 3, y - 32, 2, 5, ivory);
+      rect(x + offset + 1, y - 32, 2, 5, ivory);
+      rect(x + offset - 4, y - 27, 8, 4, ivory);
+      rect(x + offset - 1, y - 23, 2, 4, ivory);
+    }
   } else {
     rect(x - 6, y - 29, 12, 3, '#f0d595');
     rect(x - 6, y - 24, 12, 2, '#f0d595');
@@ -308,7 +310,7 @@ function buildOverlay(f, next) {
   const scale = 2, w = Math.ceil(worldWidth / scale), h = Math.ceil(fieldHeight(f) / scale);
   const cells = new Uint8Array(w * h);
   const free = f.held.map((held, lane) => Array.from({length: held + 1}, (_, depth) =>
-    !outageAt(f, lane, depth) && turretCount(f, lane, depth) < turretLimit(depth)));
+    !outageAt(f, lane, depth) && hasSlot(turretSlots(f, lane, depth))));
   for (let col = 0; col < w; col++) {
     const x = col * scale + 1;
     if (x < 30 || x > worldWidth - 25) continue;
@@ -574,7 +576,9 @@ function drawDefenses(f) {
   shots(f.shots);
   for (const e of f.effects) {
     if (e.kind === 'credit') continue;
-    if (e.kind === 'heal') {
+    if (e.kind === 'override') {
+      drawOverride(e);
+    } else if (e.kind === 'heal') {
       line(e.x,e.y-8,e.tx,e.ty-8,'#79ffb3',3);
       label('+',e.tx,e.ty-30,20,'#a6ffce');
     } else if (e.kind === 'emp') {
@@ -617,8 +621,14 @@ function fieldHUD(f, next, warnings) {
     line(134, 56, 139, 51, '#b6e6fb', 2);
     line(138, 59, 144, 53, '#b6e6fb', 2);
     const depth = f.held[next.lane] + 1;
-    label(roadName(next.lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · +' + turretLimit(depth) +
-      (depth === 1 ? ' slot' : ' slots'), 151, 55, 11, '#b6e6fb', 'left');
+    const slots = turretLimit(depth) + adapterModels(f, depth).length;
+    label(roadName(next.lane) + ' ' + depth + ' · ' + relayPrice(depth) + ' Scrap · +' + slots +
+      (slots === 1 ? ' slot' : ' slots'), 151, 55, 11, '#b6e6fb', 'left');
+  }
+  if (motherboardActive(f)) {
+    rect(W - 332, 10, 322, 25, '#311f2aee');
+    label(deploymentStatus(f), W - 171, 23, 12, '#97ffee');
+    return drawOverview(f, plan, W);
   }
   const assault = f.wave % 5 === 0, panelHeight = 25 + lanes.length * 23;
   rect(W - 332, 10, 322, panelHeight, '#243228ee');
@@ -695,7 +705,10 @@ function drawOverview(f, plan, viewWidth) {
       label('✂',mapX(x),mapY(routeY(f,p.lane,x)),14,p.color);
     }
   }
-  if (f.diff === 3 && f.bossLane >= 0) {
+  if (motherboardActive(f)) {
+    for (const fx of f.effects) if (fx.kind === 'override') {
+      ring(mapX(fx.x), mapY(fx.y), 2 + 6 * (1 - fx.life / overrideDuration), '#ffd386', 1.5);
+    }
     for (const o of fieldObjects(f)) if (o.type === 'circuit') rect(mapX(o.x)-2,mapY(o.y)-2,5,5,'#65ffee');
   }
   for (const {lane,depth} of f.hordes) {

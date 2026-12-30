@@ -330,6 +330,71 @@ test('shocks and guards scale with difficulty without charging for a failed capt
   }
 });
 
+test('boot overrides the flock simultaneously without payout, damage or a second reset on resume', () => {
+  const r=chaosGame();
+  r(`own(5,5,5,5,5);field.wave=50;field.nextWave=DT;field.penalty=3;
+    field.event={key:'stampede',lanes:[],active:false,remaining:DT};
+    field.pending=[...wavePlan(field),{kind:'flockling',lane:0,relay:5,at:DT}];
+    field.farm=68;field.defenseKills=9;field.scrap=147;
+    field.drops.push({x:718,y:210,value:4,age:1});
+    const t=tower(634,210);t.hp=17;t.disabled=2;
+    field.fences.push({lane:1,depth:2,hp:30});
+    const kinds=['runner','shocker','breaker','saboteur','flockling','armored','vet','ram','emp'];
+    const positions=kinds.map((kind,i)=>{
+      const e=spawn(field,i%5,kind,620+i*100);
+      e.defended=true;e.hypnotized=i===0;e.fromHorde=i===4;
+      return [e.x,e.y];
+    });
+    effect(field,'pulse',632,210);
+    const assets=()=>JSON.stringify([field.farm,field.scrap,field.defenseKills,field.towers,field.fences,field.drops,field.hits]);
+    const before=assets();startBoss(2);`);
+  assert.ok(r(`field.enemies.length===1 && mainframe(field).hp===1450 && assets()===before &&
+    field.effects.length===positions.length && field.effects.every((fx,i)=>fx.kind==='override' &&
+      fx.life===overrideDuration && fx.x===positions[i][0] && fx.y===positions[i][1])`));
+  assert.ok(r('!field.event && !field.penalty && !field.pending.length && !field.hordes.length && !wavePlan(field).length'));
+  r('reload();startBoss(2)');
+  assert.ok(r('assets()===before && field.effects.length===positions.length && mainframe(field).age===0'));
+  r('frames(120)');
+  assert.ok(r(`field.effects.length===0 && field.towers[0].hp===17 && field.farm===68 &&
+    field.scrap===147 && field.defenseKills===9 && field.drops.length===1 && field.enemies.length===1 &&
+    field.wave===50 && field.nextWave===DT && !field.event && !field.pending.length`));
+});
+
+test('Orchard shuts down Emergency Deployment during warning, in the queue and for future strikes', () => {
+  for (const fired of [false,true]) {
+    const r=chaosGame();
+    r(`const boss=assault();boss.stage=1;boss.hp=900;boss.cycle=3;
+      planStrike(field,boss)`);
+    assert.equal(r('boss.strike.kind'),'flock');
+    if (fired) r('fireStrike(field,boss)');
+    r('overload(field,1);reload()');
+    assert.ok(r('!mainframe(field).strike && !field.pending.length && deploymentStatus(field).includes("Hatches shut")'));
+    assert.ok(r(`Array.from({length:12},()=>{planStrike(field,mainframe(field));return mainframe(field).strike.kind})
+      .every(kind=>kind!=='flock')`));
+    r('field.wave=5;field.nextWave=DT;frames(900)');
+    assert.ok(r('field.enemies.length===1 && field.wave===5 && !field.event && !field.pending.length'));
+  }
+});
+
+test('old Motherboard saves discard scheduled waves without replaying the override', () => {
+  const r=chaosGame();
+  r(`const boss=assault();boss.age=14;boss.hp=850;
+    field.event={key:'takeover',lanes:[0,1],active:false,remaining:DT};
+    field.pending=[{kind:'runner',lane:1,at:DT,count:4}];
+    spawn(field,0,'flockling',1200);checkpoint();reload();frames(2)`);
+  assert.ok(r('mainframe(field).age>14 && mainframe(field).hp===850 && !field.event && !field.pending.length && field.enemies.length===2'));
+});
+
+test('Bellwether fights retain their active sheep, queued enemies and normal waves', () => {
+  const r=game();
+  r(`start(2);field.held.fill(5);fillHordes(field);
+     const sheep=spawn(field,1,'runner',900);
+     field.pending.push({kind:'armored',lane:2,at:DT});field.nextWave=DT;
+     startBoss(0);frames(1)`);
+  assert.ok(r(`field.enemies.includes(sheep) && field.enemies.some(e=>e.kind==='armored') &&
+    field.enemies.some(e=>e.kind==='boss') && field.wave===2 && field.pending.length>=3`));
+});
+
 test('boss special attacks, a safe gap and all five reinforcement roads survive the save format', () => {
   const r=chaosGame();
   r(`const boss=assault();boss.x=1400;
