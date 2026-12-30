@@ -7,7 +7,7 @@ let settings = {
   },
   sessionOnly = false,
   memorySave = null;
-const SAVE = 'udderly-wired.field.v1',
+const SAVE = 'udderly-wired.field.v2',
   PREFS = 'udderly-wired.sound.v1';
 const victories = new Set();
 const winKey = diff => 'udderly-wired.victory.v1.' + levels[diff].toLowerCase();

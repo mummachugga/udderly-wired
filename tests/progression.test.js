@@ -110,7 +110,7 @@ test('two long dashes recharge sequentially at 4 and 8 seconds across worlds, pu
 
 test('battery saves active wiring once, rollback retains spent cell and normal recovery restores six hearts', () => {
   const r = game();
-  r(`gear('monitor','cardio1','cardio2','cardio3','battery','cell1','surge1');start();
+  r(`gear('monitor','cardio1','cardio2','battery','cell1','surge1');start();
     field.hits=1;enterRelay(0);arenaUse();Object.assign(arena.pursuer,{...arena.player,arrive:0});frames(1)`);
   assert.ok(r('arena.hits===2 && arena.grace===3 && arena.reel===0 && field.batterySpent && !profile.counts.relay'));
   r('reload();enterRelay(0);Object.assign(arena.pursuer,{...arena.player,arrive:0});frames(1)');
@@ -289,7 +289,7 @@ test('old runs start with zero lane knockouts and malformed counters are rejecte
 
 test('Chuck cancels pulses and swings, reverses only the landing group, preserves lane and freeze state', () => {
   const r = game();
-  r(`gear('chuck','loud1','loud2','loud3');start(1);
+  r(`gear('chuck','loud1','loud2');start(1);
     field.player.x=800;field.player.y=190;ability('chuck');chuckAim={x:900,y:190};ability('chuck');
     frames(26);
     const s=spawn(field,0,'shocker',780), b=spawn(field,1,'breaker',840);
@@ -380,11 +380,11 @@ test('Hard requires three lanes for the boss, all four plus victory for a perman
 
 test('old weapon ranks are retired without disturbing compatible purchases or granting secret eligibility', () => {
   const r=game();
-  r(`start(2);const old=['blueprint0','adapter','lead','rewind','steady','reset','range0'];
+  r(`start(2);const old=['blueprint0','adapter','lead','rewind','steady','reset','tier2-0'];
     recordVictory(2,100);localStorage.setItem(SAVE,JSON.stringify({version:4,
       field:{...field,learned:old},profile:{parts:20,learned:old}}));reload()`);
   assert.equal(r('profile.parts'),20);
-  assert.ok(r("owns(profile,'range0') && !profile.eligible && zapper(field,false).damage===3"));
+  assert.ok(r("owns(profile,'tier2-0') && owns(field,'tier2-0') && !profile.eligible && zapper(field,false).damage===3"));
   assert.equal(r("profile.learned.length"),3);
 });
 
@@ -426,12 +426,12 @@ test('a distant scout must collect Scrap to afford post two after building a tur
   assert.equal(r('arena.depth'),2);
 });
 
-test('the monitor alone keeps three hearts and the base dash has one five-second charge', () => {
+test('the monitor grants four hearts and the base dash has one five-second charge', () => {
   const r=game();
   r(`gear('monitor','dash');start();keys.add('KeyS');frames(1);keys.clear();
     const startY=field.player.y;dash();frames(12)`);
   near(r('field.player.y-startY'),70);
-  assert.ok(r('field.hits===3 && !field.dashTime && !field.charges'));
+  assert.ok(r('field.hits===4 && !field.dashTime && !field.charges'));
   r('frames(287)');
   assert.equal(r('field.charges'),0);
   r('frames(1)');

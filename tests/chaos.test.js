@@ -168,7 +168,7 @@ test('cut power affects only the damaged segment, restores automatically or via 
 
 test('tier changes keep prior damage and cooldown, and tier III defenses mitigate specific hazards', () => {
   const r=chaosGame();
-  r(`gear('tier2-0','tier3-0');start();field.scrap=200;
+  r(`gear('tier2-0','damage0','tier3-0');start();field.scrap=200;
     makeDemo=()=>({});buildPanel();choose();let t=field.towers[0];t.hp=20;t.cd=.45;buildPanel();choose()`);
   assert.ok(r('t.hp===32 && t.cd===.45 && t.tier===2'));
   r('buildPanel();choose();damageTower(field,t,20);checkpoint();reload()');

@@ -310,9 +310,9 @@ function advanceEffects(f, dt, previousPlayer = f.player) {
     return e.life > 0;
   });
 }
-function wound(f, e, damage, source = 'tower') {
+function wound(f, e, damage, source = 'tower', armorHit) {
   if (e.hp <= 0 || e.shield || (e.kind === 'saboteur' && source !== 'daisy')) return;
-  if (e.kind === 'armored') damage = Math.max(1, damage - 2);
+  if (e.kind === 'armored') damage = armorHit ?? Math.max(1, damage - 2);
   if (e.kind === 'boss' && e.open <= 0) damage *= .28;
   if (e.kind === 'motherboard') damageMotherboard(e, damage);
   else e.hp -= damage;
@@ -399,10 +399,10 @@ function fieldTowers(f, dt) {
         t.cd = t.second ? .16 : .64 - (t.spin || 0) * .2;
       }
       const tip = muzzle(pivot, t.aim, 13, seedOffset(t, t.second));
-      wound(f, target, target.kind === 'armored' ? spec.armorHit : spec.damage);
+      wound(f, target, spec.damage, 'tower', spec.armorHit);
       effect(f, 'seed', tip.x, tip.y, aim.x, aim.y);
     } else if (t.model === 1) {
-      for (const offset of t.tier === 3 ? [-24, 24] : [0]) {
+      for (const offset of t.tier === 3 ? [-16, 16] : [0]) {
         const {x, y} = baleImpact(f, target, aim, offset);
         const from = muzzle(pivot, t.aim, 16, Math.sign(offset) * 9);
         f.bales.push({x, y, from, wait: baleFlight, damage: spec.damage, radius: spec.radius, split: t.tier === 3});

@@ -12,11 +12,24 @@ test('both tier III bales reach a stopped Breaker on a steep merge and lead a mo
     }
     field.held[0]=1;fillHordes(field);
     lobber(570);const ram=spawn(field,0,'breaker',576);frames(1)`);
-  assert.ok(r('field.bales.length===2 && field.bales.every(b=>Math.abs(dist(b,ram)-24)<1e-6)'));
+  assert.ok(r('field.bales.length===2 && field.bales.every(b=>Math.abs(dist(b,ram)-16)<1e-6 && b.radius===55 && b.damage===8)'));
   r('frames(42)');
   assert.ok(r('ram.x===576 && ram.hp===ram.max-16'));
   r("start(1);lobber(240);const tank=spawn(field,0,'armored',320);frames(43)");
   assert.equal(r('tank.max-tank.hp'),12);
+});
+
+test('Tier III Lobber circles overlap across the pack and hit once at the edges', () => {
+  const r=game();
+  r(`gear('blueprint1','tier2-1','tier3-1');start(2);
+    const y=gateY(field);
+    field.towers.push({x:160,y:y+50,model:1,lane:0,tier:3,hp:72,cd:0,id:'lobber'});
+    const pack=[0,38,40,70,72].map(dx=>spawn(field,0,'breaker',150+dx));
+    for(const e of pack)e.phase='recover';
+    fieldTowers(field,DT)`);
+  assert.equal(r('field.bales.map(b=>b.x).join()'),'134,166');
+  r('for(let i=0;i<42;i++)fieldTowers(field,DT)');
+  assert.equal(r('pack.map(e=>e.max-e.hp).join()'),'16,16,8,8,0');
 });
 
 test('a cut blocks purchases without charging Scrap and a powered junction still works', () => {

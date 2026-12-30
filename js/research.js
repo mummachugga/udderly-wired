@@ -1,5 +1,6 @@
 'use strict';
 
+const specialistCost = 35;
 const towers = [{
   name: 'Seed Spitter',
   cost: 30,
@@ -8,14 +9,14 @@ const towers = [{
   hp: 32
 }, {
   name: 'Bale Lobber',
-  cost: 45,
+  cost: specialistCost,
   range: 202,
   period: 2.1,
   hp: 36
 }, {
   name: 'Fence Coil',
-  cost: 50,
-  range: 103,
+  cost: specialistCost,
+  range: 115,
   period: 1.15,
   hp: 28
 }];
@@ -25,12 +26,13 @@ const defeatPayout = f => Math.min(f.defenseKills, Math.ceil(f.parts * defeatRet
 const bonusRelay = depth => depth % bonusInterval === 0;
 const relayReward = depth => partsPerRelay + Number(bonusRelay(depth));
 const tierNames = ['I', 'II', 'III'];
+const upgradeCosts = [25, 40];
 const towerPlans = [
-  {costs: [25, 40], attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'A spinning flywheel accelerates sustained bursts.']},
-  {costs: [35, 50], attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales lead moving sheep and overlap on bends.']},
-  {costs: [35, 50], attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
+  {costs: upgradeCosts, attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'The flywheel speeds up sustained fire. Armor Piercing Rounds deal 2 damage per kernel to Armored Sheep.']},
+  {costs: upgradeCosts, attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales lead moving sheep. Each keeps the 55 splash radius. Sheep in the overlap take both hits.']},
+  {costs: upgradeCosts, attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
 ];
-const specialistModels = [1, 2], adapterCost = 12;
+const specialistModels = [1, 2], adapterCost = 6;
 // Ranks share a prerequisite only within their own line. The same table drives
 // the stat previews, the price of each rank and the combat values.
 const equipment = [
@@ -59,13 +61,13 @@ const equipment = [
     remark: "“Some things look better in the dark.”",
     lines: [['lens','Wide Lens',[4,8],[1.25,1.5,1.75], n => n + '× visibility']]},
   {key: 'monitor', name: 'Heart Monitor', cost: 8, both: true,
-    detail: 'Unlocks heart upgrades at Blueprints. Start with three until you research more.',
+    detail: 'Start with four hearts. Research two more at Blueprints.',
     remark: "“Gerald wore this once. Worked perfectly until it didn’t.”",
-    lines: [['cardio','Cardiovascular',[5,10,15],[3,4,5,6], n => n + ' hearts']]},
+    lines: [['cardio','Cardiovascular',[10,15],[4,5,6], n => n + ' hearts']]},
   {key: 'chuck', name: 'Chuck', cost: 10,
     detail: 'Throw once per run. Hypnotize ordinary sheep within 180 units for 8s.',
     remark: "Bram: “He’s agreed to this.”\nChuck: “Cluck?”\nBram: “Mostly.”",
-    lines: [['loud','Loudmouth',[6,10,15],[180,230,280,340], n => n + ' hypnosis radius']]},
+    lines: [['loud','Loudmouth',[6,10],[180,230,340], n => n + ' hypnosis radius']]},
   {key: 'overclock', name: 'Overclock', cost: 12,
     detail: 'Nearby towers fire 50% faster. Radius 160 · 5s boost · 30s cooldown.',
     remark: "“Don’t mistake this for a normal clock, it can’t tell time.”",
@@ -114,6 +116,7 @@ for (const item of equipment) {
 }
 const owns = (f, key) => f.learned.includes(key);
 function stat(f, id) {
+  if (id === 'cardio' && !owns(f,'monitor')) return 3;
   const values = stats.get(id);
   for (let i = values.length - 1; i > 0; i--) if (owns(f, id + i)) return values[i];
   return values[0];
@@ -126,15 +129,14 @@ const researchPages = [
       {key: blueprint, name: 'Blueprint', cost: model ? 6 : 0, tier: 1, detail: plan.attacks[0] + ' Build for ' + towers[model].cost + ' Scrap.'},
       ...plan.costs.map((cost, i) => ({
         key: 'tier' + (i + 2) + '-' + model, name: 'Tier ' + tierNames[i + 1], tier: i + 2,
-        requires: i ? 'tier2-' + model : blueprint, cost: i ? 10 : model ? 6 : 4,
-        detail: plan.attacks[i + 1] + ' Upgrade for ' + cost + ' Scrap.'
+        requires: i ? (model === 0 ? 'damage0' : 'tier2-' + model) : blueprint,
+        cost: i ? (model === 0 ? 15 : 10) : (model === 0 ? 4 : 6),
+        detail: plan.attacks[i + 1] + ' Upgrade for ' + cost + ' Scrap.' +
+          (i === 0 ? ' Research adds 5 range to every tier of this turret.' : '')
       })),
-      {key: 'range' + model, name: 'Longer reach', requires: blueprint, cost: 4, detail: '+5 targeting range at every tier.'},
       ...(model === 0 ? [
         {key: 'damage0', name: 'Extra Damage', requires: 'tier2-0', cost: 10,
-          detail: '+1 damage per kernel at every tier against all targets except Armored Sheep.'},
-        {key: 'piercing0', name: 'Armor Piercing Rounds', requires: 'damage0', cost: 10,
-          detail: 'Apply Extra Damage to Armored Sheep. Each kernel deals 2 damage after armor instead of 1.'}
+          detail: '+1 damage per kernel. Unlocks Tier III with Armor Piercing Rounds. Tiers I and II still deal 1 per kernel against armor.'}
       ] : [
         {key: 'damage' + model, name: 'Extra damage', requires: blueprint, cost: 7,
           detail: '+1 damage per ' + (model === 1 ? 'impact' : 'sheep struck') + ' at every tier.'}
@@ -156,11 +158,11 @@ function towerSpec(learned, model, tier) {
   return {
     ...base,
     hp: tierHP[model][tier - 1],
-    range: base.range + (learned.includes('range' + model) ? 5 : 0),
+    range: base.range + (learned.includes('tier2-' + model) ? 5 : 0),
     damage,
-    // Raw hit before wound() applies the Armored Sheep's normal reduction.
-    armorHit: model === 0 && !learned.includes('piercing0') ? 3 : damage,
-    radius: tier === 2 ? 55 : 40,
+    // Seed kernels have a fixed armored hit until this turret reaches Tier III.
+    armorHit: model === 0 ? (tier === 3 ? 2 : 1) : undefined,
+    radius: tier >= 2 ? 55 : 40,
     attack: towerPlans[model].attacks[tier - 1] + (tier === 3 ? ' ' + tierDefense[model] + '.' : '')
   };
 }

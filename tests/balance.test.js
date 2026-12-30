@@ -65,20 +65,21 @@ test('a junction assigns one available owner, retains slots during outages and r
   assert.ok(r('field.towers.at(-1).lane===0 && field.scrap===balance && field.towers.length===2 && !build(680,y+45)'));
 });
 
-test('Bram offers each 12-Part adapter independently after its blueprint, for new runs only', () => {
+test('Bram offers each 6-Part adapter independently after its blueprint, for new runs only', () => {
   for (const model of [1,2]) {
     const r=game();
     r(`const id=${model}, item=researchByKey.get('socket'+id);
-      profile.parts=18;marketMenu();
+      profile.parts=12;marketMenu();
       function listed(){return panel.rows.findIndex(row=>row.item===item)}`);
-    assert.ok(r('listed()===-1 && !buy(item) && profile.parts===18'));
+    assert.ok(r('listed()===-1 && !buy(item) && profile.parts===12'));
     r(`closePanel();buy(researchByKey.get('blueprint'+id));start();leaveLevel();enterHomeBase();
-      profile.parts=11;marketMenu()`);
+      profile.parts=5;marketMenu()`);
+    assert.ok(r('!owns(profile,item.key) && !owns(field || saved,item.key)'));
     assert.ok(r("listed()>=0 && panel.rows[listed()].reason.includes('1 more') && !buy(item)"));
     assert.ok(r("!panel.rows.some(row=>row.item.key==='socket'+(3-id))"));
-    r('profile.parts=12;marketMenu();panel.sel=listed();choose();closePanel();reload()');
+    r('profile.parts=6;marketMenu();panel.sel=listed();choose();closePanel();reload()');
     assert.ok(r('profile.parts===0 && owns(profile,item.key) && !owns(field,item.key)'));
-    assert.ok(r("profile.parts=12;!buy(item) && !validResearch(['blueprint0',item.key])"));
+    assert.ok(r("profile.parts=6;!buy(item) && !validResearch(['blueprint0',item.key])"));
     r('start()');
     assert.ok(r('adapterModels(field,2).join()===String(id)'));
   }
@@ -140,39 +141,104 @@ test('Horde identity survives pending and active checkpoints, with mixed piles c
   assert.ok(r('field.drops.length===0 && field.scrap===72'));
 });
 
-test('Blueprints require Tier II, Extra Damage and Armor Piercing Rounds in order for 4 + 10 + 10 Parts', () => {
-  const r=game();
-  r(`profile.parts=24;researchPanel(1);
-    function row(key){return panel.rows.find(row=>row.item.key===key)}
-    function purchase(key){panel.sel=panel.rows.indexOf(row(key));choose()}`);
-  assert.match(r("row('damage0').reason"),/Tier II/);
-  assert.match(r("row('piercing0').reason"),/Extra Damage/);
-  r("purchase('damage0');purchase('piercing0')");
-  assert.equal(r('profile.parts'),24);
-  r("purchase('tier2-0');purchase('damage0');purchase('damage0')");
-  assert.equal(r('profile.parts'),10);
-  r("purchase('piercing0');readSave()");
-  assert.ok(r("profile.parts===0 && owns(profile,'piercing0') && validProfile(profile)"));
-  assert.ok(r("[1,2].every(i=>researchByKey.get('damage'+i).cost===7 && researchByKey.get('damage'+i).requires==='blueprint'+i)"));
+test('both specialists cost exactly 35 Scrap to build', () => {
+  for (const model of [1,2]) {
+    const r=builder();
+    r('field.scrap=34');
+    assert.ok(r('!build(165,mid+60,'+model+') && field.scrap===34'));
+    r('field.scrap=35');
+    assert.ok(r('build(165,mid+60,'+model+') && field.scrap===0'));
+  }
 });
 
-test('Seed Spitter Extra Damage against armor requires piercing at all three tiers', () => {
+test('all turret models advertise and charge 25 then 40 Scrap for upgrades', () => {
+  for (const model of [0,1,2]) {
+    const r=builder();
+    r(`field.learned.push('damage0','tier2-1','tier2-2','tier3-${model}');
+       build(165,mid+60,${model})`);
+    for (const [tier,price] of [[2,25],[3,40]]) {
+      assert.ok(r(`researchByKey.get('tier${tier}-${model}').detail.includes('Upgrade for ${price} Scrap.')`));
+      r(`field.scrap=${price-1};buildPanel()`);
+      assert.equal(r('panel.rows[0].note'),price+' Scrap');
+      assert.match(r('panel.rows[0].reason'),/Need 1 more Scrap/);
+      r(`closePanel();field.scrap=${price};buildPanel();choose()`);
+      assert.equal(r('field.towers[0].tier'),tier);
+      assert.equal(r('field.scrap'),0);
+    }
+  }
+});
+
+test('either specialist leaves exactly enough starting Scrap to wire relay one', () => {
+  for (const model of [1,2]) {
+    const r=builder();
+    r('start()');
+    assert.ok(r('build(165,mid+60,'+model+') && field.scrap===relayPrice(1)'));
+    r('enterRelay(0)');
+    assert.ok(r('arena && arena.depth===1'));
+  }
+});
+
+test('Coils acquire targets at 115 range, or 120 with Tier II research', () => {
+  for (const range of [115,120]) {
+    const r=builder();
+    if (range===120) r("field.learned.push('tier2-2')");
+    r(`build(165,mid+60,2);
+       const t=field.towers[0], e=spawn(field,0,'runner',t.x+${range}+1);
+       e.y=t.y;fieldTowers(field,DT)`);
+    assert.ok(r('e.hp===e.max && !e.slow'));
+    r('e.x--;fieldTowers(field,DT)');
+    assert.ok(r('e.hp===e.max-4 && e.slow>0'));
+  }
+});
+
+test('Tier III includes piercing and requires Tier II and Extra Damage for 4 + 10 + 15 Parts', () => {
   const r=game();
-  r(`gear('tier2-0','tier3-0');
+  r(`profile.parts=28;researchPanel(1);
+    function row(key){return panel.rows.find(row=>row.item.key===key)}
+    function purchase(key){panel.sel=panel.rows.indexOf(row(key));choose()}`);
+  assert.ok(r("!researchByKey.has('piercing0') && !row('piercing0')"));
+  assert.match(r("row('damage0').reason"),/Tier II/);
+  r("purchase('damage0');purchase('tier3-0')");
+  assert.equal(r('profile.parts'),28);
+  r("purchase('tier2-0');purchase('tier3-0')");
+  assert.match(r("row('tier3-0').reason"),/Extra Damage/);
+  assert.equal(r('profile.parts'),24);
+  r("purchase('damage0');purchase('tier3-0')");
+  assert.equal(r('profile.parts'),14);
+  r("profile.parts++;researchPanel(1);purchase('tier3-0');purchase('tier3-0');readSave()");
+  assert.ok(r("profile.parts===0 && owns(profile,'tier3-0') && validProfile(profile)"));
+  assert.ok(r("[1,2].every(i=>researchByKey.get('tier3-'+i).cost===10 && researchByKey.get('tier3-'+i).requires==='tier2-'+i)"));
+});
+
+test('only field-upgraded Tier III Spitters deal 2 through armor, with no change to other damage', () => {
+  const r=game();
+  r(`gear('tier2-0');
+    function makeDemo(){return null}
     function hit(kind,tier) {
-      start(1);buildPanel();choose();
-      field.towers[0].tier=tier;
+      start(1);field.scrap=95;
+      for (let i=1;i<=tier;i++) {buildPanel();choose()}
       const e=spawn(field,0,kind,210);
       fieldTowers(field,DT);
       return e.max-e.hp;
     }`);
-  for(const [add,runner,armored] of [['',3,1],['damage0',4,1],['piercing0',4,2]]) {
-    if(add) r("gear('"+add+"')");
-    for(let tier=1;tier<=3;tier++) {
-      assert.equal(r("hit('runner',"+tier+")"),runner);
-      assert.equal(r("hit('armored',"+tier+")"),armored);
-    }
+  assert.equal(r("hit('armored',2)"),1);
+  assert.equal(r("hit('runner',2)"),3);
+  r("gear('damage0','tier3-0')");
+  for(let tier=1;tier<=3;tier++) {
+    assert.equal(r("hit('runner',"+tier+")"),4);
+    assert.equal(r("hit('armored',"+tier+")"),tier===3?2:1);
   }
+  assert.ok(r('field.scrap===0 && validField(field)'));
+  r("const tank=spawn(field,0,'armored',210);wound(field,tank,11)");
+  assert.equal(r('tank.max-tank.hp'),9);
+});
+
+test('the new profile uses a separate key and leaves previous local progress untouched', () => {
+  const r=game();
+  r(`const previous='udderly-wired.field.v1';
+    localStorage.setItem(previous, 'old progress');readSave();
+    start();checkpoint();reload()`);
+  assert.ok(r("SAVE==='udderly-wired.field.v2' && validField(field) && localStorage.getItem(previous)==='old progress'"));
 });
 
 test('legacy saves keep purchases and over-limit defenses, retire income and migrate once', () => {
@@ -187,4 +253,30 @@ test('legacy saves keep purchases and over-limit defenses, retire income and mig
   assert.ok(r("[profile,field].every(o=>owns(o,'tier2-0') && owns(o,'damage0') && !owns(o,'piercing0'))"));
   r('checkpoint();reload()');
   assert.ok(r('JSON.parse(memorySave).version===11 && field.towers.length===5 && validResearch(field.learned)'));
+});
+
+test('consolidated ranks and model-wide range apply at the intended prices', () => {
+  const r=game();
+  r(`profile.parts=404;profile.eligible=true;
+     function learn(key){if(!buy(researchByKey.get(key))) throw Error(key)}`);
+  assert.equal(r("stat(profile,'cardio')"),3);
+  for (const [key,hearts] of [['monitor',4],['cardio1',5],['cardio2',6]]) {
+    r("learn('"+key+"');start();enterRelay(0)");
+    assert.ok(r("field.hits==="+hearts+" && arena.hits===field.hits"));
+    r('leaveLevel();enterHomeBase()');
+  }
+  assert.equal(r('profile.parts'),371);
+  for (const [key,radius] of [['chuck',180],['loud1',230],['loud2',340]]) {
+    assert.equal(r("learn('"+key+"');stat(profile,'loud')"),radius);
+  }
+  assert.equal(r('profile.parts'),345);
+  r(`for (const model of [0,1,2]) {
+      if(model) learn('blueprint'+model);
+      const base=towers[model].range;
+      if(towerSpec(profile.learned,model,1).range!==base) throw Error('early range');
+      learn('tier2-'+model);
+      for(const tier of [1,2,3]) if(towerSpec(profile.learned,model,tier).range!==base+5) throw Error('range');
+    }`);
+  assert.ok(r("['cardio3','loud3','range0','range1','range2'].every(k=>!researchByKey.has(k))"));
+  assert.equal(r('[...researchByKey.values()].reduce((total,item)=>total+item.cost,0)'),404);
 });

@@ -284,7 +284,9 @@ function equipmentMenu(sel = 0) {
 }
 function researchPanel(page, sel = 0, index = 0) {
   const gear = equipment[index];
-  const items = page ? researchPages[page] : gear.ranks;
+  // Keep the catalog indexed by field tier, but show Spitter prerequisites in purchase order.
+  const items = page === 1 ? ['blueprint0','tier2-0','damage0','tier3-0'].map(key => researchByKey.get(key)) :
+    page ? researchPages[page] : gear.ranks;
   const rows = items.map((item, i) => priceRow(item, () => researchPanel(page, i, index)));
   showPanel('Blueprints · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : gear.name,
     page || owns(profile,gear.key) ? purchaseHint : 'Preview only · Visit Bram to buy the ' + gear.name + '.',
@@ -307,22 +309,21 @@ function describeResearch() {
     const model = page - 1, tier = item.tier || 1;
     if (model && item.tier === 1 && !owns(profile,'socket' + model)) detail += ' Unlocks a ' + adapterCost + '-Part adapter at Bram’s shop.';
     const learned = [...profile.learned, item.key];
-    if (item.key === 'piercing0' && !owns(profile,'damage0')) learned.push('damage0');
+    if (tier === 3) learned.push('tier2-' + model);
+    if (item.key === 'tier3-0') learned.push('damage0');
     const spec = towerSpec(learned, model, tier);
     const currentTier = item.tier && !owns(profile,item.key) ? Math.max(1,tier-1) : tier;
     const current = towerSpec(profile.learned, model, currentTier);
     const change = (a,b) => a === b ? b : a + ' → ' + b;
-    if (item.key === 'piercing0') {
-      detail += '\nAgainst armor · ' + change(current.armorHit - 2, spec.armorHit - 2) + ' damage per kernel';
-    } else {
-      detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
-    }
+    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
+    if (model === 0 && tier === 3) detail += '\nAgainst armor · ' + change(current.armorHit, spec.armorHit) + ' damage per kernel';
     if (tier === 3) detail += '\n' + tierDefense[model];
     panel.demo = makeDemo(model, tier, learned);
-    if (item.key === 'piercing0') panel.demo.enemies[0].kind = 'armored';
+    if (model === 0 && tier === 3) panel.demo.enemies[0].kind = 'armored';
   } else {
     const gear = equipment.find(g => g.ranks.includes(item));
-    const current = (owns(profile,gear.key) ? 'Current · ' : 'After purchase · ') + item.format(stat(profile,item.id));
+    const current = owns(profile,gear.key) ? 'Current · ' + item.format(stat(profile,item.id)) :
+      'After purchase · ' + item.format(stats.get(item.id)[0]);
     detail = current + '\n' + item.name + ' · ' + detail;
     if (item.id === 'voltage') detail += '\nAn 8 HP guard still takes two shots.';
   }

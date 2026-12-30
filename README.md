@@ -16,9 +16,9 @@ Enter the field with 60 Scrap. Stand on powered ground and press **B** to previe
 
 **The barn has four turret slots shared by all roads.** Count the white plugs on each powered post. Gerald wired one outlet at the barn fence (1) and each pasture post (2 and 4). The sorting gate and feed belt at relay 3 needed two motors. So did the cellar hoist and conveyor at relay 5. Those two posts each have two outlets. The same cable runs the whole road, with **4/1/1/2/1/2** general slots from barn to cellar on every difficulty.
 
-**Bram sells two permanent adapters for 12 Parts each.** Learn the matching 6-Part blueprint to reveal the Bale Lobber Adapter or Fence Coil Adapter. Each adds one slot for its own model at every captured relay from 2 through 5 on every road. With both, relay 3 can hold two turrets of your choice plus a Lobber and a Coil. The barn and relay 1 keep their original limits.
+**Bram sells two permanent adapters for 6 Parts each.** A 6-Part Bale Lobber or Fence Coil blueprint lets you build that turret in general slots and reveals its optional adapter at Bram’s shop. Each adapter adds one slot for its own model at every captured relay from 2 through 5 on every road. With both, relay 3 can hold two turrets of your choice plus a Lobber and a Coil. The barn and relay 1 keep their original limits.
 
-The matching adapter fills first. Extra copies use general slots. Building still costs 45 Scrap for a Lobber or 50 for a Coil. At a junction, a turret uses the nearest powered road with a suitable opening. Destroyed turrets free their slots. Upgrades, fences and the second silo head use no extra slots.
+The matching adapter fills first. Extra copies use general slots. Bale Lobbers and Fence Coils each cost 35 Scrap to build. A Fence Coil has 115 range, rising to 120 at every tier once you research Tier II. At a junction, a turret uses the nearest powered road with a suitable opening. Destroyed turrets free their slots. Upgrades, fences and the second silo head use no extra slots.
 
 **Daisy starts with three hearts shared across the field and relays.** Contact with an enemy costs a heart, except for the harmless Saboteur. Lose the last heart while wiring and Daisy is stunned at the post for five seconds. Lose it in the field and she returns to the barn after five seconds. The battle continues either way, and she recovers with her full heart capacity.
 
@@ -28,7 +28,7 @@ The matching adapter fills first. Extra copies use general slots. Building still
 
 Daisy can have one standing fence per lane. Buy **Fencer** from Bram for 10 Parts to raise the limit to three per lane on future runs. Each captured relay has space for one fence. With four captured relays, choose which three to defend.
 
-The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap.
+The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Daisy needs the price on hand to start wiring and spends it when the relay comes online. Failed and abandoned attempts keep their Scrap. A Seed Spitter and the first relay together cost 55 of your starting 60 Scrap. A Bale Lobber or Fence Coil plus the first relay uses all 60.
 
 **Daisy starts with a Seed Spitter blueprint and can shoot inside relays.** Each captured relay earns 2 Parts, plus 1 extra at every third post on that road. Victory banks all carried Parts. If the farm falls, you keep half rounded up, up to one Part per lane sheep Daisy or a turret helped defeat. Catching a Saboteur counts. The silo and barn recoil alone earn no credit. Pause to check how many Parts you would keep. Returning to the yard keeps the Parts with your checkpoint. Replacing that checkpoint forfeits the carried amount.
 
@@ -40,9 +40,13 @@ Each new run shuffles socket positions and guard assignments on every road. Foll
 
 Talk to **Bram** in the upper-left corner of the home barn. Press **E** or tap him to hear a greeting. Wait for the arrow and continue to the Black Market. Select an item, then press **Enter** or **Buy**. The 4-Part Field Adapter Gun enables lane fire. Bram also sells Dash, Scrap Magnet, Night Vision Goggles, Heart Monitor, Chuck, Overclock and Emergency Battery.
 
-**Blueprints** handles equipment upgrades and tower research. The Heart Monitor opens research for up to six hearts. The gun opens shared damage, range and fire-rate upgrades for both weapons. Purchases spend banked Parts immediately and apply across difficulties on your next new run. Resume keeps the original loadout.
+**Blueprints** handles equipment upgrades and tower research. Bram’s 8-Part Heart Monitor starts Daisy with four hearts. Cardiovascular I and II raise that to five and six for 10 and 15 Parts. Chuck’s Loudmouth upgrades expand his hypnosis radius from 180 to 230 and then 340 for 6 and 10 Parts. The gun opens shared damage, range and fire-rate upgrades for both weapons. Purchases spend banked Parts immediately and apply across difficulties on your next new run. Resume keeps the original loadout.
 
-**Seed Spitter research.** Research Tier II for 4 Parts to unlock **Extra Damage** for 10 Parts. It adds 1 damage per kernel at every tier except against Armored Sheep. Then **Armor Piercing Rounds** costs 10 Parts and extends that bonus to Armored Sheep, raising each hit from 1 to 2 damage after armor. The full path costs 24 Parts.
+**Turret upgrades** cost 25 Scrap for Tier II and another 40 Scrap for Tier III on every model. Including construction, a fully upgraded Seed Spitter costs 95 Scrap and a fully upgraded Bale Lobber or Fence Coil costs 100 Scrap.
+
+**Tier II research** adds 5 range to every tier of the matching turret, including newly built Tier I turrets. Each model costs 29 Parts to research fully.
+
+**Seed Spitter research.** Learn Tier II for 4 Parts, then **Extra Damage** for 10, then **Tier III** for 15. Extra Damage raises normal damage from 3 to 4 per kernel. Against Armored Sheep, Tiers I and II deal 1 damage per kernel. Tier III includes **Armor Piercing Rounds** and deals 2. A Tier I Bale Lobber already deals 9 damage per impact against armor and can hit several sheep at once.
 
 **Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
@@ -101,7 +105,9 @@ Win Hard with all 20 relays captured in the same run to reveal Bram’s 30-Part 
 
 At 70% and 35% HP, the Motherboard raises a blue shield for three seconds. Towers switch to other targets while the shield blocks damage. The Creek circuit’s exposure timer pauses until the shield drops. From 70% onward, **Emergency Deployment** can send one Flockling down each road. Overload **Hatches shut** on Orchard to cancel a deployment and prevent all future reinforcements. Sheep already deployed keep marching.
 
-On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers lead moving targets and recover faster from EMPs, and Fence Coils resist Shocker rings.
+On every difficulty, upgrading a tower adds HP while preserving existing damage. Tier III Seed Spitters resist physical hits, Bale Lobbers recover faster from EMPs, and Fence Coils resist Shocker rings.
+
+Tier III Bale Lobbers lead moving targets with two bales. Each keeps the Tier II splash radius of 55. The impacts land 16 units to either side of the predicted position along the road. Sheep inside both circles take both hits.
 
 ## Controls
 
