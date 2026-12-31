@@ -597,8 +597,9 @@ function waveRoster(plan, lane) {
   for (const s of plan) {
     if (s.lane === lane) counts.set(s.kind, (counts.get(s.kind) || 0) + (s.count ?? 1));
   }
-  const names = {emp:'EMP Ewe', ram:'Battering Ram', vet:'vet', armored:'Wool Tank'};
-  return [...counts].map(([kind, n]) => n + ' ' + (names[kind] || kind) + (n === 1 ? '' : 's')).join(', ');
+  const names = {emp:'EMP Ewe', ram:'Battering Ram', vet:'vet', armored:flockGuide.armored[0]};
+  return [...counts].map(([kind, n]) => n + ' ' + (names[kind] || kind) +
+    (n === 1 || kind === 'armored' ? '' : 's')).join(', ');
 }
 function fieldHUD(f, next, warnings) {
   const plan = wavePlan(f),

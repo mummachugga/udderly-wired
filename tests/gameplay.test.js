@@ -341,6 +341,19 @@ test('Hard assaults synchronize the Breaker and flank across different spawn dis
   }
 });
 
+test('the wave forecast uses the field guide name for one or more Armored Sheep', () => {
+  const view = vm.createContext({
+    document: {createElement: () => ({})}, cacheDrawing() {},
+    ...vm.runInContext('({W, H, flockGuide})', game)
+  });
+  const filename = path.join(__dirname, '..', 'js', 'draw-field.js');
+  vm.runInContext(fs.readFileSync(filename, 'utf8'), view, {filename});
+  const f = game.newField(1);
+  f.wave = 4;
+  assert.equal(view.waveRoster(game.wavePlan(f), 2), '1 Armored Sheep');
+  assert.equal(view.waveRoster([{lane: 2, kind: 'armored', count: 2}], 2), '2 Armored Sheep');
+});
+
 test('Medium minimap arrows and wave labels match the next runner on each road', () => {
   const arrows = [];
   const view = vm.createContext({

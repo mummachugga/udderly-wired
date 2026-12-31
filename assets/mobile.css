@@ -296,7 +296,15 @@
 @media (orientation:landscape) {
   .touch #game-shell.combat:not([hidden]) {
     grid-template-areas:"tools stats actions" "pause screen actions" "abilities screen fire" "move screen fire" "move guide fire";
-    grid-template-rows:auto minmax(44px,1fr) auto auto auto;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  }
+  /* Let wrapped wave alerts and equipped abilities take their natural height.
+     Fit both sticks to the space remaining below the ability buttons. */
+  .touch .combat .stick {
+    contain:size;
+    height:min(100%, var(--pad));
+    width:auto;
+    aspect-ratio:1;
   }
   .touch .combat #abilities { flex-direction:column; align-self:start }
   .touch #abilities button { min-height:clamp(31px,10dvh,44px); font-size:12px }
