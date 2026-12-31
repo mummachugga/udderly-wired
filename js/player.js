@@ -89,7 +89,7 @@ function fire(state, overflow = 0) {
   if (previewAbility || p.cd > 0 || state === field && field.stun > 0) return;
   const weapon = zapper(field, state === arena);
   if (!weapon) {
-    if (!field.fireHint) say('Lane fire needs the Field Adapter Gun from Bram. ' + (touchUI ? 'Tap Build to place a turret.' : 'Press B to build.'));
+    if (!field.fireHint) say('Lane fire needs the Field Adapter Gun. ' + (touchUI ? 'Tap Build to place a turret.' : 'Press B to build.'));
     field.fireHint = true;
     return;
   }

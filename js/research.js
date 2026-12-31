@@ -28,7 +28,7 @@ const relayReward = depth => partsPerRelay + Number(bonusRelay(depth));
 const tierNames = ['I', 'II', 'III'];
 const upgradeCosts = [25, 40];
 const towerPlans = [
-  {costs: upgradeCosts, attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels per burst.', 'The flywheel speeds up sustained fire. Armor Piercing Rounds deal 2 damage per kernel to Armored Sheep.']},
+  {costs: upgradeCosts, attacks: ['Single kernels target the leader.', 'Twin chutes fire two kernels for 4 damage per burst.', 'Heavier kernels deal 6 damage per burst.']},
   {costs: upgradeCosts, attacks: ['Delayed impacts splash a marked area.', 'Bound bales widen the splash radius from 40 to 55.', 'Twin bales lead moving sheep. Each keeps the 55 splash radius. Sheep in the overlap take both hits.']},
   {costs: upgradeCosts, attacks: ['Slowing arcs hit up to three sheep.', 'Twin masts chain through four sheep.', 'Copper windings extend the slow from 1.1 to 1.7 seconds.']}
 ];
@@ -129,14 +129,16 @@ const researchPages = [
       {key: blueprint, name: 'Blueprint', cost: model ? 6 : 0, tier: 1, detail: plan.attacks[0] + ' Build for ' + towers[model].cost + ' Scrap.'},
       ...plan.costs.map((cost, i) => ({
         key: 'tier' + (i + 2) + '-' + model, name: 'Tier ' + tierNames[i + 1], tier: i + 2,
-        requires: i ? (model === 0 ? 'damage0' : 'tier2-' + model) : blueprint,
-        cost: i ? (model === 0 ? 15 : 10) : (model === 0 ? 4 : 6),
+        requires: i ? 'tier2-' + model : blueprint,
+        cost: i ? (model === 0 ? 15 : 10) : 6,
         detail: plan.attacks[i + 1] + ' Upgrade for ' + cost + ' Scrap.' +
           (i === 0 ? ' Research adds 5 range to every tier of this turret.' : '')
       })),
       ...(model === 0 ? [
-        {key: 'damage0', name: 'Extra Damage', requires: 'tier2-0', cost: 10,
-          detail: '+1 damage per kernel. Unlocks Tier III with Armor Piercing Rounds. Tiers I and II still deal 1 per kernel against armor.'}
+        {key: 'piercing0', name: 'Armor Piercing Rounds', requires: 'tier3-0', cost: 4, previewTier: 3,
+          detail: 'Tier II and III kernels deal 2 damage each to Armored Sheep. Tier I still deals 1.'},
+        {key: 'flywheel0', name: 'Flywheel', requires: 'piercing0', cost: 6, previewTier: 3,
+          detail: 'Tier II and III fire faster as they track targets. The pause between bursts drops from 0.54s to 0.22s over 2.5s.'}
       ] : [
         {key: 'damage' + model, name: 'Extra damage', requires: blueprint, cost: 7,
           detail: '+1 damage per ' + (model === 1 ? 'impact' : 'sheep struck') + ' at every tier.'}
@@ -154,14 +156,16 @@ const tierHP = [[towers[0].hp,44,64], [towers[1].hp,50,72], [towers[2].hp,40,60]
 const tierDefense = ['−3 physical damage', 'Half EMP downtime', 'Half Shocker damage'];
 function towerSpec(learned, model, tier) {
   const base = towers[model];
-  const damage = [3, tier === 3 ? 8 : 11, 4][model] + Number(learned.includes('damage' + model));
+  const burst = model === 0 && tier >= 2;
+  const damage = model === 0 ? (tier === 2 ? 2 : 3) :
+    (model === 1 ? (tier === 3 ? 8 : 11) : 4) + Number(learned.includes('damage' + model));
   return {
     ...base,
     hp: tierHP[model][tier - 1],
     range: base.range + (learned.includes('tier2-' + model) ? 5 : 0),
     damage,
-    // Seed kernels have a fixed armored hit until this turret reaches Tier III.
-    armorHit: model === 0 ? (tier === 3 ? 2 : 1) : undefined,
+    armorHit: model === 0 ? (burst && learned.includes('piercing0') ? 2 : 1) : undefined,
+    flywheel: burst && learned.includes('flywheel0'),
     radius: tier >= 2 ? 55 : 40,
     attack: towerPlans[model].attacks[tier - 1] + (tier === 3 ? ' ' + tierDefense[model] + '.' : '')
   };

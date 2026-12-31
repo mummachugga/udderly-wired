@@ -138,7 +138,7 @@ function touchScene() {
   if (shell.dataset.scene === mode) return;
   shell.dataset.scene = mode;
   shell.classList.toggle('combat', mode === 'arena' || mode === 'field');
-  const stops = mode === 'yard' ? [...gates, creditsPath, coffeeTable] : mode === 'barn' ? barnStations : [];
+  const stops = mode === 'yard' ? [...gates, creditsPath, tombstone, coffeeTable] : mode === 'barn' ? activeBarnStations() : [];
   $('destinations').replaceChildren(...stops.map(stop => {
     const button = document.createElement('button');
     button.textContent = stop.name;
@@ -148,6 +148,7 @@ function touchScene() {
       if (panel) return;
       if (stop === coffeeTable) return $('coffee-link').click();
       if (stop === creditsPath) return yardGoal = creditsPath;
+      if (stop === tombstone) return yardGoal = memorialApproach;
       if (speech && !speech.idle && stop === bram) return talkToBram();
       dismissGreeting();
       const target = mode === 'barn' ? barnApproach(stop) : {x: stop.x, y: stop.y + 12};
@@ -163,7 +164,7 @@ function touchGuide(guide) {
   if (mode === 'yard') return 'Tap a sign or button. Ko-fi opens in a new tab.';
   if (mode === 'barn') {
     const talking = speech && !speech.idle;
-    setText('visit-bram', !talking ? 'Bram' : speech.elapsed < 1 ? 'Show line' : speech.elapsed < 1.32 ? '…' : 'Continue ▸');
+    if (bramAvailable()) setText('visit-bram', !talking ? 'Bram' : speech.elapsed < 1 ? 'Show line' : speech.elapsed < 1.32 ? '…' : 'Continue ▸');
     return talking ? speech.text.slice(0, Math.floor(speech.text.length * speech.elapsed)) : 'Tap a station or its button to walk there.';
   }
   if (mode === 'title') return 'Tap to return to the yard.';

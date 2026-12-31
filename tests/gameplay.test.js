@@ -292,6 +292,39 @@ test('capturing a bonus relay pushes back only new sheep on that lane', () => {
   assert.equal(game.spawn(f, 1, 'runner').x, postX(3));
 });
 
+test('Medium introduces the Breaker on wave 2 and splits armor from the pack on wave 4', () => {
+  const f = game.newField(1);
+  f.wave = 2;
+  assert.deepEqual(Array.from(game.wavePlan(f), s => [s.kind, s.lane, s.at]), [
+    ['breaker', 1, 0], ['runner', 1, 0], ['runner', 1, 1.3]
+  ]);
+  f.wave = 4;
+  const plan = game.wavePlan(f);
+  assert.deepEqual(Array.from(plan, s => [s.kind, s.lane]), [
+    ['runner', 0], ['runner', 0], ['flockling', 0], ['flockling', 0], ['flockling', 0], ['armored', 2]
+  ]);
+  f.held[1] = 1;
+  assert.deepEqual(Array.from(game.wavePlan(f).filter(s => s.kind === 'saboteur'), s => [s.lane, s.at]), [[1, 3]]);
+  f.wave = 6;
+  const main = game.wavePlan(f).filter(s => s.lane === 2);
+  assert.ok(main.some(s => s.kind === 'breaker'));
+  assert.ok(main.some(s => s.kind === 'armored' && s.at === 0));
+  assert.deepEqual(Array.from(main.filter(s => s.kind === 'runner'), s => s.at), [1.5, 2.8]);
+});
+
+test('Easy, Hard and Chaos keep their original wave 2 and wave 4 formations', () => {
+  for (const diff of [0, 2, 3]) {
+    const f = game.newField(diff);
+    f.wave = 2;
+    assert.deepEqual(Array.from(game.wavePlan(f), s => s.kind),
+      diff === 0 ? ['runner', 'runner'] : ['runner', 'runner', 'armored']);
+    f.wave = 4;
+    const plan = game.wavePlan(f);
+    assert.ok(plan.some(s => s.kind === 'breaker'));
+    assert.ok(!plan.some(s => s.kind === 'armored'));
+  }
+});
+
 test('Hard assaults synchronize the Breaker and flank across different spawn distances', () => {
   for (const held of [[3, 0], [0, 3]]) {
     const f = game.newField(2);

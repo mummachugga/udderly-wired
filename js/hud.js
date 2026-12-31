@@ -77,6 +77,7 @@ function updateChrome() {
     const gate = closest(yard, gates, 47);
     guide = gate ? gate === gates[1] ? 'Press E to enter the home barn. ' + saveReason + '.' : 'Press E to open ' + gate.name + '.' : 'Walk up to a gate and press E, or click its sign.';
     if (nearCoffeeTable()) guide = 'Press E to buy me a coffee on Ko-fi (opens in a new tab).';
+    if (nearTombstone()) guide = 'Press E at Gerald’s grave to read Daisy’s story.';
   } else if (mode === 'barn') {
     tag = 'Barn guide';
     const stop = barnStop();
@@ -86,7 +87,8 @@ function updateChrome() {
     else if (stop === bram) guide = speech && !speech.idle ? 'E · Continue     Esc · Leave conversation' : 'E · Talk to Bram and browse equipment.';
     else if (stop === ledger) guide = 'E · Read Daisy’s ledger.';
     else if (stop === gramophone) guide = 'Press E to listen to the soundtrack.';
-    else guide = 'Talk to Bram, visit Lore or choose a station. Press E in the spotlight or click to walk over.';
+    else guide = bramAvailable() ? 'Talk to Bram, visit Lore or choose a station. Press E in the spotlight or click to walk over.' :
+      'Visit Battle Field to start a run. Press E in the spotlight or click to walk over.';
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,

@@ -1,0 +1,76 @@
+#memorial {
+  --ink:#38212a;
+  --rust:#843725;
+  --paper:#f9e6ba;
+  --gap:clamp(10px, 1.8dvh, 18px);
+  width:min(96vw, 1100px, max(640px, 146dvh - 270px));
+  max-width:96vw;
+  max-height:96dvh;
+  padding:var(--gap);
+  background:linear-gradient(115deg, #f0d39b, #fff1ce 46%, var(--paper));
+  color:var(--ink);
+  border:4px solid var(--ink);
+  outline:2px solid #e7bc77;
+  box-shadow:0 16px 60px #100812aa;
+  overscroll-behavior:contain;
+}
+#memorial::backdrop { background:#110f19e8 }
+#memorial[open] { display:grid; grid-auto-rows:max-content; gap:var(--gap) }
+.memorial-heading, .memorial-nav { display:flex; align-items:center; gap:8px }
+.memorial-heading { justify-content:space-between }
+#memorial-title { margin:0; font:italic bold clamp(21px, 4vw, 34px)/1 Georgia, serif }
+#memorial-count {
+  color:var(--rust);
+  font:bold clamp(11px, 2vw, 14px) Consolas, monospace;
+  text-transform:uppercase;
+}
+#memorial-picture {
+  padding:0;
+  border:3px solid var(--ink);
+  background:var(--ink);
+  width:100%;
+  aspect-ratio:2/1;
+  min-width:0;
+  overflow:hidden;
+}
+#memorial-art { display:block; width:100%; height:100%; object-fit:cover }
+#memorial-caption {
+  padding:0 1.5%;
+  margin:0;
+  white-space:pre-line;
+  min-height:3.9em;
+  font:clamp(17px, min(2.2vw, 3dvh), 22px)/1.3 Georgia, serif;
+  text-wrap:pretty;
+}
+.memorial-nav { border-top:2px solid #a4714570; padding-top:var(--gap) }
+.memorial-nav button {
+  min-height:44px;
+  min-width:clamp(72px, 13vw, 130px);
+  padding:5px clamp(6px, 1.5vw, 16px);
+  border:2px solid var(--ink);
+  border-radius:3px;
+  background:#ffefce;
+  box-shadow:0 2px var(--ink);
+  font:bold clamp(13px, 2vw, 16px) "Segoe UI", sans-serif;
+}
+#memorial-exit { margin-right:auto }
+#memorial-next { background:var(--rust); color:#fff4d7 }
+.memorial-nav button:disabled { opacity:.45; cursor:default }
+.memorial-nav button:enabled:hover { filter:brightness(1.08); transform:translateY(-1px) }
+#memorial button:focus-visible { outline:3px solid #206357; outline-offset:2px }
+@media (max-width:600px) {
+  #memorial { --gap:10px }
+  #memorial-caption { min-height:6.5em }
+}
+@media (max-height:600px) and (min-width:500px) {
+  #memorial {
+    --gap:9px;
+    grid-template-columns:minmax(0, 1fr) 34%;
+    width:min(96vw, 288dvh - 320px, 1180px);
+    align-items:center;
+  }
+  .memorial-heading, .memorial-nav { grid-column:1/-1 }
+  #memorial-title { font-size:21px }
+  #memorial-caption { min-height:0; font-size:clamp(14px, min(2.1vw, 4.6dvh), 19px) }
+  .memorial-nav { padding:0; border:0 }
+}

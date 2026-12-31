@@ -102,7 +102,7 @@ function post(x, y, held, d) {
   }
   label(String(d), x, y - 9, 9, '#f5dfae');
 }
-function towerDraw(t) {
+function towerDraw(t, learned) {
   const x = t.x,
     y = t.y;
   const advanced = t.tier >= 2, maxed = t.tier === 3;
@@ -128,7 +128,8 @@ function towerDraw(t) {
       rect(dx + 1, dy - 2, 14, 2, '#9cae92');
       rect(dx + 12, dy - 4, 6, 8, recoil ? '#fff5a4' : advanced ? '#db9842' : '#a8b4a0');
     }
-    if (maxed) {
+    if (maxed) rect(-11, -14, 14, 3, ivory);
+    if (advanced && learned.includes('flywheel0')) {
       oval(-9, 4, 10, 10, '#374438');
       ring(-9, 4, 9, '#f9bc5a', 3);
       for (let spoke = 0; spoke < 5; spoke++) {
@@ -521,7 +522,7 @@ function drawField(hud = true) {
   if (preview) {
     ring(preview.x, preview.y, preview.range, '#f2d27a', 2);
     ring(preview.x, preview.y, 21, '#fff7b9', 2);
-    towerDraw(preview);
+    towerDraw(preview, f.learned);
   }
   g.restore();
   if (hud) {
@@ -552,7 +553,7 @@ function drawField(hud = true) {
 }
 function drawDefenses(f) {
   for (const t of f.towers) {
-    towerDraw(t);
+    towerDraw(t, f.learned);
     if (towerOffline(f,t)) {
       rect(t.x-12,t.y-27,24,26,'#241531ab');
       label('×',t.x,t.y-14,22,'#efbfff');

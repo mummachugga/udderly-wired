@@ -97,7 +97,8 @@ function upgradePanel(tower) {
     'Learn ' + spec.name + ' ' + research.name + ' in Blueprints.' :
     f.scrap < cost ? 'Need ' + (cost - f.scrap) + ' more Scrap.' : '';
   showPanel('Upgrade turret · ' + f.scrap + ' Scrap', spec.name + ' ' + tierNames[tier - 1],
-    tower.hp + '/' + tierHP[model][tier-1] + ' HP' + (tier < 3 ? ' → ' + spec.hp + ' max HP' : '') + ' · ' + spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage. ' + reason, [{
+    tower.hp + '/' + tierHP[model][tier-1] + ' HP' + (tier < 3 ? ' → ' + spec.hp + ' max HP' : '') + ' · ' + spec.attack + ' Range ' + spec.range + ' · ' +
+    (model === 0 ? spec.damage + ' per kernel, ' + spec.armorHit + ' vs armor.' + (spec.flywheel ? ' Flywheel active.' : '') : spec.damage + ' damage.') + ' ' + reason, [{
       label: tier === 3 ? 'Fully upgraded' : 'Upgrade to Tier ' + tierNames[tier],
       note: cost ? cost + ' Scrap' : '', locked, reason,
       run: () => {
@@ -171,7 +172,7 @@ function fencePanel({lane, depth}) {
   const current = fenceAt(f, lane, depth), count = laneFenceCount(f, lane), limit = fenceLimit(f);
   const name = roadName(lane) + ' relay ' + depth;
   const reason = current ? 'One fence per relay. Rebuild here if it breaks.' :
-    count >= limit ? (limit === 1 ? 'Lane full. Bram’s Fencer raises the limit to three.' : 'This lane already has three fences.') :
+    count >= limit ? (limit === 1 ? 'Lane full. Fencer raises the limit to three.' : 'This lane already has three fences.') :
     f.scrap < fenceCost ? 'Need ' + (fenceCost - f.scrap) + ' more Scrap.' : '';
   const capacity = count + '/' + limit + ' fences on this road. ';
   const unlock = f.held[lane] < limit ? 'Each new relay opens another site. ' : '';

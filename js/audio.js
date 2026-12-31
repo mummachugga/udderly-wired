@@ -63,7 +63,7 @@ function syncMusic() {
   music.loop = !player && next !== 'opening' && next !== 'victory';
 
   // Leave the barn recording loaded at its exact playhead during Bram's visit.
-  const visiting = mode === 'barn' && (panel?.market || (!panel && speech && !speech.idle));
+  const visiting = mode === 'barn' && (panel?.market || panel?.marketStory || (!panel && speech && !speech.idle));
   if (visiting && !bramMusic) {
     bramMusic = new Audio(musicTracks.bram.src);
     bramMusic.loop = true;
@@ -77,7 +77,9 @@ function syncMusic() {
     music.pause();
     active.volume = music.volume;
   }
-  if (!next || document.hidden || needsFocus || settings.mute || panel?.type === 'Paused') active.pause();
+  // Let the yard music fall silent at Gerald's empty boots.
+  const mourning = panel?.type === 'Memorial' && panel.pane >= 4;
+  if (!next || document.hidden || needsFocus || settings.mute || panel?.type === 'Paused' || mourning) active.pause();
   else if (active.paused && !(active.ended && !active.loop)) {
     active.play().catch(error => {
       if (error.name !== 'AbortError' && panel?.song === next) selectSong('', next);

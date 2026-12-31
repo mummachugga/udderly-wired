@@ -138,7 +138,10 @@ function extraWave(f, lane, plan) {
   const wave = f.wave;
   const add = (kind, at, road = lane) => plan.push({lane: road, kind, at});
   if (f.diff >= 1) {
-    if (wave % 4 === 2) {
+    if (f.diff === 1 && wave <= 4) {
+      // Introduce armor on a separate road before it shields the pack on wave 6.
+      if (wave === 4) add('armored', 0, (lane + 2) % f.held.length);
+    } else if (wave % 4 === 2) {
       // Give the armor a head start on the first runners.
       for (const s of plan) if (s.lane === lane && s.kind === 'runner') s.at += 1.5;
       add('armored', 0);

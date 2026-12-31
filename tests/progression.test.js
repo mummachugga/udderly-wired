@@ -331,9 +331,69 @@ test('Overclock snapshots working towers, leaves sentry alone and freezes during
   near(r('field.towers[0].boost'),6);
 });
 
+test('Bram arrives after a win or a loss, never on a retreat or a resumed first run', () => {
+  for (const result of ['victory', 'defeat']) {
+    const r = game();
+    r(`enterHomeBase();yard=barnApproach(bram);idleIn=0;frames(5);use()`);
+    assert.ok(r('!activeBarnStations().includes(bram) && !barnStop() && !speech && !panel'));
+    r('start();recordKnockout(false,"runner");returnYard();enterHomeBase(true);tickBram(60)');
+    assert.ok(r('saved && !speech && !bramAvailable()'));
+    r(`resumeCheckpoint();finish('${result}');returnYard();enterHomeBase();yard=barnApproach(bram);use()`);
+    assert.ok(r("activeBarnStations().includes(bram) && barnStop()===bram && speech.id==='intro'"));
+    r('dismissGreeting();start();returnYard();enterHomeBase()');
+    assert.ok(r('saved && bramAvailable()'));
+  }
+});
+
+test('Blueprints hides equipment sources and rank requirements until Bram arrives', () => {
+  const r = game();
+  r('enterHomeBase();equipmentMenu()');
+  assert.ok(r("panel.rows.every(row => row.note==='???')"));
+  for (let i = 0; i < r('equipment.length'); i++) {
+    r(`equipmentMenu(${i});choose()`);
+    assert.doesNotMatch(r('panel.body'), /Bram|market|first run|buy/i);
+    assert.ok(r("panel.rows.every(row => row.note==='???' && (!row.item || row.reason==='Unlock method unknown.'))"));
+  }
+  r("closePanel();start();finish('defeat');enterHomeBase();equipmentMenu()");
+  assert.equal(r("panel.rows.find(row => row.label==='Heart Monitor').note"), 'Visit Bram');
+  assert.equal(r("panel.rows.find(row => row.label==='Bale Lobber Adapter').note"), 'Needs blueprint');
+  r('choose()');
+  assert.match(r('panel.body'), /Visit Bram/);
+  assert.match(r('panel.rows[0].reason'), /Visit Bram/);
+});
+
+test('only buying the Heart Monitor reveals Bram’s suspicion and records Daisy’s conclusion once', () => {
+  const r = game();
+  r(`start();field.parts=7;finish('victory');enterHomeBase();hear();
+    const monitor = equipment.find(item => item.key==='monitor');
+    marketMenu();panel.sel=panel.rows.findIndex(row=>row.item===monitor);choose()`);
+  assert.ok(r("!profile.heard.includes('monitor') && !profile.lore.includes('monitor') && profile.parts===7"));
+  r('profile.parts++;marketMenu(panel.sel);choose()');
+  assert.ok(r("panel.marketStory && panel.body.includes('I suspect the OCD') && !profile.parts"));
+  r('choose()');
+  assert.ok(r("panel.market && panel.rows[panel.sel].item===monitor && !buy(monitor)"));
+  r("closePanel();readSave();loreMenu(profile.lore.indexOf('monitor'))");
+  assert.ok(r("profile.unread.includes('monitor') && panel.rows[panel.sel].label==='One Second'"));
+  r('choose()');
+  assert.match(r('panel.body'), /Daisy’s note.*OCD overloaded Gerald’s heart monitor.*killed him/);
+  r('closePanel();hear();readSave()');
+  assert.ok(r("!profile.unread.includes('monitor') && profile.lore.filter(id=>id==='monitor').length===1"));
+});
+
+test('earlier Heart Monitor owners hear the clue on a visit and keep their checkpoint', () => {
+  const r = game();
+  r(`start();finish('defeat');enterHomeBase();hear();gear('monitor');start();returnYard();enterHomeBase();
+    yard=barnApproach(bram);use()`);
+  assert.ok(r("speech.id==='monitor' && !profile.lore.includes('monitor')"));
+  r('dismissGreeting();hear();readSave()');
+  assert.ok(r("saved && profile.unread.includes('monitor') && profile.heard.includes('monitor')"));
+  r('use()');
+  assert.notEqual(r('speech.id'), 'monitor');
+});
+
 test('greetings dismiss before reveal, require a fresh press, and archive without a purchase', () => {
   const r=game();
-  r('enterHomeBase();loreMenu()');
+  r("start();finish('defeat');enterHomeBase();loreMenu()");
   assert.match(r('panel.body'),/^Nothing recorded/);
   r('closePanel();yard=barnApproach(bram);use();frames(20);yard.x+=90;frames(1)');
   assert.ok(r('!speech && !profile.lore.length'));
@@ -350,7 +410,7 @@ test('greetings dismiss before reveal, require a fresh press, and archive withou
 
 test('simultaneous Shocker and fifth knockout milestones survive return home and subsequent visits', () => {
   const r=game();
-  r(`enterHomeBase();hear();profile.counts.field=4;start();field.hits=1;
+  r(`recordVictory(0,100);enterHomeBase();hear();profile.counts.field=4;start();field.hits=1;
     effect(field,'pulse',field.player.x,field.player.y);frames(1);leaveLevel();enterHomeBase();hear()`);
   assert.ok(r("profile.lastHit==='pulse' && profile.heard.includes('shock') && profile.pending.includes('down5')"));
   r('hear();readSave()');
@@ -448,7 +508,7 @@ test('story events queue once across purchases, Horde releases, repeated throws 
   assert.deepEqual(Array.from(r('profile.pending')).sort(),['debt','defeat5','horde','intro','purchase','throw1','throw10']);
   assert.ok(r('profile.counts.throws===10 && profile.counts.defeats===10 && !profile.counts.field'));
   r("for(let i=0;i<7;i++)hear();readSave()");
-  assert.deepEqual(Array.from(r('profile.lore')).sort(),['debt','horde','intro','purchase']);
+  assert.deepEqual(Array.from(r('profile.lore')).sort(),['debt','horde','intro','monitor','purchase']);
   assert.equal(r('profile.pending.length'),0);
 });
 

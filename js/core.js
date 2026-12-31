@@ -33,11 +33,13 @@ let yardFacing = 1, yardWalkDistance = 0;
 
 const creditsPath = {name: 'Credits', x: W, y: 250};
 const coffeeTable = {name: 'Buy me a coffee on Ko-fi ↗', x: 254, y: 412, width: 172, height: 114};
-function atCoffeeTable(p, margin = 0) {
-  const {x, y, width, height} = coffeeTable;
+const tombstone = {name: 'Daisy’s story', x: 863, y: 392, width: 94, height: 88};
+const memorialApproach = {x: tombstone.x - 70, y: tombstone.y + 8, gate: true};
+function atYardObject(p, {x, y, width, height}, margin = 0) {
   return Math.abs(p.x - x) <= width / 2 + margin && p.y >= y - height - margin && p.y <= y + margin;
 }
-const nearCoffeeTable = () => atCoffeeTable(yard, 25);
+const nearCoffeeTable = () => atYardObject(yard, coffeeTable, 25);
+const nearTombstone = () => atYardObject(yard, tombstone, 30);
 const onYardRoad = y => y >= 205 && y <= 282;
 const gates = [{
   x: 274,
@@ -61,8 +63,10 @@ const barnDoor = {name: 'Yard', x: W / 2, y: 154, width: 90, height: 96};
 const bram = {name: 'Bram', x: 256, y: 191, width: 170, height: 105};
 const ledger = {name: 'Lore', x: 535, y: 283, width: 112, height: 63};
 const barnStations = [battleBoard, bram, gramophone, blueprints, ledger, barnDoor];
+const startingStations = barnStations.filter(stop => stop !== bram);
+const activeBarnStations = () => bramAvailable() ? barnStations : startingStations;
 let speech = null, previewAbility = '', chuckAim = null;
-const barnStop = () => closest(yard, barnStations, 48);
+const barnStop = () => closest(yard, activeBarnStations(), 48);
 const barnApproach = stop => ({x: stop.x, y: stop.y + 39});
 
 let chromeMode = '',

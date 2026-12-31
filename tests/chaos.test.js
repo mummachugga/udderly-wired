@@ -36,7 +36,7 @@ test('the guide and first-contact warnings are independent, queued, paused and p
   r('profile.introductions=[];loreMenu()');
   assert.ok(r('!panel.tab'));
   r('start();returnYard();enterHomeBase();loreMenu()');
-  assert.equal(r('panel.tab'),'bram');
+  assert.ok(r("!panel.tab && panel.rows[0].label==='Runner'"));
   r('guideMenu();choose()');
   assert.ok(r("!profile.introductions.length && panel.title==='Runner'"));
   r(`start();field.pending=['runner','shocker'].map(kind=>({kind,lane:0,at:0}));frames(1);
@@ -66,10 +66,11 @@ test('the Sheep ledger reveals entries when their difficulty unlocks, before fir
   assert.deepEqual(labels(), [...easy,...Array(5).fill(missing)]);
   assert.ok(r('panel.rows.slice(6).every(row => row.locked && row.reason && !row.note && !row.run)'));
   r('panel.sel=6;choose()');
-  assert.ok(r("panel.tab==='sheep' && !panel.portraitKind"));
+  assert.ok(r("!panel.tab && panel.ledger && !panel.portraitKind && panel.body.includes('Unlock more difficulties')"));
 
   r('recordVictory(0,60)');
   assert.deepEqual(labels(), [...medium,missing,missing,missing]);
+  assert.equal(r('panel.tab'), 'sheep');
   r('recordVictory(1,60)');
   assert.deepEqual(labels(), [...hard,missing,missing]);
   r('recordVictory(2,60);profile.eligible=true;profile.parts=30');
@@ -168,7 +169,7 @@ test('cut power affects only the damaged segment, restores automatically or via 
 
 test('tier changes keep prior damage and cooldown, and tier III defenses mitigate specific hazards', () => {
   const r=chaosGame();
-  r(`gear('tier2-0','damage0','tier3-0');start();field.scrap=200;
+  r(`gear('tier2-0','tier3-0');start();field.scrap=200;
     makeDemo=()=>({});buildPanel();choose();let t=field.towers[0];t.hp=20;t.cd=.45;buildPanel();choose()`);
   assert.ok(r('t.hp===32 && t.cd===.45 && t.tier===2'));
   r('buildPanel();choose();damageTower(field,t,20);checkpoint();reload()');

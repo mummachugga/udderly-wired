@@ -9,7 +9,7 @@ const flockGuide = {
   breaker: ['Breaker Ram', 0, 'It stops to smash nearby turrets. Give it a fence to chew through first. Each strike costs the fence 18 HP.'],
   pursuer: ['Pursuer', 0, 'It follows you around the relay. Shooting it buys a few seconds to wire the next socket.', {location:'Relays', stats:'8–12 HP · Returns after 3.5–5.5s'}],
   guard: ['Guard', 0, 'Step out of the orange line before it lunges. Shoot the guards to push your cable through.', {location:'Relays', stats:'8 HP · 1 heart per hit'}],
-  armored: ['Armored Sheep', 1, 'Armor absorbs 2 damage per hit. A basic Bale Lobber deals 9 damage to each sheep in the blast. Seed Spitters deal 1 per kernel, or 2 at Tier III.'],
+  armored: ['Armored Sheep', 1, 'Armor absorbs 2 damage per hit. A basic Bale Lobber deals 9 damage to each sheep in the blast. Seed Spitters deal 1 per kernel. Armor Piercing Rounds raise that to 2 at Tiers II and III.'],
   saboteur: ['Saboteur', 1, 'Look for blue wool and wire cutters. Turrets can’t see this sneak. Shoot it twice or walk right up and catch it. It can’t hurt you, but it can cut a relay cable in eight seconds.', {stats:'6 HP · No contact damage · Reconnect at the post or wait 25s'}],
   vet: ['Veterinarian', 2, 'It heals an injured sheep for 7 HP every 1.6 seconds. Slip past the front line and shoot the medic.'],
   ram: ['Battering Ram', 3, 'Follow the charge line. A fence stops the ram. Hit it during the 2.4 seconds it spends stunned.', {location:'1 road'}],
@@ -52,7 +52,7 @@ function guideMenu(sel = 0) {
     }};
   });
   showPanel('Lore', 'Daisy’s ledger', 'Sheep of RiggLi Field Farm', rows, closePanel,
-    {sel, ledger:true, tab:'sheep'});
+    {sel, ledger:true, tab:bramAvailable() ? 'sheep' : null});
 }
 function bossRecord() {
   return sheepStats.motherboard[0] + ' HP · Speed 24 / 32.4 / 48 · 20 damage per sweep or barn strike\n\n' +

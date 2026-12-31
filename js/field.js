@@ -211,7 +211,9 @@ function wavePlan(f) {
   });
   const assault = f.wave % 5 === 0;
   if (shockWave(f.wave)) a.push({lane, kind: 'shocker', at: 1.9});
-  if (assault || (f.wave >= 4 && f.wave % 2 === 0)) a.unshift({
+  // Medium moves the first Breaker from wave 4 to wave 2 to make room for armor.
+  const firstBreaker = f.diff === 1 ? 2 : 4;
+  if (assault || f.wave === firstBreaker || (f.wave >= 6 && f.wave % 2 === 0)) a.unshift({
     lane,
     kind: 'breaker',
     at: 0
@@ -370,14 +372,13 @@ function fieldTowers(f, dt) {
     t.flash = Math.max(0, (t.flash || 0) - dt);
     if (t.disabled > 0) t.disabled = Math.max(0, t.disabled - dt);
     if (towerOffline(f,t)) continue;
-    const flywheel = t.model === 0 && t.tier === 3;
     const spec = towerSpec(f.learned, t.model, t.tier);
     let target = null;
     for (const e of f.enemies) {
       if (e.hp <= 0 || e.shield || e.kind === 'saboteur' || (target && e.x >= target.x)) continue;
       if (dist(t, targetPoint(t,e)) <= spec.range) target = e;
     }
-    if (flywheel) {
+    if (spec.flywheel) {
       t.spin = clamp((t.spin || 0) + dt * (target ? .4 : -.8), 0, 1);
       t.angle = ((t.angle || 0) + t.spin * dt * 11) % (Math.PI * 2);
     }
@@ -396,7 +397,8 @@ function fieldTowers(f, dt) {
     if (t.model === 0) {
       if (t.tier >= 2) {
         t.second = !t.second;
-        t.cd = t.second ? .16 : .64 - (t.spin || 0) * .2;
+        const spin = spec.flywheel ? t.spin : 0;
+        t.cd = t.second ? .16 : spec.period - (spec.period - .22) * spin;
       }
       const tip = muzzle(pivot, t.aim, 13, seedOffset(t, t.second));
       wound(f, target, spec.damage, 'tower', spec.armorHit);

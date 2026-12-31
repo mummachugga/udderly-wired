@@ -1,8 +1,69 @@
 'use strict';
 
+// Daisy addresses Gerald at the grave. Reading this never advances Bram's ledger.
+const memorialPages = [
+  ['Gerald and Daisy play tug-of-war with a wiring diagram.',
+    'My first job at RiggLi Field Farm was simple. “Daisy, hold this.”\nIn my defense, Gerald, you drew the plans on something I could chew.'],
+  ['Gerald wires a relay while Daisy studies the cable trench.',
+    'You wired the Bovine Electrical Cooperative’s old relay posts from the barn to the cellar. I memorized where we buried the cable. We were down to half a map.'],
+  ['Gerald proudly presents a cellar computer with a glowing green sheep on its screen.',
+    'You built a computer to count the sheep and work the gates. You called it the Ovine Computational Dominion. A big name for a sheepdog that couldn’t climb stairs.'],
+  ['Gerald strokes a smiling computer-sheep’s fleece as Daisy nuzzles his hat.',
+    'The flock wore receivers. If one sheep was missing at sundown, the gate stayed open and we went looking. “Nobody sleeps out here alone, girl.”'],
+  ['Gerald’s hat, his muddy boots and a single daisy by the barn door in the rain.',
+    'They said your heart gave out. I saw the cellar lights flare just before your monitor went quiet.\nI waited by your boots. I left the gate open.'],
+  ['Red eyes glow on the cellar monitor. A red beacon lights up on the hill.',
+    'That night the cellar fan kicked in. The OCD locked every gate. Then it took control of the flock, one receiver at a time.'],
+  ['A wall of sheep with glaring red screens charges through the storm.',
+    'The whole flock turned toward the cellar. Then they wheeled around and charged the barn.'],
+  ['Daisy sheds a tear beside Gerald’s fence tester and a photograph of them together.',
+    'I took your fence tester off its hook. For a second I stood there with the strap in my teeth, waiting for you to tell me what to do.'],
+  ['At sunrise Daisy faces the road lined with relays, her jaw set.',
+    'I know where the cables are, Gerald. I’ll hold the barn, rewire those posts and shut down the OCD. I’m bringing them home. Every last one.']
+];
+
+function openMemorial() {
+  showPanel('Memorial', 'Every Last One', '', [], closePanel, {pane: 0});
+}
+
+function turnMemorialPage(step) {
+  if (panel.pane + step >= memorialPages.length) return closePanel();
+  panel.pane = Math.max(0, panel.pane + step);
+  paintPanel();
+  syncMusic();
+}
+
+function paintMemorial() {
+  const dialog = $('memorial');
+  const {pane, title} = panel;
+  const [description, caption] = memorialPages[pane];
+  const lastPage = pane === memorialPages.length - 1;
+  $('memorial-title').textContent = title;
+  $('memorial-count').textContent = 'Page ' + (pane + 1) + ' of ' + memorialPages.length;
+  $('memorial-art').alt = description;
+  $('memorial-art').src = './assets/memorial/' + (pane + 1) + '.webp?v=2';
+  $('memorial-caption').textContent = caption;
+  const previous = $('memorial-prev'), next = $('memorial-next');
+  next.textContent = lastPage ? 'Finish' : 'Next →';
+  $('memorial-picture').setAttribute('aria-label', lastPage ? 'Finish story' : 'Next page');
+  if (!dialog.open) dialog.showModal();
+  if (!pane && document.activeElement === previous) next.focus();
+  previous.disabled = pane === 0;
+}
+
+// A checkpoint, a knockout or a retreat to the barn is not a finished run.
+function bramAvailable() {
+  return victories.size > 0 || profile.counts.defeats > 0;
+}
+
 // Insertion order is greeting priority. A story page is earned on reveal.
 const stories = {
   intro: ["Before you ask, yes. I'm a sheep. No. I'm not one of them.", 'The Black Sheep', 'First meeting', "He looked me in the eye. The others look straight through me."],
+  monitor: [
+    'Gerald’s monitor took a surge from the cellar. His heart stopped a second later. I suspect the OCD. Can’t prove it.',
+    'One Second', 'Buying the Heart Monitor',
+    'I checked the monitor’s log. The surge had the same signature as the signal that locked our gates. The OCD overloaded Gerald’s heart monitor. That’s what killed him.'
+  ],
   connection: ["All four lines are live. I haven't heard that sound since Gerald connected me.", 'The First Connection', 'All four roads powered on Hard', "Bram remembers being plugged in. Was he the first?"],
   hard: ["Three roads got you into the cellar. Ever wonder what the fourth one powers?", 'The Fourth Road', 'The cellar on Hard'],
   medium: ["Gerald made backups.", 'Backups', 'First Medium victory'],
@@ -67,11 +128,9 @@ function remark() {
   lastRemark = bag.pop();
   return lastRemark;
 }
-function revealGreeting() {
-  const {id} = speech;
-  speech.elapsed = 1;
-  if (!id) return;
-  profile.pending.splice(profile.pending.indexOf(id), 1);
+function archiveStory(id) {
+  if (!id || profile.heard.includes(id)) return;
+  profile.pending = profile.pending.filter(key => key !== id);
   profile.heard.push(id);
   const titles = [];
   for (const key of id === 'connection' ? [id, 'hard'] : [id]) {
@@ -82,6 +141,11 @@ function revealGreeting() {
     titles.push(title);
   }
   if (titles.length) say('New Lore · ' + titles.join(' · '));
+}
+function revealGreeting() {
+  speech.elapsed = 1;
+  if (!speech.id) return;
+  archiveStory(speech.id);
   checkpoint(saved);
 }
 function dismissGreeting() {
@@ -90,8 +154,11 @@ function dismissGreeting() {
   syncMusic();
 }
 function talkToBram() {
+  if (!bramAvailable()) return;
   if (!speech || speech.idle) {
     hen.bubble = 0;
+    // Older saves can own the monitor without having heard its purchase dialogue.
+    if (owns(profile, 'monitor')) queueStory('monitor');
     const id = Object.keys(stories).find(key => profile.pending.includes(key));
     speech = {id, text: id ? stories[id][0] : remark(), elapsed: 0};
     syncMusic();
@@ -103,6 +170,7 @@ function talkToBram() {
   updateChrome();
 }
 function tickBram(dt) {
+  if (!bramAvailable()) return;
   if (speech) {
     if (speech.idle) {
       if ((speech.elapsed += dt) >= 3) speech = null;
@@ -118,6 +186,11 @@ function tickBram(dt) {
   }
 }
 function loreMenu(sel = 0) {
+  if (!bramAvailable()) {
+    if (profile.guide) return guideMenu();
+    return showPanel('Lore', 'Daisy’s ledger', 'Nothing recorded yet. Explore the farm to fill these pages.',
+      [{label: 'Back to barn', run: closePanel}], closePanel, {ledger: true});
+  }
   const rows = profile.lore.map((key, i) => ({
     label: stories[key][1], note: profile.unread.includes(key) ? '● New' : '›',
     run() {

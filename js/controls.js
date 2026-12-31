@@ -3,6 +3,7 @@
 function use() {
   if (panel) return;
   if (mode === 'yard') {
+    if (nearTombstone()) return openMemorial();
     if (nearCoffeeTable()) return $('coffee-link').click();
     const gate = closest(yard, gates, 47);
     if (gate === gates[0] || gate === gates[1]) enterHomeBase(gate === gates[1]);
@@ -65,6 +66,10 @@ $('opening-entry').addEventListener('click', e => {
 
 $('back').onclick = backPanel;
 $('credits-back').onclick = leaveCredits;
+$('memorial-prev').onclick = () => turnMemorialPage(-1);
+$('memorial-picture').onclick = $('memorial-next').onclick = () => turnMemorialPage(1);
+$('memorial-exit').onclick = closePanel;
+$('memorial').oncancel = closePanel;
 
 const gameKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyR', 'KeyB', 'KeyE', 'KeyQ', 'Escape', 'Enter']);
 window.addEventListener('keydown', e => {
@@ -76,6 +81,16 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (!gameKeys.has(e.code) || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (panel?.type === 'Memorial') {
+    // Let the focused dialog button handle Enter and Space natively.
+    if (!e.repeat && !blocked.has(e.code) && ['Enter','Space'].includes(e.code)) return;
+    e.preventDefault();
+    if (e.repeat || blocked.has(e.code)) return;
+    if (e.code === 'Escape') closePanel();
+    if (e.code === 'ArrowLeft') turnMemorialPage(-1);
+    if (e.code === 'ArrowRight') turnMemorialPage(1);
+    return;
+  }
   if (e.target.closest?.('.tools, #coffee-link') && ['Enter', 'Space'].includes(e.code)) return;
   if (mode === 'credits') {
     if (['Enter', 'Escape', 'Space'].includes(e.code)) {
@@ -170,13 +185,14 @@ function pointerAt(e) {
 canvas.addEventListener('pointermove', e => {
   if (fireStick.id !== null || (firePointer !== null || e.pointerType === 'touch') && e.pointerId !== firePointer) return;
   pointer = pointerAt(e);
-  canvas.style.cursor = mode === 'yard' && !panel && atCoffeeTable(pointer) ? 'pointer' : '';
+  canvas.style.cursor = mode === 'yard' && !panel &&
+    (atYardObject(pointer, coffeeTable) || atYardObject(pointer, tombstone)) ? 'pointer' : '';
   if (!panel && (mode === 'field' || mode === 'arena') && e.pointerType !== 'touch') aimInput = 'mouse';
 });
 // Open on a completed click or tap, never on walking past the table or starting a drag.
 let coffeePress = false;
 canvas.addEventListener('click', e => {
-  if (coffeePress && mode === 'yard' && !panel && atCoffeeTable(pointerAt(e))) $('coffee-link').click();
+  if (coffeePress && mode === 'yard' && !panel && atYardObject(pointerAt(e), coffeeTable)) $('coffee-link').click();
   coffeePress = false;
 });
 canvas.addEventListener('pointerdown', e => {
@@ -186,7 +202,7 @@ canvas.addEventListener('pointerdown', e => {
   document.activeElement?.blur?.();
   pointer = pointerAt(e);
   if (mode === 'barn') {
-    const stop = barnStations.find(s => Math.abs(pointer.x - s.x) <= s.width / 2 && pointer.y >= s.y - s.height && pointer.y <= s.y + 6);
+    const stop = activeBarnStations().find(s => Math.abs(pointer.x - s.x) <= s.width / 2 && pointer.y >= s.y - s.height && pointer.y <= s.y + 6);
     if (speech && !speech.idle && (stop === bram || pointer.x >= 110 && pointer.x <= 445 && pointer.y <= 105)) return talkToBram();
     dismissGreeting();
     if (!stop && Math.abs(pointer.x - hen.x) <= 25 && Math.abs(pointer.y - hen.y + 15) <= 23) {
@@ -208,7 +224,8 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (mode === 'yard') {
-    if (atCoffeeTable(pointer)) {
+    if (atYardObject(pointer, tombstone)) return yardGoal = memorialApproach;
+    if (atYardObject(pointer, coffeeTable)) {
       coffeePress = true;
       yardGoal = null;
       return;

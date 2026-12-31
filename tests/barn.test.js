@@ -34,6 +34,30 @@ test('the coffee table uses the credits link only when Daisy interacts nearby in
   assert.equal(run('visits'), 1);
 });
 
+test('Gerald’s memorial opens only nearby and returns to the same yard without unlocking Lore', () => {
+  const run = barnGame();
+  run(`switchMode('yard');
+    const startProfile = JSON.stringify(profile);
+    use();`);
+  assert.equal(run('panel'), null);
+  run('yard = {...memorialApproach}; use()');
+  assert.equal(run('panel.type'), 'Memorial');
+  assert.doesNotMatch(run('memorialPages.flat().join(" ")'), /\bBram\b|black sheep/i);
+  run('turnMemorialPage(-1)');
+  assert.equal(run('panel.pane'), 0);
+  const count = run('memorialPages.length');
+  for (let i = 1; i <= count; i++) {
+    assert.equal(run('panel.pane'), i - 1);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'memorial', i + '.webp')));
+    run('turnMemorialPage(1)');
+  }
+  assert.ok(run("!panel && mode === 'yard' && nearTombstone()"));
+  run('use(); turnMemorialPage(1); turnMemorialPage(-1)');
+  assert.equal(run('panel.pane'), 0);
+  run('backPanel()');
+  assert.ok(run('!panel && JSON.stringify(profile) === startProfile'));
+});
+
 test('the hen wanders, stops, pecks and calls while staying on the barn floor', () => {
   const run = barnGame();
   run('enterHomeBase(); Math.random = seeded(147)');
@@ -68,8 +92,8 @@ test('the Battle Field board is the only run station and respects difficulty loc
   const run = barnGame();
   run('enterHomeBase()');
   assert.equal(run('barnStop()'), null);
-  assert.deepEqual(Array.from(run('barnStations'), s => s.name), ['Battle Field', 'Bram', 'Gramophone', 'Blueprints', 'Lore', 'Yard']);
-  assert.ok(run('barnStations.every(s => { yard = barnApproach(s); return barnStop() === s; })'));
+  assert.deepEqual(Array.from(run('activeBarnStations()'), s => s.name), ['Battle Field', 'Gramophone', 'Blueprints', 'Lore', 'Yard']);
+  assert.ok(run('activeBarnStations().every(s => { yard = barnApproach(s); return barnStop() === s; })'));
   run('yard = barnApproach(battleBoard); use()');
   assert.deepEqual(Array.from(run('panel.rows'), r => r.label), ['Easy', 'Medium', 'Hard']);
   run('panel.sel = 1; choose()');

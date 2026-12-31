@@ -10,6 +10,8 @@ Walk to **New Game** with WASD and press **E**, or click the gate sign to enter 
 
 Follow the road right in the **Staging Yard** or click the **Credits** sign to watch the roll. On phones, tap **Credits** and scroll at your own pace. Defeating the Motherboard starts the credits automatically after banking your Parts. Choose **Field report** to see the ending and run results, or **Staging yard** if you came from the yard. **Enter** and **Esc** also continue.
 
+Visit **Gerald’s tombstone** beside the crop rows in the lower-right corner of the staging yard to read **Every Last One**. Click or tap the stone, walk up and press **E**, or tap **Daisy’s story** on a phone. Use **← / →** or **Back / Next** to turn pages. Clicking the art also advances. **Esc**, **Staging yard** and **Finish** return you to the stone. You can reread the comic at any time without changing your checkpoint or Lore.
+
 ## Defending the farm
 
 Enter the field with 60 Scrap. Stand on powered ground and press **B** to preview a turret at Daisy's feet. Choose a model and confirm to spend Scrap. Follow a road east and capture its next relay to extend your build area. The battlefield freezes while Daisy wires the sockets.
@@ -38,23 +40,34 @@ Each new run shuffles socket positions and guard assignments on every road. Foll
 
 ## Between runs
 
-Talk to **Bram** in the upper-left corner of the home barn. Press **E** or tap him to hear a greeting. Wait for the arrow and continue to the Black Market. Select an item, then press **Enter** or **Buy**. The 4-Part Field Adapter Gun enables lane fire. Bram also sells Dash, Scrap Magnet, Night Vision Goggles, Heart Monitor, Chuck, Overclock and Emergency Battery.
+**Bram** arrives in the upper-left corner of the home barn after your first win or loss. Returning home mid-run leaves his corner empty. Until he arrives, Blueprints shows equipment stats with **???** in place of unlock instructions. Press **E** or tap him to hear a greeting. Wait for the arrow and continue to the Black Market. Select an item, then press **Enter** or **Buy**. The 4-Part Field Adapter Gun enables lane fire. Bram also sells Dash, Scrap Magnet, Night Vision Goggles, Heart Monitor, Chuck, Overclock and Emergency Battery.
 
 **Blueprints** handles equipment upgrades and tower research. Bram’s 8-Part Heart Monitor starts Daisy with four hearts. Cardiovascular I and II raise that to five and six for 10 and 15 Parts. Chuck’s Loudmouth upgrades expand his hypnosis radius from 180 to 230 and then 340 for 6 and 10 Parts. The gun opens shared damage, range and fire-rate upgrades for both weapons. Purchases spend banked Parts immediately and apply across difficulties on your next new run. Resume keeps the original loadout.
 
 **Turret upgrades** cost 25 Scrap for Tier II and another 40 Scrap for Tier III on every model. Including construction, a fully upgraded Seed Spitter costs 95 Scrap and a fully upgraded Bale Lobber or Fence Coil costs 100 Scrap.
 
-**Tier II research** adds 5 range to every tier of the matching turret, including newly built Tier I turrets. Each model costs 29 Parts to research fully.
+**Tier II research** adds 5 range to every tier of the matching turret, including newly built Tier I turrets. Full research costs 31 Parts for a Seed Spitter and 29 for each specialist.
 
-**Seed Spitter research.** Learn Tier II for 4 Parts, then **Extra Damage** for 10, then **Tier III** for 15. Extra Damage raises normal damage from 3 to 4 per kernel. Against Armored Sheep, Tiers I and II deal 1 damage per kernel. Tier III includes **Armor Piercing Rounds** and deals 2. A Tier I Bale Lobber already deals 9 damage per impact against armor and can hit several sheep at once.
+**Seed Spitter research.** Tier I fires one kernel for 3 damage. Learn each upgrade in order at Blueprints.
+
+| Research | Parts | Total Parts | Effect |
+|---|---:|---:|---|
+| Tier II | 6 | 6 | Two kernels deal 2 damage each, for 4 per burst. |
+| Tier III | 15 | 21 | Two kernels deal 3 damage each, for 6 per burst. |
+| Armor Piercing Rounds | 4 | 25 | Tier II and III kernels deal 2 damage each against Armored Sheep, up from 1. |
+| Flywheel | 6 | 31 | Tier II and III speed up as they track targets. After 2.5 seconds, the pause between bursts drops from 0.54 to 0.22 seconds. |
+
+Both late upgrades work on Tier II turrets in the field. Tier I always deals 1 damage against armor. A Tier I Bale Lobber deals 9 damage per impact against armor and can hit several sheep at once.
 
 **Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
-Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** tab. Click the tabs or use the left and right arrows to switch between Bram and the field guide. Each **Missing ???** entry opens when you unlock the difficulty that introduces that sheep. The first time you encounter a sheep, the game still pauses to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
+Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** guide. Once Bram arrives, click the tabs or use the left and right arrows to switch between Bram and the field guide. Buying the Heart Monitor adds **One Second** to the ledger. Each **Missing ???** entry opens when you unlock the difficulty that introduces that sheep. The first time you encounter a sheep, the game still pauses to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
 
 ## Scouting and waves
 
-**Medium introduces Armored Sheep and Saboteurs.** Break through armor with heavy hits. Only Daisy can stop a Saboteur. Look for blue wool, a mask and wire cutters. Shoot twice, or get close and press **E** or tap **Catch**. You have eight seconds once it starts cutting. A cut disables turrets and blocks new construction on ground that relies on that post for 25 seconds. Another powered road can still supply shared ground. Reconnect at the post to restore power early. Hard adds Veterinarians that heal the flock.
+**Medium introduces Armored Sheep and Saboteurs.** Expect a Breaker on wave 2. On wave 4, the first Armored Sheep takes a different road from the pack. On wave 6, it leads the pack and shields the runners. Break through armor with heavy hits.
+
+If you've captured a relay, a Saboteur can appear as early as wave 4. Only Daisy can stop a Saboteur. Look for blue wool, a mask and wire cutters. Shoot twice, or get close and press **E** or tap **Catch**. You have eight seconds once it starts cutting. A cut disables turrets and blocks new construction on ground that relies on that post for 25 seconds. Another powered road can still supply shared ground. Reconnect at the post to restore power early. Hard adds Veterinarians that heal the flock.
 
 **Watch the minimap for approaching sheep.** You can see through the fog on Easy, faintly on Medium, and only in lit areas on Hard and Udder Chaos. Night Vision Goggles expand Daisy’s sight on both maps. Daisy's glow reveals nearby sheep and terrain as she scouts. Fog closes behind her unless the barn or a captured relay lights that stretch of road. Towers can still fire into the fog.
 

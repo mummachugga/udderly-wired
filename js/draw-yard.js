@@ -125,8 +125,57 @@ function yardGround() {
     g.stroke();
   }
   drawCoffeeTable();
+  drawTombstone();
 }
 let yardCache;
+
+function drawTombstone() {
+  g.save();
+  g.translate(tombstone.x, tombstone.y);
+  oval(4, 0, 55, 9, '#39472c77');
+  // Stepped granite arch and a sunlit bevel.
+  for (const [inset, color] of [[0,'#39413f'],[3,'#858b89'],[7,'#e9e3cc'],[10,'#c4c6b8']]) {
+    for (const [half, top] of [[42,-65],[36,-74],[28,-82],[17,-88]]) {
+      rect(-half + inset, top + inset, 2 * (half - inset), -top - inset - 8, color);
+    }
+  }
+  rect(-47, -12, 94, 13, '#39413f');
+  rect(-44, -10, 88, 7, '#848b83');
+  rect(-44, -10, 88, 3, '#e2ddc4');
+  // Scratch the letters by hand, mirroring both R's and the L.
+  const letters = {
+    R: 'M0 12L0 0Q13 0 7 5L1 6L8 12', I: 'M1 0H7M4 0V12M1 12H7',
+    P: 'M0 12L0 0Q15 1 6 6L0 6', G: 'M8 2Q0 -4 0 6Q0 14 8 11V7H5',
+    E: 'M8 0H0L1 12H8M1 6H6', A: 'M0 12L4 0L8 12M2 8H6',
+    L: 'M0 0L1 12H8', D: 'M0 12V0Q8 1 8 6Q8 12 0 12'
+  };
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = '#303938';
+  g.lineWidth = 2.4;
+  function carve(word, y, scale) {
+    g.save();
+    g.translate(0, y);
+    g.scale(scale, scale);
+    [...word].forEach((letter, i) => {
+      g.save();
+      g.translate((i - (word.length - 1) / 2) * 12, i % 2);
+      g.rotate([-.09,.05,-.04,.12,-.08,.04][i]);
+      if (letter === 'R' || letter === 'L') g.scale(-1, 1);
+      g.translate(-4, 0);
+      g.stroke(new Path2D(letters[letter]));
+      g.restore();
+    });
+    g.restore();
+  }
+  carve('RIP', -63, 1.55);
+  carve('GERALD', -34, 1);
+  for (const x of [-46, 37, 46]) tuft(x, 2, 1);
+  // The daisy left beside Gerald's boots.
+  line(-8, -5, 16, 2, '#4d633b', 3);
+  sprite(['  ww  ','w ww w','wwyyww','wwyyww','w ww w','  ww  '],
+    {w:'#fff9e4',y:'#f5ad35'}, -10, 1);
+  g.restore();
+}
 
 function drawCoffeeTable() {
   const {x, y, width, height} = coffeeTable;
@@ -275,7 +324,9 @@ function drawYard() {
   fence(-2, H - 7, W + 4);
   const gate = closest(yard, gates, 47);
   const coffee = nearCoffeeTable();
-  if (!gate && !coffee) label('DAISY', yard.x, yard.y + 20, 10, '#3c492f');
+  const memorial = nearTombstone();
+  if (!gate && !coffee && !memorial) label('DAISY', yard.x, yard.y + 20, 10, '#3c492f');
+  if (memorial && !touchUI) plaque('E · Daisy’s story', tombstone.x, tombstone.y - tombstone.height - 14);
   if (coffee && !touchUI) plaque('E · Open Ko-fi ↗', coffeeTable.x, Math.min(yard.y - 52, coffeeTable.y - coffeeTable.height - 16));
   if (gate && !touchUI) plaque('E · ' + gate.name, yard.x, yard.y + 24);
   drawRoadSigns();
@@ -409,7 +460,7 @@ function drawHomeBase() {
   g.drawImage(barnArt, 0, 0, W, H);
   drawBarnFence(barnArt);
   rect(0, 0, W, H, '#100e2458');
-  for (const station of barnStations) if (station !== stop) drawBarnStation(station);
+  for (const station of activeBarnStations()) if (station !== stop) drawBarnStation(station);
   if (stop) {
     rect(0, 0, W, H, '#100e2450');
     drawSpotlight(stop);
@@ -488,7 +539,8 @@ const wool = {k:'#140f20', b:'#262439', s:'#403b54', h:'#666179', t:'#614653', d
 
 function drawCreditCast() {
   const cast = $('credits-cast');
-  if (cast.childElementCount) return;
+  const showBram = bramAvailable();
+  cast.nextElementSibling.lastElementChild.textContent = showBram ? 'Bram' : '???';
   const portraits = cacheDrawing(540, 104, () => {
     cow({x: 96, y: 89}, 1, 3);
     g.save();
@@ -496,10 +548,11 @@ function drawCreditCast() {
     g.scale(2, 2);
     drawHen({...hen, x: 0, y: 0, facing: 1, target: null, pecks: 0, bubble: 0});
     g.restore();
-    sprite(bramFace, wool, 450, 95, 3, true);
+    if (showBram) sprite(bramFace, wool, 450, 95, 3, true);
+    else label('?', 450, 55, 66, honey, 'center', 'Georgia');
   });
   portraits.setAttribute('aria-hidden', 'true');
-  cast.append(portraits);
+  cast.replaceChildren(portraits);
 }
 function lantern(x,y) {
   const light = g.createRadialGradient(x,y,2,x,y,42);

@@ -60,7 +60,7 @@ function checkpoint(run = field) {
   // autosave. Keep the spent battery but roll back the abandoned Dash clock.
   if (arena && run === field) run = {...run, ...arena.entryDash};
   memorySave = JSON.stringify({
-    version: 11,
+    version: 12,
     profile,
     field: run
   });
@@ -203,7 +203,22 @@ function readSave() {
         if (f.event?.key === 'shortage') f.event = null;
       }
     }
-    if (integer(data.version, 5, 11)) {
+    if (integer(data.version, 4, 11)) {
+      // Old Tier III bundled both perks. Convert the saved run independently
+      // so later purchases in the barn cannot change a resumed loadout.
+      for (const owner of [data.profile, f]) {
+        if (!owner) continue;
+        const extra = owns(owner, 'damage0');
+        owner.learned = owner.learned.filter(key => key !== 'damage0');
+        if (owns(owner, 'tier3-0')) {
+          for (const key of ['piercing0','flywheel0']) if (!owns(owner, key)) owner.learned.push(key);
+        } else if (extra && owner === data.profile && integer(owner.parts, 0, 1e9)) {
+          // Refund the retired standalone Extra Damage purchase once, to the bank only.
+          owner.parts = Math.min(1e9, owner.parts + 10);
+        }
+      }
+    }
+    if (integer(data.version, 5, 12)) {
       if (data.version < 8) data.profile = {...newProfile(), ...data.profile};
       if (!validProfile(data.profile)) throw Error();
       profile = data.profile;

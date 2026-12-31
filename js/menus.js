@@ -19,6 +19,8 @@ function showPanel(type, title, body, rows, back = null, opts = {}) {
 
 function paintPanel() {
   const p = panel;
+  if (p?.type === 'Memorial') return paintMemorial();
+  if ($('memorial').open) $('memorial').close();
   $('overlay').hidden = !p;
   if (!p) return;
   $('overlay').classList.toggle('build', !!p.site);
@@ -145,7 +147,9 @@ function resumeCheckpoint() {
   enterBattlefield(structuredClone(saved));
 }
 function briefing(diff, back) {
-  const hint = profile.learned.includes('adapter') ? 'Your Field Adapter enables short-range lane shots.' : 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire.';
+  const hint = profile.learned.includes('adapter') ? 'Your Field Adapter enables short-range lane shots.' :
+    bramAvailable() ? 'Shoot inside relays. Buy the Field Adapter Gun from Bram for lane fire.' :
+    'Shoot inside relays. Use turrets to defend the roads.';
   const buildHint = touchUI ? ' Drag Move to walk. Tap Build on green ground to place a Seed Spitter.' : ' Press B on powered ground to build a Seed Spitter.';
   const economy = 'Walk over drops for ' + killScrap + ' Scrap per kill or ' + hordeScrap + ' per Horde sheep. Capture a ◆ relay in time for +' + hordeBonus + ' Scrap.';
   const relayHint = 'Relays start at 25 Scrap. The barn has 4 turret outlets. Most posts have 1. Gerald wired 2 motors each at the sorting gate (3) and cellar dock (5), so both have 2 outlets. Relay 3 earns a bonus Part and pushes waves back.';
@@ -204,7 +208,8 @@ function musicPlayer() {
     if (song === 'chaos' && !unlocked(3)) {
       const reason = profile.eligible
         ? 'Buy ' + chaos.name + ' for ' + chaos.cost + ' Parts at Bram’s Black Market.'
-        : 'Win Hard with all 20 relays powered, then visit Bram’s Black Market.';
+        : bramAvailable() ? 'Win Hard with all 20 relays powered, then visit Bram’s Black Market.' :
+          'Win Hard with all 20 relays powered.';
       return {label: '???', locked: true, reason};
     }
     return {label: title, song, run: () => selectSong(panel.song === song ? '' : song)};
@@ -235,6 +240,7 @@ function buy(item) {
       (item.requires && !owns(profile,item.requires))) return false;
   profile.parts -= item.cost;
   profile.learned.push(item.key);
+  if (item.key === 'monitor') archiveStory('monitor');
   if (equipment.includes(item)) queueStory('purchase');
   if (equipment.every(gear => owns(profile,gear.key))) queueStory('debt');
   checkpoint(saved);
@@ -250,7 +256,14 @@ function priceRow(item, refresh, market = false) {
     profile.parts < item.cost ? 'Need ' + (item.cost - profile.parts) + ' more Parts.' : '';
   return {label: item.name, item, reason,
     note: known ? market ? 'Owned' : 'Learned' : item.cost + ' Parts',
-    run() { if (buy(item)) refresh(); }};
+    run() {
+      if (!buy(item)) return;
+      if (item.key === 'monitor') {
+        const [quote, title] = stories.monitor;
+        showPanel('Bram · Heart Monitor', title, '“' + quote + '”\n\nNew Lore · ' + title,
+          [{label: 'Back to the market', run: refresh}], refresh, {marketStory: true});
+      } else refresh();
+    }};
 }
 function marketMenu(sel = 0) {
   const stock = equipment.filter(item => !item.requires || owns(profile,item.requires));
@@ -267,29 +280,33 @@ function blueprintMenu(sel = 0) {
       run: () => page ? researchPanel(page) : equipmentMenu()};
   }), closePanel, {sel});
 }
+function equipmentSource(item) {
+  if (!bramAvailable()) return '???';
+  return item.requires && !owns(profile,item.requires) ? 'Needs blueprint' : 'Visit Bram';
+}
 function equipmentMenu(sel = 0) {
   showPanel('Blueprints · ' + profile.parts + ' Parts banked', 'Daisy’s equipment', purchaseHint,
     equipment.map((item,i) => ({
       label: item.name,
-      note: item.requires && !owns(profile,item.requires) ? 'Needs blueprint' :
-        !owns(profile,item.key) ? 'Visit Bram' : !item.ranks.length ? 'Owned' :
+      note: !owns(profile,item.key) ? equipmentSource(item) : !item.ranks.length ? 'Owned' :
         item.ranks.filter(r => owns(profile,r.key)).length + '/' + item.ranks.length + ' learned',
       run: () => item.ranks.length ? researchPanel(0, 0, i) :
         showPanel('Daisy’s equipment', item.name, item.detail, [{
-          label: 'Back to equipment', note: owns(profile,item.key) ? 'Fully equipped' :
-            item.requires && !owns(profile,item.requires) ? 'Learn blueprint first' : 'Visit Bram',
+          label: 'Back to equipment', note: owns(profile,item.key) ? 'Fully equipped' : equipmentSource(item),
           run: () => equipmentMenu(i)
         }], () => equipmentMenu(i))
     })), () => blueprintMenu(), {sel});
 }
 function researchPanel(page, sel = 0, index = 0) {
   const gear = equipment[index];
-  // Keep the catalog indexed by field tier, but show Spitter prerequisites in purchase order.
-  const items = page === 1 ? ['blueprint0','tier2-0','damage0','tier3-0'].map(key => researchByKey.get(key)) :
-    page ? researchPages[page] : gear.ranks;
-  const rows = items.map((item, i) => priceRow(item, () => researchPanel(page, i, index)));
+  const items = page ? researchPages[page] : gear.ranks;
+  const preview = !page && !owns(profile,gear.key);
+  const unknown = preview && !bramAvailable();
+  const rows = items.map((item, i) => unknown ?
+    {label: item.name, item, note: '???', reason: 'Unlock method unknown.'} :
+    priceRow(item, () => researchPanel(page, i, index)));
   showPanel('Blueprints · ' + profile.parts + ' Parts banked', page ? towers[page - 1].name : gear.name,
-    page || owns(profile,gear.key) ? purchaseHint : 'Preview only · Visit Bram to buy the ' + gear.name + '.',
+    !preview ? purchaseHint : unknown ? 'Preview only' : 'Preview only · Visit Bram to buy the ' + gear.name + '.',
     rows, () => page ? blueprintMenu(page) : equipmentMenu(index), {page, sel});
 }
 function describeResearch() {
@@ -306,24 +323,25 @@ function describeResearch() {
     detail = worlds + ' · ' + detail + '\n' + item.remark;
     drawPortrait();
   } else if (page) {
-    const model = page - 1, tier = item.tier || 1;
-    if (model && item.tier === 1 && !owns(profile,'socket' + model)) detail += ' Unlocks a ' + adapterCost + '-Part adapter at Bram’s shop.';
-    const learned = [...profile.learned, item.key];
-    if (tier === 3) learned.push('tier2-' + model);
-    if (item.key === 'tier3-0') learned.push('damage0');
+    const model = page - 1, tier = item.tier || item.previewTier || 1;
+    if (model && item.tier === 1 && bramAvailable() && !owns(profile,'socket' + model)) detail += ' Unlocks a ' + adapterCost + '-Part adapter at Bram’s shop.';
+    // Locked previews include their prerequisites without granting them to the player.
+    const learned = [...profile.learned];
+    for (let key = item.key; key && !learned.includes(key); key = researchByKey.get(key).requires) learned.push(key);
     const spec = towerSpec(learned, model, tier);
     const currentTier = item.tier && !owns(profile,item.key) ? Math.max(1,tier-1) : tier;
     const current = towerSpec(profile.learned, model, currentTier);
     const change = (a,b) => a === b ? b : a + ' → ' + b;
-    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + change(current.damage,spec.damage) + ' damage · ' + change(current.hp,spec.hp) + ' HP';
-    if (model === 0 && tier === 3) detail += '\nAgainst armor · ' + change(current.armorHit, spec.armorHit) + ' damage per kernel';
-    if (tier === 3) detail += '\n' + tierDefense[model];
+    const damage = model === 0 && tier >= 2 ? spec.damage + ' × 2' : change(current.damage,spec.damage);
+    detail += '\nRange ' + change(current.range,spec.range) + ' · ' + damage + ' damage · ' + change(current.hp,spec.hp) + ' HP';
+    if (model === 0 && tier >= 2) detail += '\nAgainst armor · ' + spec.armorHit + ' per kernel';
+    if (item.tier === 3) detail += '\n' + tierDefense[model];
     panel.demo = makeDemo(model, tier, learned);
-    if (model === 0 && tier === 3) panel.demo.enemies[0].kind = 'armored';
+    if (item.key === 'piercing0') panel.demo.enemies[0].kind = 'armored';
   } else {
     const gear = equipment.find(g => g.ranks.includes(item));
     const current = owns(profile,gear.key) ? 'Current · ' + item.format(stat(profile,item.id)) :
-      'After purchase · ' + item.format(stats.get(item.id)[0]);
+      (bramAvailable() ? 'After purchase · ' : 'Base · ') + item.format(stats.get(item.id)[0]);
     detail = current + '\n' + item.name + ' · ' + detail;
     if (item.id === 'voltage') detail += '\nAn 8 HP guard still takes two shots.';
   }

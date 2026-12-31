@@ -32,6 +32,7 @@ function barnAudio() {
   }
   game.paintPanel = () => { choices.children = game.panel?.rows.map(() => element); };
   game.settings = vm.runInContext('settings', game);
+  vm.runInContext('profile.counts.defeats = 1', game);
   return {game, music: vm.runInContext('music', game), theme: () => vm.runInContext('bramMusic', game)};
 }
 
