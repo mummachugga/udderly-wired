@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 function barnAudio() {
   class Audio extends EventTarget {
     constructor(src = '') { super(); this.src = src; }
-    set src(value) { this.source = value; this.currentTime = 0; this.paused = true; }
+    set src(value) { this.source = value; this.currentTime = 0; this.paused = true; this.ended = false; this.error = null; }
     get src() { return this.source; }
     pause() { this.paused = true; }
     async play() { this.paused = false; }
@@ -26,7 +26,7 @@ function barnAudio() {
     speech: null, hen: {}, say() {}, bram: {}, barnStop: () => game.bram,
     clearInputs() {}, requestAnimationFrame() {}, setText() {}, updateChrome() {}
   });
-  for (const name of ['research', 'story', 'save', 'audio', 'menus', 'game']) {
+  for (const name of ['research', 'story', 'field', 'motherboard', 'save', 'audio', 'menus', 'game']) {
     const filename = path.join(root, 'js', name + '.js');
     vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
   }
@@ -115,6 +115,68 @@ test('Hard and Udder Chaos have distinct looping music that continues into relay
   assert.equal(music.currentTime, 11);
 });
 
+function spawnMotherboard(game) {
+  game.mode = 'field';
+  game.field = {diff: 3, held: [5,5,5,5,5], bossLane: -1, effects: [], enemies: [], serial: 0};
+  game.routeY = () => 0;
+  game.checkpoint = () => {};
+  game.syncMusic();
+  game.startBoss(0);
+}
+
+test('the Motherboard alarm plays once, then hands off to looping battle music', () => {
+  const {game, music} = barnAudio();
+  spawnMotherboard(game);
+  assert.equal(music.src, './assets/motherboard_warning.wav');
+  assert.ok(!music.loop && !music.paused);
+  assert.equal(music.volume, game.settings.effects * .045);
+  music.currentTime = .5;
+  game.panel = {type: 'Paused'};
+  game.syncMusic();
+  assert.ok(music.paused);
+  game.panel = null;
+  game.syncMusic();
+  assert.equal(music.currentTime, .5);
+  assert.ok(!music.paused);
+  music.ended = true;
+  music.dispatchEvent(new Event('ended'));
+  assert.equal(music.src, './music/secret_boss.mp3');
+  assert.equal(music.volume, game.settings.music * .065);
+  assert.ok(music.loop && !music.paused);
+  music.currentTime = 9;
+  game.startBoss(0);
+  game.syncMusic();
+  assert.equal(music.currentTime, 9);
+});
+
+test('resuming a fight or skipping an unavailable or muted alarm goes straight to the boss track', () => {
+  const {game, music} = barnAudio();
+  spawnMotherboard(game);
+  game.mode = 'barn';
+  game.syncMusic();
+  music.dispatchEvent(new Event('ended'));
+  assert.equal(music.src, './music/homebase_theme_jazz.mp3');
+  game.mode = 'field';
+  game.syncMusic();
+  assert.equal(music.src, './music/secret_boss.mp3');
+  spawnMotherboard(game);
+  music.error = {};
+  music.dispatchEvent(new Event('error'));
+  assert.equal(music.src, './music/secret_boss.mp3');
+  game.settings.effects = 0;
+  spawnMotherboard(game);
+  assert.equal(music.src, './music/secret_boss.mp3');
+  assert.ok(music.loop && !music.paused);
+  game.settings.effects = 7;
+  game.settings.mute = true;
+  spawnMotherboard(game);
+  assert.ok(music.paused);
+  game.settings.mute = false;
+  game.audioLevels();
+  assert.equal(music.src, './music/secret_boss.mp3');
+  assert.ok(!music.paused);
+});
+
 test('the mystery track gives a clue without interrupting playback and unlocks with Bram’s purchase', () => {
   const {game, music} = barnAudio();
   game.musicPlayer();
@@ -171,8 +233,8 @@ test('the unlocked gramophone plays every local track once and hands playback ba
   songs[0].run();
   songs[0].run();
   assert.ok(music.paused && !game.panel.song);
-  music.error = {};
   songs[1].run();
+  music.error = {};
   music.dispatchEvent(new Event('error'));
   assert.match(game.panel.body, /unavailable/);
   music.error = null;

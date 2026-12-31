@@ -99,6 +99,7 @@ music.addEventListener('ended', () => {
 });
 music.addEventListener('error', () => {
   if (panel?.song && music.error) selectSong('', panel.song);
+  else if (track === 'warning' && music.error) syncMusic();
 });
 audioLevels();
 updateChrome();

@@ -45,7 +45,7 @@ function startMotherboard(f, lane) {
   Object.assign(e, {y:gateY(f), age:0, stage:0, boost:0, halt:0, exposed:0, shield:0,
     sweep:2.8, special:5, cycle:0, circuits:[], waves:[], strike:null});
   f.bossLane = lane;
-  sfx('override');
+  syncMusic('warning');
 }
 function circuitAt(f, lane, depth) {
   const boss = f.diff === 3 && f.bossLane >= 0 && mainframe(f);

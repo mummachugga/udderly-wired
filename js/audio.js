@@ -9,6 +9,7 @@ const musicTracks = {
   medium: {title: 'Medium', src: './music/mid.mp3'},
   hard: {title: 'Hard', src: './music/hard.mp3'},
   chaos: {title: 'Udder Chaos', src: './music/udder_chaos.mp3'},
+  motherboard: {title: 'The Motherboard', src: './music/secret_boss.mp3'},
   victory: {title: 'Level Complete', src: './music/level_complete.mp3'},
   credits: {title: 'Credits', src: './music/credits.mp3'}
 };
@@ -35,7 +36,7 @@ function audioStart() {
   } catch {}
   syncMusic();
 }
-function syncMusic() {
+function syncMusic(cue) {
   if (cluckSound && (!['barn','field'].includes(mode) || panel || document.hidden || settings.mute)) cluckSound.pause();
   if (!music) return;
   let next = field?.diff === 3 ? 'chaos' : levels[field?.diff]?.toLowerCase() ?? 'easy';
@@ -44,6 +45,11 @@ function syncMusic() {
   else if (mode === 'credits') next = 'credits';
   else if (mode === 'barn' || panel?.type === 'Pre-level') next = 'jazz';
   else if (mode === 'result') next = field.finished === 'victory' ? 'victory' : '';
+  else if (mode === 'field' && motherboardActive(field)) {
+    // Only a fresh spawn requests the alarm. A checkpoint goes straight to battle music.
+    const warning = cue === 'warning' || (track === 'warning' && !music.ended && !music.error);
+    next = warning && settings.effects && !settings.mute ? 'warning' : 'motherboard';
+  }
   else if (['opening', 'yard', 'title'].includes(mode)) {
     const firstTrack = track === null;
     const introStillPlaying = track === 'opening' && !music.ended && !music.error;
@@ -52,7 +58,9 @@ function syncMusic() {
   if (next !== track) {
     track = next;
     music.pause();
-    if (musicTracks[next]) {
+    if (next === 'warning') {
+      music.src = './assets/motherboard_warning.wav';
+    } else if (musicTracks[next]) {
       music.src = musicTracks[next].src;
     } else {
       music.removeAttribute('src');
@@ -60,7 +68,8 @@ function syncMusic() {
     }
   }
   // Closing the player on Home Barn Jazz keeps the song and restores its loop.
-  music.loop = !player && next !== 'opening' && next !== 'victory';
+  music.loop = !player && !['opening', 'victory', 'warning'].includes(next);
+  music.volume = settings.mute ? 0 : next === 'warning' ? settings.effects * .045 : settings.music * .065;
 
   // Leave the barn recording loaded at its exact playhead during Bram's visit.
   const visiting = mode === 'barn' && (panel?.market || panel?.marketStory || (!panel && speech && !speech.idle));
@@ -89,8 +98,6 @@ function syncMusic() {
 function audioLevels() {
   if (fxGain) fxGain.gain.value = settings.mute ? 0 : settings.effects * .045;
   if (cluckSound) cluckSound.volume = settings.mute ? 0 : settings.effects * .045;
-  // Keep local MP3s on the media element so opening index.html from disk works.
-  if (music) music.volume = settings.mute ? 0 : settings.music * .065;
   $('sound').querySelector('span').textContent = settings.mute ? 'Muted' : 'Sound on';
   $('sound').setAttribute('aria-pressed', String(!settings.mute));
   if (panel?.song) updateSongStatus();
@@ -118,14 +125,6 @@ function sfx(kind) {
   const t = audioCtx.currentTime;
   if (kind === 'zap' && t - shotSound < .09) return;
   if (kind === 'zap') shotSound = t;
-  if (kind === 'override') {
-    // One shared discharge for the entire flock, then the boot chime.
-    tone(t, 1100, 65, .19, 'sawtooth');
-    tone(t, 135, 28, .48, 'triangle');
-    tone(t + .32, 220, 220, .12, 'square');
-    tone(t + .45, 440, 440, .18, 'square');
-    return;
-  }
   // Charge, discharge and a short monitor beep.
   if (kind === 'rescue') {
     tone(t, 210, 1380, .32, 'sine');

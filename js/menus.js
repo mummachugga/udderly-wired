@@ -204,7 +204,8 @@ function selectDifficulty(diff) {
   }], () => battleMenu(diff + 1));
 }
 function musicPlayer() {
-  const rows = Object.entries(musicTracks).map(([song, {title}]) => {
+  const songs = Object.entries(musicTracks).filter(([song]) => song !== 'motherboard' || unlocked(3));
+  const rows = songs.map(([song, {title}]) => {
     if (song === 'chaos' && !unlocked(3)) {
       const reason = profile.eligible
         ? 'Buy ' + chaos.name + ' for ' + chaos.cost + ' Parts at Bram’s Black Market.'
