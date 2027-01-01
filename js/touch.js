@@ -188,7 +188,7 @@ function touchGuide(guide) {
   if (mode === 'field') {
     const f = field, o = fieldObject();
     const defenses = f.wall ? 'Wall ' + Math.ceil(f.wall) : 'Fences ' + f.fences.length;
-    setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + ' · Parts ' + f.parts);
+    setText('resources', 'Farm ' + Math.ceil(f.farm) + ' · ' + defenses + ' · Scrap ' + f.scrap + '/' + scrapCap + ' · Parts ' + f.parts);
     const clocks = hordeWarnings(f).map(h => '◆ ' + hordeLabel(h) + ' ' + Math.ceil(h.remaining) + 's');
     const wave = motherboardActive(f) ? deploymentStatus(f) :
       (shockWave(f.wave) ? '⚡ ' : '') + 'Wave ' + f.wave + ' in ' + Math.ceil(Math.max(0, f.nextWave)) + 's';
@@ -211,6 +211,8 @@ function touchGuide(guide) {
     if (f.stun > 0) return guide;
     if (o) return promptFor(o);
     if (nearbyTower(f)) return 'Tap Inspect to upgrade or build nearby.';
+    const bonus = bonusHint(f);
+    if (bonus) return bonus;
     if (f.bossLane < 0) {
       const area = turretSite(f, f.player);
       return placementIssue(f, f.player, area) || area.name + ' · ' + area.count + '/' + area.limit + ' turrets. Tap Build on green ground.';

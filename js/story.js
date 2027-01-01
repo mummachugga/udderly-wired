@@ -188,8 +188,7 @@ function tickBram(dt) {
 function loreMenu(sel = 0) {
   if (!bramAvailable()) {
     if (profile.guide) return guideMenu();
-    return showPanel('Lore', 'Daisy’s ledger', 'Nothing recorded yet. Explore the farm to fill these pages.',
-      [{label: 'Back to barn', run: closePanel}], closePanel, {ledger: true});
+    return howToMenu();
   }
   const rows = profile.lore.map((key, i) => ({
     label: stories[key][1], note: profile.unread.includes(key) ? '● New' : '›',
@@ -203,5 +202,5 @@ function loreMenu(sel = 0) {
   }));
   if (!rows.length) rows.push({label: 'Back to barn', run: closePanel});
   showPanel('Lore', 'Daisy’s ledger', profile.lore.length ? 'Conversations with Bram' :
-    'Nothing recorded yet. Talk to Bram or explore the farm.', rows, closePanel, {sel, ledger: true, tab:profile.guide ? 'bram' : null});
+    'Nothing recorded yet. Talk to Bram or explore the farm.', rows, closePanel, {sel, ledger: true, tab:'bram'});
 }

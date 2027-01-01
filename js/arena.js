@@ -110,7 +110,7 @@ function usableNode(a) {
 }
 const relayPrice = depth => 25 + (depth - 1) * 10;
 function enterRelay(lane) {
-  if (field.stun > 0) return;
+  if (field.stun > 0 || !canCaptureRelay(field, lane)) return;
   const depth = field.held[lane] + 1, price = relayPrice(depth);
   if (field.scrap < price) {
     say('Need ' + (price - field.scrap) + ' more Scrap to capture ' + roadName(lane) + ' relay ' + depth + '.');
@@ -206,7 +206,7 @@ function resolveRelay(success) {
     fillHordes(field);
     if (field.diff === 3 && depth === 5 && done(field) === 4 && !field.counterattack) planEvent(field,true);
     field.scrap -= relayPrice(depth);
-    if (stoppedHorde) field.scrap += hordeBonus;
+    if (stoppedHorde) field.scrap = Math.min(scrapCap, field.scrap + hordeBonus);
     field.parts += relayReward(depth);
     sfx('lock');
   } else {
@@ -223,7 +223,9 @@ function resolveRelay(success) {
   checkpoint();
   switchMode('field');
   say(success ? roadName(lane) + ' ' + depth + ' online · ' + (stoppedHorde ? 'Horde stopped +' + hordeBonus + ' Scrap · ' : '') +
-    '−' + relayPrice(depth) + ' Scrap · +' + relayReward(depth) + ' Parts.' : 'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
+    '−' + relayPrice(depth) + ' Scrap · +' + relayReward(depth) + ' Parts.' +
+    (depth === 5 ? ' Free Seed Spitter! Use Build on this road.' : '') :
+    'Circuit overload. Scrap kept. Daisy is stunned for five seconds.');
 }
 
 function advancePursuer(a, slot, dt) {

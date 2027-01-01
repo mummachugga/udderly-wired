@@ -60,7 +60,7 @@ function checkpoint(run = field) {
   // autosave. Keep the spent battery but roll back the abandoned Dash clock.
   if (arena && run === field) run = {...run, ...arena.entryDash};
   memorySave = JSON.stringify({
-    version: 12,
+    version: 13,
     profile,
     field: run
   });
@@ -102,8 +102,8 @@ function validGear(f) {
     integer(f.charges, 0, owns(f,'dash') ? stat(f,'double') : 0) &&
     allNum(f,['dashTime','dx','dy','recharge','boostCD']) && f.dashTime >= 0 && f.dashTime <= .25 &&
     f.recharge >= 0 && f.recharge <= 5 && f.boostCD >= 0 && f.boostCD <= 30 &&
-    Array.isArray(f.drops) && f.drops.every(d => point(d) && integer(d.value,2,1e9) &&
-      d.value % 2 === 0 && number(d.age) && d.age >= 0);
+    Array.isArray(f.drops) && f.drops.every(d => point(d) && integer(d.value,1,1e9) &&
+      number(d.age) && d.age >= 0);
 }
 function validFences(f) {
   const limit = fenceLimit(f);
@@ -153,6 +153,9 @@ function validSpecial(f,e,lane) {
 function validField(f) {
   if (!f || !integer(f.diff, 0, 3) || !Array.isArray(f.held) || f.held.length !== f.diff + 2 || !f.held.every(d => integer(d, 0, 5))) return false;
   if (!validResearch(f.learned) || !validGear(f) || !validFences(f)) return false;
+  if (!integer(f.scrap, 0, scrapCap) || !Array.isArray(f.bonusIds) || f.bonusIds.length !== f.held.length ||
+      !f.bonusIds.every((id, lane) => id === null || (f.held[lane] === 5 && typeof id === 'string' &&
+        /^turret-[1-9]\d*$/.test(id) && Number(id.slice(7)) <= f.serial && f.bonusIds.indexOf(id) === lane))) return false;
   if (!integer(f.hits, 0, stat(f,'cardio')) || !number(f.grace) || f.grace < 0 || f.grace > 3 ||
       typeof f.respawnAtBarn !== 'boolean' || (f.hits === 0) !== (f.stun > 0) ||
       (f.respawnAtBarn && !f.stun)) return false;
@@ -169,6 +172,8 @@ function validField(f) {
     if (!point(t) || t.x < 0 || t.x > worldWidth || t.y < 0 || t.y > fieldHeight(f) ||
         !lane(t.lane) || typeof t.id !== 'string' || !t.id || ids.has(t.id)) return false;
     ids.add(t.id);
+    const bonusLane = f.bonusIds.indexOf(t.id);
+    if (bonusLane !== -1 && (t.model !== 0 || t.lane !== bonusLane || !roadsAt(f, t).includes(bonusLane))) return false;
     return (t.boost === undefined || number(t.boost) && t.boost >= 0 && t.boost <= 7) && integer(t.model, 0, 2) && integer(t.tier, 1, 3) && f.learned.includes(researchPages[t.model + 1][t.tier - 1].key) &&
       allNum(t, ['hp', 'cd']) && t.hp > 0 && t.hp <= tierHP[t.model][t.tier-1] && (t.disabled === undefined || number(t.disabled));
   }) && list('enemies', e => point(e) && (!e.hypnotized || (!['boss','motherboard'].includes(e.kind) && f.chuck?.remaining > 0)) && lane(e.lane) && Object.hasOwn(sheepStats, e.kind) && allNum(e, ['hp', 'max', 'id', 'wait', 'slow', 'flash', 'open']) && e.max > 0 && validSpecial(f,e,lane) && ['walk', 'recover', 'swing'].includes(e.phase)) && list('pending', s => lane(s.lane) && Object.hasOwn(sheepStats, s.kind) && number(s.at) &&
@@ -218,7 +223,7 @@ function readSave() {
         }
       }
     }
-    if (integer(data.version, 5, 12)) {
+    if (integer(data.version, 5, 13)) {
       if (data.version < 8) data.profile = {...newProfile(), ...data.profile};
       if (!validProfile(data.profile)) throw Error();
       profile = data.profile;
@@ -238,6 +243,13 @@ function readSave() {
       for (const t of f.towers) t.tier = 1;
     } else throw Error();
     if (data.version < 5) Object.assign(f, startingGear(f));
+    if (data.version < 13) {
+      f.bonusIds = f.held.map(() => null);
+      if (f.scrap > scrapCap) {
+        f.drops.push({x: f.player.x, y: f.player.y, value: f.scrap - scrapCap, age: 0});
+        f.scrap = scrapCap;
+      }
+    }
     if (data.version < 6) f.laneKnockouts = 0;
     if (data.version < 7) f.fences = [];
     if (data.version < 10) f.lastHordeSpecial = 0;

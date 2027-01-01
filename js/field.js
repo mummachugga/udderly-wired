@@ -59,6 +59,7 @@ function laneAt(f, p = f.player) {
 }
 const done = f => f.held.filter(d => d === 5).length,
   needed = f => f.diff === 3 ? 5 : f.diff + 1;
+const canCaptureRelay = (f, lane) => f.bossLane < 0 && f.held[lane] < 5;
 const fenceCost = 35, fenceHP = 40;
 const fenceLimit = f => owns(f, 'fencer') ? 3 : 1;
 const laneFenceCount = (f, lane) => f.fences.filter(b => b.lane === lane).length;
@@ -81,12 +82,12 @@ function fieldObjects(f) {
       const type = outageAt(f,lane,depth) ? 'repair' : circuitAt(f,lane,depth) ? 'circuit' : 'fence';
       items.push({type, lane, depth, x, y: routeY(f, lane, x) - 18});
     }
-    if (d < 5) items.push({
+    if (canCaptureRelay(f, lane)) items.push({
       type: 'post',
       lane,
       x: postX(d + 1),
       y: routeY(f, lane, postX(d + 1)) - 18
-    });else items.push({
+    });else if (d === 5) items.push({
       type: 'lever',
       lane,
       x: postX(5) + 95,
@@ -116,6 +117,8 @@ function newField(diff) {
     respawnAtBarn: false,
     laneKnockouts: 0,
     held: Array(diff + 2).fill(0),
+    // Keep the redeemed turret's ID even after it is destroyed.
+    bonusIds: Array(diff + 2).fill(null),
     farm: 100,
     fences: [],
     // Older checkpoints may still have a standing barn wall.

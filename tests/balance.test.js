@@ -6,7 +6,7 @@ const game = require('./game-harness');
 
 function builder(diff=0) {
   const r = game();
-  r(`gear('blueprint1','blueprint2','tier2-0');start(${diff});field.scrap=3000;
+  r(`gear('blueprint1','blueprint2','tier2-0');start(${diff});field.scrap=scrapCap;
     function build(x,y,model=0) {
       Object.assign(field.player,{x,y});
       buildPanel(true);
@@ -301,7 +301,7 @@ test('legacy saves keep purchases and over-limit defenses, retire income and mig
   assert.ok(r("[profile,field].every(o=>owns(o,'tier2-0') && !owns(o,'damage0') && !owns(o,'piercing0'))"));
   assert.ok(r("profile.parts===10 && field.parts===0"));
   r('checkpoint();reload()');
-  assert.ok(r('JSON.parse(memorySave).version===12 && profile.parts===10 && field.towers.length===5 && validResearch(field.learned)'));
+  assert.ok(r('JSON.parse(memorySave).version===13 && profile.parts===10 && field.towers.length===5 && validResearch(field.learned)'));
 });
 
 test('v11 Tier III keeps both perks while an earlier checkpoint retains its own loadout', () => {

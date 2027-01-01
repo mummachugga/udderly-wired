@@ -33,11 +33,15 @@ function paintPanel() {
   $('overlay').classList.toggle('battle-board', p.type === 'Home barn');
   $('ledger-tabs').hidden = !p.tab;
   if (p.tab) {
-    $('tab-bram').onclick = () => loreMenu();
-    $('tab-sheep').onclick = () => guideMenu();
-    $('tab-bram').setAttribute('aria-pressed', String(p.tab === 'bram'));
-    $('tab-sheep').setAttribute('aria-pressed', String(p.tab === 'sheep'));
-    $('tab-sheep').textContent = profile.bossUnread ? 'Sheep ●' : 'Sheep';
+    const labels = {bram:'Bram', sheep:profile.bossUnread ? 'Sheep ●' : 'Sheep', how:'How To'};
+    $('ledger-tabs').replaceChildren(...loreTabs().map(tab => {
+      const button = document.createElement('button');
+      button.id = 'tab-' + tab;
+      button.textContent = labels[tab];
+      button.onclick = () => openLoreTab(tab);
+      button.setAttribute('aria-pressed', String(p.tab === tab));
+      return button;
+    }));
   }
   $('field-portrait').hidden = !p.portraitKind;
   if (p.portraitKind) drawSheepPortrait(p.portraitKind);
@@ -46,7 +50,9 @@ function paintPanel() {
   $('panelText').textContent = p.body;
   if (touchUI && p.type === 'Build turret') {
     const spec = towerSpec(field.learned, p.rows[p.sel].model, 1);
-    $('panelText').textContent = p.rows[p.sel].reason || spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + field.scrap + ' Scrap available.';
+    $('panelText').textContent = p.rows[p.sel].reason || (p.rows[p.sel].bonusLane !== undefined ?
+      'Free Tier I · Uses no slot. One per completed road.' :
+      spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + field.scrap + ' Scrap available.');
   }
   $('confirm').hidden = !p.market && p.page === undefined && !(touchUI && p.type === 'Build turret');
   if (!$('confirm').hidden) {

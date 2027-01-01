@@ -305,13 +305,13 @@ let territoryOverlay;
 function buildOverlay(f, next) {
   // Cache at the scenery's two-pixel resolution. The first pass marks the reward
   // for this relay; currently powered land always takes precedence over it.
-  const key = [next?.lane, ...f.held, ...f.towers.map(t => t.id),
+  const key = [next?.lane, ...f.held, ...f.bonusIds, ...f.towers.map(t => t.id),
     ...f.outages.map(o => o.lane + '-' + o.depth)].join('|');
   if (territoryOverlay?.field === f && territoryOverlay.key === key) return territoryOverlay;
   const scale = 2, w = Math.ceil(worldWidth / scale), h = Math.ceil(fieldHeight(f) / scale);
   const cells = new Uint8Array(w * h);
   const free = f.held.map((held, lane) => Array.from({length: held + 1}, (_, depth) =>
-    !outageAt(f, lane, depth) && hasSlot(turretSlots(f, lane, depth))));
+    !outageAt(f, lane, depth) && ((depth > 0 && bonusReady(f, lane)) || hasSlot(turretSlots(f, lane, depth)))));
   for (let col = 0; col < w; col++) {
     const x = col * scale + 1;
     if (x < 30 || x > worldWidth - 25) continue;
@@ -607,12 +607,12 @@ function fieldHUD(f, next, warnings) {
   rect(10, 10, 348, 33, '#243228ee');
   label('FARM ' + Math.ceil(f.farm) + '/100', 21, 27, 12, f.farm <= 25 ? '#ffa584' : ivory, 'left');
   label(f.wall ? 'WALL ' + Math.ceil(f.wall) : 'FENCES ' + f.fences.length, 121, 27, 12, '#c7d5b4', 'left');
-  label('SCRAP ' + f.scrap, 197, 27, 12, '#f4d17f', 'left');
+  label('SCRAP ' + f.scrap + '/' + scrapCap, 195, 27, 11, f.scrap === scrapCap ? '#a6f9a0' : '#f4d17f', 'left');
   rect(360, 10, 130, 56, '#243228ee');
   label('PARTS ' + f.parts, 425, 27, 12, '#ffe6ac');
   const ready = f.player.cd > 0 ? f.player.cd.toFixed(1) + 's' : 'READY';
   label('LANE ZAP ' + (zapper(f, false) ? ready : 'LOCKED'), 425, 53, 11, '#b6e6fb');
-  label(f.player.x <= roads(f)[0][1][0] ? 'BARN' : roadName(laneAt(f)).toUpperCase(), 286, 27, 11, '#b1c8ae', 'left');
+  label(supplyDepth(f.player.x) === 0 ? 'BARN' : roadName(laneAt(f)).toUpperCase(), 296, 27, 11, '#b1c8ae', 'left');
   rect(10, 44, next ? 348 : 127, 22, '#243228ee');
   rect(20, 50, 11, 10, '#a6f9a0');
   rect(22, 52, 7, 6, '#498665');
@@ -674,6 +674,12 @@ function drawOverview(f, plan, viewWidth) {
     const end = [mapX(frontier), mapY(routeY(f, i, frontier))];
     farmRoad(points.filter(([x]) => x < end[0]).concat([end]), 2, '#9db982');
     rect(end[0] - 2, end[1] - 2, 5, 5, '#e8d394');
+    if (bonusReady(f, i)) {
+      const x = end[0] - 10, y = end[1];
+      rect(x - 4, y - 3, 9, 7, '#16332b');
+      rect(x - 3, y, 7, 1, '#80ffab');
+      rect(x, y - 2, 1, 5, '#80ffab');
+    }
     // Show affected roads during the warning even if their regular wave is empty.
     if (f.event && !f.event.active && (f.event.key === 'stampede' || f.event.lanes.includes(i))) {
       rect(right - 4, mapY(routeY(f,i,worldWidth)) - 2, 5, 4, '#ff805c');

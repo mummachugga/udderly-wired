@@ -170,8 +170,9 @@ test('Fencer unlocks three distinct sites per lane on new runs and never supplie
   assert.ok(r("profile.parts===0 && owns(profile,'fencer') && fenceLimit(field)===1"));
   r('equipmentMenu(index);choose()');
   assert.ok(r('panel.rows.length && panel.title==="Fencer"'));
-  r('start(2);field.scrap=2000');
+  r('start(2)');
   for (let lane=0;lane<4;lane++) {
+    r('field.scrap=scrapCap');
     for (let depth=1;depth<=4;depth++) {
       r('enterRelay('+lane+');resolveRelay(true);use()');
       const before=r('field.scrap');

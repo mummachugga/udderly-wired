@@ -92,11 +92,12 @@ function updateChrome() {
   } else if (mode === 'field') {
     tag = 'Field guide';
     const f = field,
-      o = fieldObject();
+      o = fieldObject(), bonus = !touchUI && bonusHint(f);
     if (f.respawnAtBarn) guide = 'Daisy returns to the barn in ' + f.stun.toFixed(1) + ' seconds.';
     else if (f.stun > 0) guide = 'Overloaded · ' + f.stun.toFixed(1) + ' seconds until Daisy can act.';
     else if (o) guide = 'E · ' + promptFor(o);
     else if (nearbyTower(f)) guide = 'B · Inspect or upgrade this tower.';
+    else if (bonus) guide = bonus;
     else if (f.bossLane >= 0 && f.diff === 3) guide = 'Overload the glowing posts. Each road can disrupt one system.';
     else if (f.bossLane >= 0) guide = 'Protect the barn. The Bellwether takes extra damage when its vanes open.';
     else guide = placementIssue(f, f.player) || 'B · Build here. Rewire relays to the east to clear fog. Track sheep on the minimap.';
@@ -123,7 +124,8 @@ function updateChrome() {
   if (panel?.type === 'Gramophone') guide = 'Choose a song to play it. Choose it again to stop.';
   if (panel?.type === 'Build turret') {
     const spec = towerSpec(field.learned, panel.rows[panel.sel].model, 1);
-    guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' + spec.cost + ' Scrap.';
+    guide = spec.attack + ' Range ' + spec.range + ' · ' + spec.damage + ' damage · ' +
+      (panel.rows[panel.sel].bonusLane !== undefined ? 'Free · Uses no slot.' : spec.cost + ' Scrap.');
   }
   setText('guideTitle', tag);
   const showNotice = !panel && !previewAbility && noticeTime > 0;

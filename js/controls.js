@@ -37,16 +37,18 @@ function use() {
     if (o.type === 'barn') return barnPanel();
     if (o.type === 'post') return enterRelay(o.lane);
     if (done(field) < needed(field) || field.bossLane >= 0) return say(promptFor(o));
-    const warning = field.diff === 3 ? 'The Motherboard will override the flock. All sheep self-destruct without dropping Scrap. Waves stop. Seal the Orchard hatches to cut off reinforcements.' :
+    const unfinished = done(field) < field.held.length;
+    const warning = unfinished ? 'One road remains unpowered. Once you throw the lever, you can no longer capture relays.\n\n' : '';
+    const assault = field.diff === 3 ? 'The Motherboard will override the flock. All sheep self-destruct without dropping Scrap. Waves stop. Seal the Orchard hatches to cut off reinforcements.' :
       'The Bellwether will advance down ' + roadName(o.lane) + ' road. Runners will still threaten the other lanes.';
-    showPanel('Cellar lever', 'Disconnect the cellar?', warning, [{
+    showPanel('Cellar lever', 'Disconnect the cellar?', warning + assault, [{
       label: 'Throw the lever',
       run: () => {
         closePanel();
         startBoss(o.lane);
       }
     }, {
-      label: 'Leave lever',
+      label: unfinished ? 'Keep exploring' : 'Leave lever',
       run: closePanel
     }], closePanel);
   }
@@ -106,8 +108,10 @@ window.addEventListener('keydown', e => {
   if (panel) {
     const p = panel;
     const code = p.type === 'Gramophone' ? ({KeyW: 'ArrowUp', KeyS: 'ArrowDown', Space: 'Enter'}[e.code] || e.code) : e.code;
-    if (p.tab && code === 'ArrowLeft') return loreMenu();
-    if (p.tab && code === 'ArrowRight') return guideMenu();
+    if (p.tab && (code === 'ArrowLeft' || code === 'ArrowRight')) {
+      const tabs = loreTabs(), step = code === 'ArrowRight' ? 1 : -1;
+      return openLoreTab(tabs[(tabs.indexOf(p.tab) + step + tabs.length) % tabs.length]);
+    }
     if (code === 'Escape') backPanel();else if (code === 'Enter') choose();else if (code === 'ArrowDown' || code === 'ArrowUp') {
       p.pinned = false;
       p.sel = (p.sel + (code === 'ArrowUp' ? -1 : 1) + p.rows.length) % p.rows.length;

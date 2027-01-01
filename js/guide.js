@@ -1,5 +1,49 @@
 'use strict';
 
+function loreTabs() {
+  const tabs = [];
+  if (bramAvailable()) tabs.push('bram');
+  if (profile.guide) tabs.push('sheep');
+  tabs.push('how');
+  return tabs;
+}
+function openLoreTab(tab) {
+  if (tab === 'bram') loreMenu();
+  else if (tab === 'sheep') guideMenu();
+  else howToMenu();
+}
+function howToMenu(sel = 0) {
+  const pages = [
+    ['Capturing relays', 'Power a road',
+      'Follow a road east to its next post. Press E or tap Rewire. The five posts cost 25, 35, 45, 55 and 65 Scrap. You only pay when you succeed.\n\n' +
+      'The field pauses while you wire. Take a plug from the reel or a powered socket with E or Take plug. Carry it to a bracketed socket and use E or Release. Shoot the guards so the cable can latch. Use Q or Reel in to try another socket.\n\n' +
+      'Power every socket and survive any lockdown. Each capture extends your build ground. Finish any extra roads before throwing the cellar lever.'],
+    ['Building turrets', '4/1/1/2/1/2',
+      'The barn has 4 slots shared by all roads. Beyond it, each road gets 1 / 1 / 2 / 1 / 2 slots. Relays 1, 2 and 4 have one each. Relays 3 and 5 have two each. Slots stay in their own section.\n\n' +
+      'Stand inside the green boundary of a powered section. Leave space around posts and turrets. Press B or tap Build to place a turret at your feet. Near a turret, use Inspect and choose Build nearby.\n\n' +
+      'At a junction, a regular turret uses the nearest powered road with a suitable slot. Destroyed turrets free their slots. Upgrading uses no extra slot.'],
+    ['Free Seed Spitter', 'Finish a road',
+      'Capture relay 5 to earn one free Tier I Seed Spitter for that road. A green + on the minimap marks an unused reward.\n\n' +
+      'Choose Free Seed Spitter in Build on any powered section of that road, even a full one. At a junction, choose the road by name. The barn is always limited to four.\n\n' +
+      'Save it for later in this run or place it now. Normal research and upgrade costs apply. If it breaks, the bonus is spent.'],
+    ['Scrap and upgrades', 'Carry up to ' + scrapCap,
+      'Start with 60 Scrap. Pick up 4 per regular sheep or 2 per Horde sheep. Capture a marked relay in time for 16 extra Scrap.\n\n' +
+      'Daisy can carry ' + scrapCap + ' Scrap at once. Excess stays on the ground. Spend Scrap to make room, then walk back over the pile.\n\n' +
+      'Research tiers in Blueprints before a run. Stand near a turret and press B or tap Inspect. Tier II costs 25 Scrap and Tier III costs another 40.'],
+    ['Hits and knockouts', 'Hearts and farm HP',
+      'Daisy starts with three hearts shared between roads and relays. A hit costs a heart and gives a short grace period. Lose your last heart and the battle keeps going while you recover for five seconds.\n\n' +
+      'On a road, you return to the barn with full hearts. Paid rescues cost 5 farm HP, then 10, then 15 each. At zero farm HP the run ends.\n\n' +
+      'Inside a relay, you wake up at the post with full hearts. You keep your Scrap, lose no farm HP and must wire that relay again.']
+  ];
+  const rows = pages.map(([label, note, body], i) => ({
+    label, note, run() {
+      const back = () => howToMenu(i);
+      showPanel('Lore · How To', label, body, [{label:'Back to How To', run:back}], back, {ledger:true});
+    }
+  }));
+  showPanel('Lore', 'Daisy’s ledger', 'Choose a topic to read.', rows, closePanel, {sel, ledger:true, tab:'how'});
+}
+
 // The guide is available from the first run. Only an acknowledged warning
 // counts as an introduction, even if the player has already read the entry.
 const flockGuide = {
@@ -52,7 +96,7 @@ function guideMenu(sel = 0) {
     }};
   });
   showPanel('Lore', 'Daisy’s ledger', 'Sheep of RiggLi Field Farm', rows, closePanel,
-    {sel, ledger:true, tab:bramAvailable() ? 'sheep' : null});
+    {sel, ledger:true, tab:'sheep'});
 }
 function bossRecord() {
   return sheepStats.motherboard[0] + ' HP · Speed 24 / 32.4 / 48 · 20 damage per sweep or barn strike\n\n' +

@@ -12,7 +12,7 @@ const game = vm.createContext({
   sfx() {}, resetTouch() {}, updateChrome() {},
   moveStick: {x: 0, y: 0}, fireStick: {id: null}
 });
-for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field','assault','motherboard','guide', 'arena', 'save']) {
+for (const name of ['core', 'research', 'story', 'abilities', 'player', 'field','assault','motherboard','guide', 'arena', 'building', 'save']) {
   const filename = path.join(__dirname, '..', 'js', name + '.js');
   vm.runInContext(fs.readFileSync(filename, 'utf8'), game, {filename});
 }
@@ -360,7 +360,7 @@ test('Medium minimap arrows and wave labels match the next runner on each road',
     document: {createElement: () => ({})}, ivory: '', cacheDrawing() {},
     rect() {}, label() {}, farmRoad() {},
     poly(color, points) { if (color === '#edbb69') arrows.push(points[1][0]); },
-    ...vm.runInContext('({W, H, clamp, postX, gateX, worldWidth, roadY, roads, routeY, done, needed, waveSpawnX, motherboardActive})', game)
+    ...vm.runInContext('({W, H, clamp, postX, gateX, worldWidth, roadY, roads, routeY, done, needed, waveSpawnX, motherboardActive, bonusReady})', game)
   });
   const filename = path.join(__dirname, '..', 'js', 'draw-field.js');
   vm.runInContext(fs.readFileSync(filename, 'utf8'), view, {filename});

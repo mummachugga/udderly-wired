@@ -31,13 +31,7 @@ const rules=(variants || (schedules ? '0/0/4+4+2+2/0/16' : '')).split(',').map(v
   if(pulse>100) throw Error('Horde damage exceeds 100%');
   return {variant:v,pulse,passive,normal,special,horde,hordeSpecial,life,reward};
 });
-// Only experimental odd payouts need a different checkpoint validator.
-const simulate=compile(capacityPilot.toString(),source=>{
-  if (!rules.some(r=>r && [r.normal,r.special,r.horde,r.hordeSpecial].some(v=>v%2))) return source;
-  const evenPile=/integer\(d.value,2,1e9\) &&\s*d.value % 2 === 0/;
-  if(!evenPile.test(source)) throw Error('Update Scrap playtest hooks');
-  return source.replace(evenPile,'integer(d.value,1,1e9)');
-});
+const simulate=compile(capacityPilot.toString());
 if (!levels.split(',').every(d=>/^[0-3]$/.test(d))) throw Error('Use difficulty numbers 0 to 3');
 if (!maps.split(',').every(s=>/^\d+$/.test(s) && Number.isSafeInteger(+s))) throw Error('Use integer seeds');
 if (!limits.split(',').every(p=>/^[1-9]\d*:[1-9]\d*$/.test(p))) throw Error('Use base:relay pairs');

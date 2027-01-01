@@ -7,7 +7,7 @@ const game = require('./game-harness');
 function chaosGame() {
   const r = game();
   r(`profile.eligible=true;profile.parts=30;buy(chaos);
-    start(3);field.scrap=5000;
+    start(3);field.scrap=scrapCap;
     function capture(lane) {enterRelay(lane);resolveRelay(true)}
     function own(...held) {field.held=held;field.hordes=[];field.lastHorde=-1;fillHordes(field)}
     function tower(x,y,model=0,tier=1) {
@@ -34,9 +34,9 @@ test('a secret purchase requires the qualifying victory and survives a fresh run
 test('the guide and first-contact warnings are independent, queued, paused and persistent', () => {
   const r=game();
   r('profile.introductions=[];loreMenu()');
-  assert.ok(r('!panel.tab'));
+  assert.equal(r('panel.tab'), 'how');
   r('start();returnYard();enterHomeBase();loreMenu()');
-  assert.ok(r("!panel.tab && panel.rows[0].label==='Runner'"));
+  assert.ok(r("panel.tab==='sheep' && panel.rows[0].label==='Runner'"));
   r('guideMenu();choose()');
   assert.ok(r("!profile.introductions.length && panel.title==='Runner'"));
   r(`start();field.pending=['runner','shocker'].map(kind=>({kind,lane:0,at:0}));frames(1);
@@ -66,7 +66,7 @@ test('the Sheep ledger reveals entries when their difficulty unlocks, before fir
   assert.deepEqual(labels(), [...easy,...Array(5).fill(missing)]);
   assert.ok(r('panel.rows.slice(6).every(row => row.locked && row.reason && !row.note && !row.run)'));
   r('panel.sel=6;choose()');
-  assert.ok(r("!panel.tab && panel.ledger && !panel.portraitKind && panel.body.includes('Unlock more difficulties')"));
+  assert.ok(r("panel.tab==='sheep' && panel.ledger && !panel.portraitKind && panel.body.includes('Unlock more difficulties')"));
 
   r('recordVictory(0,60)');
   assert.deepEqual(labels(), [...medium,missing,missing,missing]);
@@ -102,7 +102,7 @@ test('Hordes rotate, double up and retain independent timers and partial release
   const r=chaosGame();
   r('start(2);own(5,5,5,3)');
   assert.equal(r("field.hordes.map(h=>h.depth).join()"),'4,5');
-  r('start(3);field.scrap=5000;own(3,4,4,5,1);field.hordes[0].remaining=11;capture(2)');
+  r('start(3);field.scrap=scrapCap;own(3,4,4,5,1);field.hordes[0].remaining=11;capture(2)');
   assert.ok(r('field.hordes.length===3 && field.hordes[0].remaining===11 && new Set(field.hordes.map(h=>h.lane)).size===3'));
   r(`own(3,4,5,5,5);field.hordes.find(h=>h.depth===4).remaining=4;
     field.hordes.find(h=>h.depth===5&&h.lane===0).remaining=9;

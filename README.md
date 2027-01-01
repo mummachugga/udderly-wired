@@ -36,7 +36,9 @@ The five relays on each road cost **25, 35, 45, 55, and 65 Scrap** in order. Dai
 
 Each new run shuffles socket positions and guard assignments on every road. Follow the dashed lines from the reel toward higher numbers and finish every branch. Watch Daisy’s hearts and dodge across the orange lines before guards lunge. Sheep get faster deeper down the road. On Medium, guards patrol and deeper guarded sockets discharge a ring. Hard adds live cables and reinforcements during long contests. Watch the flashing cable and move away before it turns pink.
 
-**Collect Scrap on the roads.** Each regular lane kill drops 4 Scrap. Sheep released by a Horde drop 2 each. Walk within 32 units to pull in a pile. Nearby drops stack and stay until collected or the run ends. There is no passive income. Relay enemies drop nothing.
+**Collect Scrap on the roads.** Daisy can carry **750 Scrap at a time** on every difficulty. Each regular lane kill drops 4 Scrap. Sheep released by a Horde drop 2 each. Walk within 32 units to pull in a pile. If it won't all fit, spend some Scrap and return for the rest. Nearby drops stack and stay until collected or the run ends. There is no passive income. Relay enemies drop nothing.
+
+**Finish a road for a free Tier I Seed Spitter.** Capture its fifth relay and look for a green + on the minimap. Use **Build → Free Seed Spitter** on any powered section of that road, from relay 1 through 5, even when all slots are full. At a junction, choose the road by name. The bonus uses no slot and cannot go in the barn. Save it for later in the run or place it now. Normal spacing, research and upgrade costs apply. Each road awards one turret, even if it gets destroyed.
 
 ## Between runs
 
@@ -61,7 +63,7 @@ Both late upgrades work on Tier II turrets in the field. Tier I always deals 1 d
 
 **Bovine Life Insurance** costs 8 Parts at Bram’s and covers the first lane rescue each run. Buy **Extended Coverage** for 10 Parts at Blueprints to cover two, then **Premium Coverage** for 15 Parts to cover three. The first rescue after coverage runs out costs 5 farm HP. The Emergency Battery prevents a knockout and preserves your coverage.
 
-Visit **Lore** to reread discoveries. Starting your first run unlocks the **Sheep** guide. Once Bram arrives, click the tabs or use the left and right arrows to switch between Bram and the field guide. Buying the Heart Monitor adds **One Second** to the ledger. Each **Missing ???** entry opens when you unlock the difficulty that introduces that sheep. The first time you encounter a sheep, the game still pauses to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
+Visit **Lore → How To** for relay wiring, build sections, free turrets, Scrap and knockouts, even before your first run. Click the tabs or use the left and right arrows to turn pages. Starting your first run unlocks the **Sheep** guide. Buying the Heart Monitor adds **One Second** to Bram's ledger. Each **Missing ???** entry opens when you unlock the difficulty that introduces that sheep. The first time you encounter a sheep, the game still pauses to show its portrait and a tip. Hearing a full story line adds a page even if you leave without buying. The gold marker means you have unread pages.
 
 ## Scouting and waves
 
@@ -102,9 +104,11 @@ Every new run rolls a road layout. On Easy, two roads join at the barn gate. On 
 
 The cellar lever unlocks after Daisy fully captures 1 of 2 lanes on Easy, 2 of 3 on Medium or 3 of 4 on Hard. Approach the lever at the east end of a completed lane and press **E**. Confirm **Throw the lever** to call the Bellwether down that road. Its open vanes take full damage. Defeat it while the farm is still standing to win.
 
+**Throwing the lever ends relay captures for the rest of the run on every difficulty.** If a road is unfinished, choose **Keep exploring** to finish it first. You can still repair cables and build defenses at captured relays during the fight.
+
 ### Udder Chaos
 
-Win Hard with all 20 relays captured in the same run to reveal Bram’s 30-Part unlock. Udder Chaos requires all **25 relays**. Look for the OCD’s warning ten seconds before each fifth wave. A second Pursuer joins the deeper relays and every fifth post ends in a ten-second lockdown. A relay knockout adds a Breaker to the next wave.
+Capture all 20 relays on Hard before throwing the lever, then beat the Bellwether in the same run to reveal Bram’s 30-Part unlock. Udder Chaos requires all **25 relays**. Look for the OCD’s warning ten seconds before each fifth wave. A second Pursuer joins the deeper relays and every fifth post ends in a ten-second lockdown. A relay knockout adds a Breaker to the next wave.
 
 | Completed roads | What changes |
 |---|---|

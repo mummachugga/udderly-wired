@@ -29,7 +29,7 @@ function advanceDash(f, dt) {
     f.recharge = f.charges < stat(f,'double') ? stat(f,'quick') : 0;
   }
 }
-const killScrap = 4, hordeScrap = 2, hordeBonus = 16;
+const scrapCap = 750, killScrap = 4, hordeScrap = 2, hordeBonus = 16;
 function dropScrap(f, e) {
   const value = e.fromHorde ? hordeScrap : killScrap;
   const pile = closest(e, f.drops.filter(d => !d.pulling), 18);
@@ -42,15 +42,22 @@ function collectScrap(f, dt) {
   const radius = owns(f,'magnet') ? stat(f,'pull') : 32;
   f.drops = f.drops.filter(d => {
     d.age += dt;
+    if (f.scrap >= scrapCap) {
+      d.pulling = false;
+      return true;
+    }
     if (!f.hits) return true;
     if (dist(d, f.player) <= radius) d.pulling = true;
     if (!d.pulling) return true;
     stepTo(d, f.player.x, f.player.y, 540, dt);
     if (dist(d, f.player) > 1) return true;
-    f.scrap += d.value;
-    f.effects.push({kind: 'credit', value: d.value, life: .65, x: d.x, y: d.y, tx: d.x, ty: d.y});
+    const value = Math.min(d.value, scrapCap - f.scrap);
+    f.scrap += value;
+    d.value -= value;
+    d.pulling = false;
+    f.effects.push({kind: 'credit', value, life: .65, x: d.x, y: d.y, tx: d.x, ty: d.y});
     sfx('scrap');
-    return false;
+    return d.value > 0;
   });
 }
 function chuckTarget() {

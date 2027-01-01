@@ -77,12 +77,53 @@ test('discarded relay rolls Dash back to entry, including battery autosaves and 
   }
 });
 
+test('the lever warns about an unfinished road and keeps captures open until confirmed', () => {
+  for (let diff=0;diff<=2;diff++) {
+    const r=game();
+    r(`start(${diff});field.scrap=200;field.held.fill(5);field.held[0]=4;fillHordes(field);
+      const lever=fieldObjects(field).find(o=>o.type==='lever');
+      const post=fieldObjects(field).find(o=>o.type==='post');
+      function visit(o) {Object.assign(field.player,{x:o.x,y:o.y});use()}
+      visit(lever)`);
+    assert.match(r('panel.body'),/One road remains unpowered.*no longer capture relays/);
+    assert.match(r('panel.body'),/Bellwether/);
+    assert.equal(r('panel.rows[1].label'),'Keep exploring');
+    r('panel.sel=1;choose();visit(post)');
+    assert.ok(r("mode==='arena' && field.bossLane===-1"));
+    r('resolveRelay(true);visit(lever)');
+    assert.doesNotMatch(r('panel.body'),/unpowered|no longer capture/);
+  }
+});
+
+test('throwing the lever locks unfinished posts through reload but allows repairs and fences', () => {
+  for (let diff=0;diff<=2;diff++) {
+    const r=game();
+    r(`start(${diff});field.scrap=200;field.held.fill(5);field.held[1]=4;fillHordes(field);
+      const post=fieldObjects(field).find(o=>o.type==='post');
+      function visit(o) {Object.assign(field.player,{x:o.x,y:o.y});use()}
+      visit(fieldObjects(field).find(o=>o.type==='lever'));choose()`);
+    for (const reload of [false,true]) {
+      if (reload) r('reload()');
+      assert.ok(r("field.bossLane===0 && !fieldObjects(field).some(o=>o.type==='post' || (o.type==='lever' && o.lane===1))"));
+      r('visit(post);enterRelay(1)');
+      assert.ok(r("mode==='field' && !arena && field.held[1]===4"));
+      assert.match(r('placementIssue(field,field.player)'),/Relay captures are locked/);
+    }
+    r(`field.outages.push({lane:1,depth:4,remaining:25});
+      visit(fieldObjects(field).find(o=>o.type==='repair'));use();choose()`);
+    assert.ok(r('!field.outages.length && fenceAt(field,1,4)'));
+  }
+});
+
 test('reloading immediately after pulling the lever keeps one boss and its reinforcements', () => {
   for (let diff=0;diff<=3;diff++) {
     const r=game();
     r(`start(${diff});field.held.fill(5);fillHordes(field);
       const lever=fieldObjects(field).find(o=>o.type==='lever');
-      Object.assign(field.player,{x:lever.x,y:lever.y});use();choose();reload();startBoss(0)`);
+      Object.assign(field.player,{x:lever.x,y:lever.y});use()`);
+    assert.doesNotMatch(r('panel.body'),/unpowered|no longer capture/);
+    assert.match(r('panel.body'),diff===3 ? /Motherboard/ : /Bellwether/);
+    r('choose();reload();startBoss(0)');
     assert.ok(r('field.bossLane===0 && field.enemies.length===1 && !field.hordes.length'));
     assert.equal(r('field.pending.length'),diff===3 ? 0 : diff+1);
   }
