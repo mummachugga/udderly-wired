@@ -295,7 +295,7 @@
 }
 @media (orientation:landscape) {
   .touch #game-shell.combat:not([hidden]) {
-    grid-template-areas:"tools stats actions" "pause screen actions" "abilities screen fire" "move screen fire" "move guide fire";
+    grid-template-areas:"tools stats actions" "pause screen actions" "abilities screen ." "move screen fire" "move guide fire";
     grid-template-rows:auto auto auto minmax(0,1fr) auto;
   }
   /* Let wrapped wave alerts and equipped abilities take their natural height.
